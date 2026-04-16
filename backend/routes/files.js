@@ -12,7 +12,6 @@ const pdfParse = require('pdf-parse');
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY || 'fake-key' });
 
 // Very basic multer setup for local or direct url uploads for now
-// In production, we'd use multer-storage-cloudinary
 const upload = multer({ dest: 'uploads/' });
 
 // Get all files with advanced filtering, search and sorting
