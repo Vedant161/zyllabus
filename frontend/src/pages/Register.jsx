@@ -116,7 +116,7 @@ const Register = () => {
               <label style={labelStyle}>Password</label>
               <div style={{ position: 'relative' }}>
                 <Lock size={18} style={iconStyle} />
-                <input name="password" type="password" placeholder="••••••••" required onChange={handleChange} style={inputStyle} />
+                <input name="password" type="password" placeholder="••••••••" required autoComplete="new-password" onChange={handleChange} style={inputStyle} />
               </div>
             </div>
 
