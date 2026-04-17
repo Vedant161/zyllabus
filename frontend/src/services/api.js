@@ -2,8 +2,9 @@ import axios from 'axios';
 
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
+// Create instance
 const api = axios.create({
-  baseURL: API_URL,
+  baseURL: API_URL.startsWith('http') ? API_URL : (window.location.origin + (API_URL.startsWith('/') ? '' : '/') + API_URL),
 });
 
 // Optionally add interceptors for Auth headers

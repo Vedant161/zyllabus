@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useContext, useCallback } from 'react';
-import axios from 'axios';
-import { API_BASE_URL } from '../config';
+import api from '../services/api';
 import { Link } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { Search, Filter, Download, Eye, FileText, BrainCircuit, Users } from 'lucide-react';
@@ -40,16 +39,14 @@ const Home = () => {
         Object.entries(filters).filter(([_, v]) => v !== '')
       ).toString();
       
-      const res = await axios.get(`${API_BASE_URL}/files?${query}`, {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
+      const res = await api.get(`/files?${query}`);
       setFiles(res.data.files);
     } catch (err) {
       console.error(err);
     } finally {
       setLoading(false);
     }
-  }, [filters, user.token]);
+  }, [filters]);
 
   useEffect(() => {
     const delayDebounceFn = setTimeout(() => {

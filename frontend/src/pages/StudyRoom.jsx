@@ -13,8 +13,8 @@ import {
 import { useNavigate, useParams } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import io from 'socket.io-client';
-import axios from 'axios';
-import { API_BASE_URL, SOCKET_URL } from '../config';
+import api from '../services/api';
+import { SOCKET_URL } from '../config';
 
 // Shared Components
 const VideoFeed = ({ stream, isLocal, mirror = false, type = 'camera', blur = false }) => {
@@ -74,9 +74,7 @@ const StudyRoom = () => {
     setSocket(s);
     const loadRoomData = async () => {
       try {
-        const { data } = await axios.get(`${API_BASE_URL}/rooms/${roomId}`, {
-          headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-        });
+        const { data } = await api.get(`/rooms/${roomId}`);
         setRoomTitle(data.name);
         setRoomCode(data.roomCode);
       } catch (e) { console.error("Room data fetch failed."); }
@@ -117,9 +115,7 @@ const StudyRoom = () => {
 
   const updateAvatar = async () => {
      try {
-       const { data } = await axios.put(`${API_BASE_URL}/auth/profile`, { avatar: avatarUrl }, {
-         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-       });
+       const { data } = await api.put('/auth/profile', { avatar: avatarUrl });
        if (updateUser) updateUser(data);
        socket.emit('update-avatar', { roomId, userId: user._id, avatar: avatarUrl });
        alert("Profile updated!");
