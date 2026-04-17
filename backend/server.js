@@ -199,16 +199,26 @@ const limiter = rateLimit({
 });
 app.use('/api/', limiter);
 
-// Routes
-app.use('/api/auth', authRoutes);
-app.use('/api/files', fileRoutes);
-app.use('/api/subjects', subjectRoutes);
-app.use('/api/admin', adminRoutes);
-app.use('/api/youtube', youtubeRoutes);
-app.use('/api/interactions', interactionRoutes);
-app.use('/api/ai', aiRoutes);
-app.use('/api/social', socialRoutes);
-app.use('/api/rooms', roomRoutes);
+// Routes with safety checks
+const routes = [
+  { path: '/api/auth', handler: authRoutes, name: 'authRoutes' },
+  { path: '/api/files', handler: fileRoutes, name: 'fileRoutes' },
+  { path: '/api/subjects', handler: subjectRoutes, name: 'subjectRoutes' },
+  { path: '/api/admin', handler: adminRoutes, name: 'adminRoutes' },
+  { path: '/api/youtube', handler: youtubeRoutes, name: 'youtubeRoutes' },
+  { path: '/api/interactions', handler: interactionRoutes, name: 'interactionRoutes' },
+  { path: '/api/ai', handler: aiRoutes, name: 'aiRoutes' },
+  { path: '/api/social', handler: socialRoutes, name: 'socialRoutes' },
+  { path: '/api/rooms', handler: roomRoutes, name: 'roomRoutes' }
+];
+
+routes.forEach(route => {
+  if (typeof route.handler === 'function' || (route.handler && typeof route.handler.use === 'function')) {
+    app.use(route.path, route.handler);
+  } else {
+    console.error(`FATAL: ${route.name} is not a valid Express router!`);
+  }
+});
 
 // Serving Frontend in Production
 if (process.env.NODE_ENV === 'production') {
