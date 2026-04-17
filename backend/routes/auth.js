@@ -16,7 +16,8 @@ const generateToken = (id) => {
 // Register
 router.post('/register', async (req, res) => {
   try {
-    const { name, email, password, role, batch, department } = req.body;
+    const { name, email: rawEmail, password, role, batch, department } = req.body;
+    const email = rawEmail.toLowerCase();
 
     if (!email.endsWith('@pcu.edu.in')) {
       return res.status(400).json({ message: 'Must use a @pcu.edu.in email address' });
@@ -67,7 +68,8 @@ router.post('/register', async (req, res) => {
 // Login
 router.post('/login', async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email: rawEmail, password } = req.body;
+    const email = rawEmail.toLowerCase();
     
     const user = await User.findOne({ email });
 
@@ -219,7 +221,8 @@ router.post('/google', async (req, res) => {
     });
 
     const payload = ticket.getPayload();
-    const { email, name, picture, email_verified } = payload;
+    const { email: rawEmail, name, picture, email_verified } = payload;
+    const email = rawEmail.toLowerCase();
 
     if (!email_verified) {
       return res.status(401).json({ message: 'Email not verified by Google' });
