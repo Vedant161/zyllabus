@@ -9,17 +9,6 @@ const http = require('http');
 
 const { errorHandler, notFound } = require('./middleware/errorMiddleware');
 
-// PRE-IMPORT ROUTES (Static Analysis Friendly)
-const authRoutes = require('./routes/auth');
-const fileRoutes = require('./routes/files');
-const subjectRoutes = require('./routes/subjects');
-const adminRoutes = require('./routes/admin');
-const youtubeRoutes = require('./routes/youtube');
-const interactionRoutes = require('./routes/interactions');
-const aiRoutes = require('./routes/ai');
-const socialRoutes = require('./routes/social');
-const roomRoutes = require('./routes/rooms');
-
 const app = express();
 const server = http.createServer(app);
 
@@ -27,13 +16,7 @@ const server = http.createServer(app);
 app.use(cors({
   origin: function (origin, callback) {
     if (!origin) return callback(null, true);
-    const allowedOrigins = [process.env.FRONTEND_URL, "http://localhost:5173", "http://localhost:5000"];
-    const isVercel = origin.endsWith(".vercel.app");
-    if (allowedOrigins.includes(origin) || isVercel) {
-      callback(null, true);
-    } else {
-      callback(null, true); // Fallback to trust in production if logic fails
-    }
+    callback(null, true);
   },
   credentials: true
 }));
@@ -45,49 +28,55 @@ app.use(helmet({
 
 app.use(morgan('dev'));
 app.use(express.json());
-
-// Serving Uploads
 app.use('/uploads', express.static('uploads'));
 
 // Rate Limiting
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 500,
-  message: 'Scaling limits reached. Please try after 15 mins.'
+  message: 'Scaling limits reached.'
 });
 app.use('/api/', limiter);
 
-// Register Routes with Validation
-const registerSafe = (path, router, name) => {
-  if (router && (typeof router === 'function' || typeof router.use === 'function')) {
-    app.use(path, router);
-    console.log(`[Mesh Engine] Mounted ${name} at ${path}`);
-  } else {
-    console.error(`[Mesh Engine] FAILED to mount ${name}. Router is ${typeof router}`);
+// CRITICAL DIAGNOSTIC ROUTE LOADER
+const registerFinal = (path, modulePath) => {
+  try {
+    console.log(`[Mesh Engine] Attempting to load: ${modulePath}`);
+    const router = require(modulePath);
+    
+    if (typeof router === 'function' || (router && typeof router.use === 'function')) {
+      app.use(path, router);
+      console.log(`[Mesh Engine] SUCCESS: ${path} active.`);
+    } else {
+      console.error(`[Mesh Engine] ERROR in ${modulePath}: Exported ${typeof router}. Details:`, router);
+      // If it's an object, it might be the result of a failed ESM/CJS mix
+      if (typeof router === 'object' && Object.keys(router).length === 0) {
+        console.error(`[Mesh Engine] ALERT: ${modulePath} exported an EMPTY object. Usually a syntax error or circular hit.`);
+      }
+    }
+  } catch (err) {
+    console.error(`[Mesh Engine] CRASH while requiring ${modulePath}:`);
+    console.error(`MESSAGE: ${err.message}`);
+    console.error(`STACK: ${err.stack}`);
   }
 };
 
-registerSafe('/api/auth', authRoutes, 'Auth');
-registerSafe('/api/files', fileRoutes, 'Files');
-registerSafe('/api/subjects', subjectRoutes, 'Subjects');
-registerSafe('/api/admin', adminRoutes, 'Admin');
-registerSafe('/api/youtube', youtubeRoutes, 'YouTube');
-registerSafe('/api/interactions', interactionRoutes, 'Interactions');
-registerSafe('/api/ai', aiRoutes, 'AI');
-registerSafe('/api/social', socialRoutes, 'Social');
-registerSafe('/api/rooms', roomRoutes, 'Rooms');
+registerFinal('/api/auth', './routes/auth');
+registerFinal('/api/files', './routes/files');
+registerFinal('/api/subjects', './routes/subjects');
+registerFinal('/api/admin', './routes/admin');
+registerFinal('/api/youtube', './routes/youtube');
+registerFinal('/api/interactions', './routes/interactions');
+registerFinal('/api/ai', './routes/ai');
+registerFinal('/api/social', './routes/social');
+registerFinal('/api/rooms', './routes/rooms');
 
-// API Health Check
-app.get('/api/health', (req, res) => res.json({ status: 'Mesh Engine v4 Online' }));
+app.get('/api/health', (req, res) => res.json({ status: 'Engine v4 - Diagnostic Mode' }));
 
-// For Local fallback only
 if (process.env.NODE_ENV !== 'production') {
-  app.get('/', (req, res) => {
-    res.send('Zyllabus API Server Online');
-  });
+  app.get('/', (req, res) => res.send('API Server Online'));
 }
 
-// Error Handling
 app.use(notFound);
 app.use(errorHandler);
 
@@ -98,12 +87,10 @@ mongoose.connect(MONGO_URI)
     console.log('Database Synced');
     if (process.env.NODE_ENV !== 'production') {
       server.listen(process.env.PORT || 5000, () => {
-        console.log('Mesh Server online at port ' + (process.env.PORT || 5000));
+        console.log('Server online @ ' + (process.env.PORT || 5000));
       });
     }
   })
-  .catch(err => {
-    console.error('DB Connection Failed', err);
-  });
+  .catch(err => console.error('DB Connection Failed', err));
 
 module.exports = app;
