@@ -1,9 +1,8 @@
 import React, { useState, useContext, useEffect } from 'react';
-import axios from 'axios';
+import api from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { UploadCloud, CheckCircle, Users } from 'lucide-react';
-import { API_BASE_URL } from '../config';
 import { supabase } from '../services/supabase';
 import { motion } from 'framer-motion';
 
@@ -41,16 +40,14 @@ const Upload = () => {
   useEffect(() => {
     const fetchSubjects = async () => {
       try {
-        const { data } = await axios.get(`${API_BASE_URL}/subjects`, {
-          headers: { Authorization: `Bearer ${user.token}` }
-        });
+        const { data } = await api.get('/subjects');
         setSubjects(data);
       } catch (err) {
         console.error('Failed to fetch subjects');
       }
     };
     fetchSubjects();
-  }, [user.token]);
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -136,9 +133,7 @@ const Upload = () => {
         delete payload.examType;
       }
 
-      await axios.post(`${API_BASE_URL}/files`, payload, {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
+      await api.post('/files', payload);
       
       setSuccess(true);
     } catch (err) {

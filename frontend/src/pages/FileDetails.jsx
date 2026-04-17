@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
-import axios from 'axios';
+import api from '../services/api';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { 
@@ -9,7 +9,6 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { API_BASE_URL } from '../config';
 
 const FileDetails = () => {
   const { id } = useParams();
@@ -44,21 +43,19 @@ const FileDetails = () => {
   useEffect(() => {
     const fetchFile = async () => {
       try {
-        const res = await axios.get(`${API_BASE_URL}/files/${id}`, {
-          headers: { Authorization: `Bearer ${user.token}` }
-        });
+        const res = await api.get(`/files/${id}`);
         setFile(res.data);
       } catch (err) { console.error(err); } finally { setLoading(false); }
     };
     fetchFile();
-  }, [id, user.token]);
+  }, [id]);
 
   useEffect(() => {
     const fetchYoutubeVideos = async () => {
       if (!file) return;
       setYtLoading(true);
       try {
-        const res = await axios.get(`${API_BASE_URL}/youtube/search`, {
+        const res = await api.get('/youtube/search', {
           params: { q: `${file.title} tutorial`, summary: file.aiSummary }
         });
         setYtVideos(res.data.videos);
@@ -72,7 +69,7 @@ const FileDetails = () => {
 
   const fetchInteractions = async () => {
     try {
-      const { data } = await axios.get(`${API_BASE_URL}/interactions/${id}`);
+      const { data } = await api.get(`/interactions/${id}`);
       setInteractions(data);
     } catch (err) { console.error(err); }
   };
@@ -80,15 +77,11 @@ const FileDetails = () => {
   const handleInteraction = async (type, payload) => {
     try {
       if (type === 'vote') {
-        const { data } = await axios.post(`${API_BASE_URL}/interactions/${id}`, { type: 'vote', value: payload }, {
-          headers: { Authorization: `Bearer ${user.token}` }
-        });
+        const { data } = await api.post(`/interactions/${id}`, { type: 'vote', value: payload });
         setFile(prev => ({ ...prev, upvotes: data.upvotes, downvotes: data.downvotes }));
       } else if (type === 'comment') {
         if (!comment.trim()) return;
-        await axios.post(`${API_BASE_URL}/interactions/${id}`, { type: 'comment', comment, isAnonymous }, {
-          headers: { Authorization: `Bearer ${user.token}` }
-        });
+        await api.post(`/interactions/${id}`, { type: 'comment', comment, isAnonymous });
         setComment(''); fetchInteractions();
       }
     } catch (err) { console.error(err); }
@@ -97,9 +90,7 @@ const FileDetails = () => {
    const generateQuiz = async () => {
     setQuizLoading(true); setQuiz(null); setCurrentIdx(0); setSelectedOpt(null); setScore(0); setUserAnswers([]); setIsQuizComplete(false); setShowReviewModal(false);
     try {
-      const { data } = await axios.post(`${API_BASE_URL}/ai/generate-quiz/${id}`, {}, {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
+      const { data } = await api.post(`/ai/generate-quiz/${id}`, {});
       setQuiz(data.questions);
     } catch (err) { console.error(err); } 
     finally { setQuizLoading(false); }
@@ -122,9 +113,7 @@ const FileDetails = () => {
     const userMsg = { role: 'user', content: chatMessage };
     setChatHistory(prev => [...prev, userMsg]); setChatMessage(''); setChatLoading(true);
     try {
-      const { data } = await axios.post(`${API_BASE_URL}/ai/chat/${id}`, { message: chatMessage, history: chatHistory }, {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
+      const { data } = await api.post(`/ai/chat/${id}`, { message: chatMessage, history: chatHistory });
       setChatHistory(prev => [...prev, { role: 'assistant', content: data.response }]);
     } catch (err) {
       setChatHistory(prev => [...prev, { role: 'assistant', content: "I'm having trouble connecting to AI. Please try again." }]);
@@ -133,7 +122,7 @@ const FileDetails = () => {
 
   const handleDownload = async () => {
     try {
-      await axios.post(`${API_BASE_URL}/files/${id}/download`, {}, { headers: { Authorization: `Bearer ${user.token}` } });
+      await api.post(`/files/${id}/download`, {});
       const response = await fetch(file.fileUrl); const blob = await response.blob();
       const url = window.URL.createObjectURL(blob); const link = document.createElement('a');
       link.href = url; const ext = file.fileUrl.split('.').pop().split('?')[0]; 
@@ -152,7 +141,7 @@ const FileDetails = () => {
 
   const handleDelete = async () => {
     if (window.confirm("Delete this resource?")) {
-      try { await axios.delete(`${API_BASE_URL}/files/${id}`, { headers: { Authorization: `Bearer ${user.token}` } }); navigate('/'); } 
+      try { await api.delete(`/files/${id}`); navigate('/'); } 
       catch (err) { alert('Failed to delete file.'); }
     }
   };

@@ -1,7 +1,5 @@
 import React, { createContext, useState, useEffect } from 'react';
-import axios from 'axios';
-
-import { API_BASE_URL } from '../config';
+import api from '../services/api';
 
 export const AuthContext = createContext();
 
@@ -15,9 +13,7 @@ export const AuthProvider = ({ children }) => {
       
       if (token && !user) {
         try {
-          const res = await axios.get(`${API_BASE_URL}/auth/profile`, {
-            headers: { Authorization: `Bearer ${token}` }
-          });
+          const res = await api.get('/auth/profile');
           setUser({ ...res.data, token });
         } catch (error) {
           localStorage.removeItem('token');
@@ -30,7 +26,7 @@ export const AuthProvider = ({ children }) => {
   }, [user]);
 
   const login = async (email, password) => {
-    const res = await axios.post(`${API_BASE_URL}/auth/login`, { email, password });
+    const res = await api.post('/auth/login', { email, password });
     if (res.data.token) {
       localStorage.setItem('token', res.data.token);
       setUser(res.data);
@@ -39,7 +35,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const loginWithGoogle = async (idToken) => {
-    const res = await axios.post(`${API_BASE_URL}/auth/google`, { idToken });
+    const res = await api.post('/auth/google', { idToken });
     if (res.data.token) {
       localStorage.setItem('token', res.data.token);
       setUser(res.data);
@@ -48,7 +44,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const register = async (userData) => {
-    const res = await axios.post(`${API_BASE_URL}/auth/register`, userData);
+    const res = await api.post('/auth/register', userData);
     if (!res.data.pendingApproval && res.data.token) {
       localStorage.setItem('token', res.data.token);
       setUser(res.data);
@@ -62,10 +58,8 @@ export const AuthProvider = ({ children }) => {
   };
 
   const updateProfile = async (profileData) => {
+    const res = await api.put('/auth/profile', profileData);
     const token = localStorage.getItem('token');
-    const res = await axios.put(`${API_BASE_URL}/auth/profile`, profileData, {
-      headers: { Authorization: `Bearer ${token}` }
-    });
     setUser({ ...res.data, token });
     return res.data;
   };
