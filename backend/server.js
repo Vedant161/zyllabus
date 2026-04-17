@@ -1,4 +1,10 @@
-require('dotenv').config();
+try {
+  require('dotenv').config();
+} catch (e) {
+  if (process.env.NODE_ENV !== 'production') {
+    console.warn('dotenv not found, using system env variables');
+  }
+}
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
