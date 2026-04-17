@@ -29,6 +29,9 @@ const roomRoutes = require('./routes/rooms');
 const app = express();
 const server = http.createServer(app);
 
+// Essential for Vercel/Proxies
+app.set('trust proxy', 1);
+
 // Middlewares
 app.use(cors({
   origin: function (origin, callback) {
@@ -51,6 +54,7 @@ app.use('/uploads', express.static('uploads'));
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 500,
+  validate: { xForwardedForHeader: false },
   message: 'Scaling limits reached.'
 });
 app.use('/api/', limiter);
