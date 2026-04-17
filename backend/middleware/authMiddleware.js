@@ -22,10 +22,11 @@ const protect = async (req, res, next) => {
 };
 
 const admin = (req, res, next) => {
-  if (req.user && req.user.role === 'Admin') {
+  const adminRoles = ['Admin', 'Chancellor', 'Vice Chancellor', 'Pro Vice Chancellor', 'Dean', 'HOD'];
+  if (req.user && adminRoles.includes(req.user.role)) {
     next();
   } else {
-    res.status(403).json({ message: 'Not authorized as an admin' });
+    res.status(403).json({ message: 'Not authorized as an admin or executive' });
   }
 };
 

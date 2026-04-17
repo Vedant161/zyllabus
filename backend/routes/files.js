@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router();
 const File = require('../models/File');
 const { protect, admin, contributor } = require('../middleware/authMiddleware');
-const multer = require('multer');
 const Groq = require('groq-sdk');
 const mongoose = require('mongoose');
 const axios = require('axios');
@@ -10,9 +9,6 @@ const pdfParse = require('pdf-parse');
 
 // Configure Groq
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY || 'fake-key' });
-
-// Very basic multer setup for local or direct url uploads for now
-const upload = multer({ dest: 'uploads/' });
 
 // Get all files with advanced filtering, search and sorting
 router.get('/', async (req, res) => {

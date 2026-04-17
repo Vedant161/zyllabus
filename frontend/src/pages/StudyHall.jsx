@@ -5,7 +5,7 @@ import {
   ArrowRight, Shield, MessageCircle, Video, Play, X
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 
 const StudyHall = () => {
@@ -25,9 +25,7 @@ const StudyHall = () => {
 
   const fetchRooms = async () => {
     try {
-      const { data } = await axios.get('http://localhost:5000/api/rooms', {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-      });
+      const { data } = await api.get('/rooms');
       setRooms(data);
       setLoading(false);
     } catch (err) {
@@ -39,13 +37,12 @@ const StudyHall = () => {
   const handleCreateRoom = async (e) => {
     e.preventDefault();
     try {
-      const { data } = await axios.post('http://localhost:5000/api/rooms', 
+      const { data } = await api.post('/rooms', 
         { 
           name: newRoomName, 
           fileId: '65f1a2b3c4d5e6f7a8b9c0d1',
           isPrivate 
-        }, 
-        { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }
+        }
       );
       navigate(`/study-room/${data._id}`); // Use _id for reliable fetching
     } catch (err) {
@@ -56,9 +53,8 @@ const StudyHall = () => {
   const handleJoinByCode = async (e) => {
     e.preventDefault();
     try {
-      const { data } = await axios.post('http://localhost:5000/api/rooms/join', 
-        { roomCode: joinCode.toUpperCase() },
-        { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }
+      const { data } = await api.post('/rooms/join', 
+        { roomCode: joinCode.toUpperCase() }
       );
       navigate(`/study-room/${data._id}`);
     } catch (err) {

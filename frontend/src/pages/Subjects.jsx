@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
-import axios from 'axios';
+import api from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 import { BookOpen, Plus, Pencil, Trash2, CheckCircle, XCircle } from 'lucide-react';
 
@@ -22,9 +22,7 @@ const Subjects = () => {
 
   const fetchSubjects = async () => {
     try {
-      const { data } = await axios.get('http://localhost:5000/api/subjects', {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
+      const { data } = await api.get('/subjects');
       setSubjects(data);
       setLoading(false);
     } catch (err) {
@@ -49,14 +47,10 @@ const Subjects = () => {
     
     try {
       if (editingId) {
-        await axios.put(`http://localhost:5000/api/subjects/${editingId}`, formData, {
-          headers: { Authorization: `Bearer ${user.token}` }
-        });
+        await api.put(`/subjects/${editingId}`, formData);
         setSuccess('Subject updated successfully!');
       } else {
-        await axios.post('http://localhost:5000/api/subjects', formData, {
-          headers: { Authorization: `Bearer ${user.token}` }
-        });
+        await api.post('/subjects', formData);
         setSuccess('Subject added successfully!');
       }
       
@@ -86,9 +80,7 @@ const Subjects = () => {
     if (!window.confirm('Are you sure you want to delete this subject?')) return;
     
     try {
-      await axios.delete(`http://localhost:5000/api/subjects/${id}`, {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
+      await api.delete(`/subjects/${id}`);
       setSuccess('Subject deleted!');
       fetchSubjects();
     } catch (err) {

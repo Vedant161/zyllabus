@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
-import axios from 'axios';
+import api from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 import { motion } from 'framer-motion';
 import { 
@@ -15,9 +15,7 @@ const AdminDashboard = () => {
 
   const fetchStats = async () => {
     try {
-      const { data } = await axios.get('http://localhost:5000/api/admin/stats', {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
+      const { data } = await api.get('/admin/stats');
       setStats(data);
       setLoading(false);
     } catch (err) {

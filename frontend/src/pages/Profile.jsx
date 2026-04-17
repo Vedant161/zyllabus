@@ -1,5 +1,5 @@
 import React, { useContext, useState, useEffect, useRef } from 'react';
-import axios from 'axios';
+import api from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -42,16 +42,14 @@ const Profile = () => {
       try {
         setLoading(true);
         if (!isSelf) {
-          const userRes = await axios.get(`http://localhost:5000/api/auth/user/${targetId}`);
+          const userRes = await api.get(`/auth/user/${targetId}`);
           setProfileData(userRes.data);
         } else {
           setProfileData(authUser);
           setEditFormData(prev => ({ ...prev, name: authUser?.name || '', batch: authUser?.batch || '', department: authUser?.department || '' }));
         }
 
-        const fileRes = await axios.get(`http://localhost:5000/api/files?uploaderId=${targetId}`, {
-          headers: { Authorization: `Bearer ${authUser?.token}` }
-        });
+        const fileRes = await api.get(`/files?uploaderId=${targetId}`);
         
         const uploadedFiles = fileRes.data.files || [];
         setFiles(uploadedFiles);
@@ -98,9 +96,7 @@ const Profile = () => {
         .getPublicUrl(fileName);
 
       // 3. Update backend
-      const { data } = await axios.put('http://localhost:5000/api/auth/profile/avatar', { avatarUrl: publicUrl }, {
-        headers: { Authorization: `Bearer ${authUser.token}` }
-      });
+      const { data } = await api.put('/auth/profile/avatar', { avatarUrl: publicUrl });
 
       const updated = { ...authUser, avatar: data.avatar };
       setProfileData(updated);
@@ -114,9 +110,7 @@ const Profile = () => {
   const handleRemoveAvatar = async () => {
      if (!window.confirm("Remove avatar?")) return;
      try {
-       await axios.delete('http://localhost:5000/api/auth/profile/avatar', {
-         headers: { Authorization: `Bearer ${authUser.token}` }
-       });
+       await api.delete('/auth/profile/avatar');
        const updated = { ...authUser, avatar: '' };
        setProfileData(updated);
        if (updateProfile) updateProfile(updated);

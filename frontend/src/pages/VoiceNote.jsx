@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
-import axios from 'axios';
+import api from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 import { Mic, MicOff, Save, Wand2, Sparkles, FileText, Share2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -43,10 +43,8 @@ const VoiceNote = () => {
     if (!transcript.trim()) return;
     setLoading(true);
     try {
-      const { data } = await axios.post('http://localhost:5000/api/ai/voice-to-note', {
+      const { data } = await api.post('/ai/voice-to-note', {
         transcript
-      }, {
-        headers: { Authorization: `Bearer ${user.token}` }
       });
       setAiNote(data.note);
     } catch (err) {

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
-import axios from 'axios';
+import api from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 import { Trophy, Medal, Flame, Star, Filter } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -13,9 +13,7 @@ const Leaderboard = () => {
   const fetchLeaderboard = async () => {
     try {
       setLoading(true);
-      const { data } = await axios.get(`http://localhost:5000/api/social/leaderboard?department=${dept}`, {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
+      const { data } = await api.get(`/social/leaderboard?department=${dept}`);
       setLeaderboard(data);
     } catch (err) {
       console.error(err);

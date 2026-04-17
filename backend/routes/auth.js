@@ -4,14 +4,6 @@ const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 const { protect } = require('../middleware/authMiddleware');
 const { OAuth2Client } = require('google-auth-library');
-const multer = require('multer');
-const path = require('path');
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, 'uploads/'),
-  filename: (req, file, cb) => cb(null, `${req.user._id}-${Date.now()}${path.extname(file.originalname)}`)
-});
-const upload = multer({ storage });
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -152,7 +144,7 @@ router.get('/user/:id', async (req, res) => {
   }
 });
 
-// Update User Avatar
+// Update User Avatar URL (Handled via Cloud Storage link from frontend)
 router.put('/profile/avatar', protect, async (req, res) => {
   try {
     const user = await User.findById(req.user._id);
@@ -161,21 +153,6 @@ router.put('/profile/avatar', protect, async (req, res) => {
     user.avatar = req.body.avatarUrl || '';
     await user.save();
     
-    res.json({ avatar: user.avatar });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-});
-
-// Upload New Avatar
-router.post('/upload-avatar', protect, upload.single('avatar'), async (req, res) => {
-  try {
-    const user = await User.findById(req.user._id);
-    if (!user) return res.status(404).json({ message: 'User not found' });
-
-    user.avatar = `http://localhost:5000/uploads/${req.file.filename}`;
-    await user.save();
-
     res.json({ avatar: user.avatar });
   } catch (err) {
     res.status(500).json({ message: err.message });

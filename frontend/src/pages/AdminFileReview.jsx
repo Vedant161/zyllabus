@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 import { motion } from 'framer-motion';
 import { 
@@ -20,9 +20,7 @@ const AdminFileReview = () => {
   useEffect(() => {
     const fetchFile = async () => {
       try {
-        const { data } = await axios.get(`http://localhost:5000/api/files/${id}`, {
-          headers: { Authorization: `Bearer ${user.token}` }
-        });
+        const { data } = await api.get(`/files/${id}`);
         setFile(data);
       } catch (err) {
         setError('Failed to load asset details.');
@@ -31,14 +29,12 @@ const AdminFileReview = () => {
       }
     };
     fetchFile();
-  }, [id, user.token]);
+  }, [id]);
 
   const handleAction = async (status) => {
     setActionLoading(true);
     try {
-      await axios.put(`http://localhost:5000/api/files/${id}/status`, { status }, {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
+      await api.put(`/files/${id}/status`, { status });
       navigate('/review');
     } catch (err) {
       alert('Action failed: ' + (err.response?.data?.message || err.message));

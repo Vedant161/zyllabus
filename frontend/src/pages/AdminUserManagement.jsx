@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
-import axios from 'axios';
+import api from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -25,12 +25,10 @@ const AdminUserManagement = () => {
     setLoading(true);
     try {
       const { search, batch, role, isApproved } = filters;
-      let url = `http://localhost:5000/api/admin/users?search=${search}&batch=${batch}&role=${role}`;
+      let url = `/admin/users?search=${search}&batch=${batch}&role=${role}`;
       if (isApproved) url += `&isApproved=${isApproved}`;
       
-      const { data } = await axios.get(url, {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
+      const { data } = await api.get(url);
       setUsers(data);
       setLoading(false);
     } catch (err) {
@@ -47,9 +45,7 @@ const AdminUserManagement = () => {
   
   const toggleApproval = async (id) => {
     try {
-      await axios.put(`http://localhost:5000/api/admin/users/${id}/approve`, {}, {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
+      await api.put(`/admin/users/${id}/approve`, {});
       fetchUsers();
     } catch (err) {
       alert('Action failed');
@@ -59,9 +55,7 @@ const AdminUserManagement = () => {
   const deleteUser = async (id) => {
     if (window.confirm('IRREVERSIBLE ACTION: Purge this scholar from the registry?')) {
       try {
-        await axios.delete(`http://localhost:5000/api/admin/users/${id}`, {
-          headers: { Authorization: `Bearer ${user.token}` }
-        });
+        await api.delete(`/admin/users/${id}`);
         fetchUsers();
       } catch (err) {
         alert('Deletion failed');
@@ -79,9 +73,7 @@ const AdminUserManagement = () => {
 
   const saveEdit = async () => {
     try {
-      await axios.put(`http://localhost:5000/api/admin/users/${editingUser._id}`, editForm, {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
+      await api.put(`/admin/users/${editingUser._id}`, editForm);
       setEditingUser(null);
       fetchUsers();
     } catch (err) {
@@ -94,9 +86,7 @@ const AdminUserManagement = () => {
 
   const handleCreateUser = async () => {
     try {
-      await axios.post('http://localhost:5000/api/admin/users', createForm, {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
+      await api.post('/admin/users', createForm);
       setIsCreateModalOpen(false);
       setCreateForm({ name: '', email: '', password: '', role: 'Student', batch: '2023-2027', department: 'Computer' });
       fetchUsers();

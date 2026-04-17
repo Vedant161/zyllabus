@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
-import axios from 'axios';
+import api from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -16,24 +16,24 @@ const ExecutiveDashboard = () => {
 
   const fetchStats = async () => {
     try {
-      const [{ data: statsData }, { data: logsData }, { data: mapData }] = await Promise.all([
-        axios.get('http://localhost:5000/api/admin/stats', {
-          headers: { Authorization: `Bearer ${user.token}` }
-        }),
-        axios.get('http://localhost:5000/api/admin/audit-logs', { 
-          headers: { Authorization: `Bearer ${user.token}` }
-        }).catch(() => ({ data: [] })),
-        axios.get('http://localhost:5000/api/admin/resource-map', {
-          headers: { Authorization: `Bearer ${user.token}` }
-        }).catch(() => ({ data: [] }))
+      const [statsRes, logsRes, mapRes] = await Promise.allSettled([
+        api.get('/admin/stats'),
+        api.get('/admin/audit-logs'),
+        api.get('/admin/resource-map')
       ]);
       
-      setStats(statsData);
-      setResourceMap(mapData);
-      setLogs(logsData.length > 0 ? logsData.slice(0, 5) : [
-        { action: 'FILE_APPROVED', actor: { name: 'Admin_Sys' }, createdAt: new Date(), details: { title: 'Compiler Design Notes' } },
-        { action: 'USER_VERIFIED', actor: { name: 'Chancellor_Office' }, createdAt: new Date(Date.now() - 3600000), details: { name: 'John Doe' } }
-      ]);
+      if (statsRes.status === 'fulfilled') setStats(statsRes.value.data);
+      
+      if (logsRes.status === 'fulfilled') {
+        const logsData = logsRes.value.data;
+        setLogs(logsData.length > 0 ? logsData.slice(0, 5) : [
+          { action: 'FILE_APPROVED', actor: { name: 'Admin_Sys' }, createdAt: new Date(), details: { title: 'Compiler Design Notes' } },
+          { action: 'USER_VERIFIED', actor: { name: 'Chancellor_Office' }, createdAt: new Date(Date.now() - 3600000), details: { name: 'John Doe' } }
+        ]);
+      }
+      
+      if (mapRes.status === 'fulfilled') setResourceMap(mapRes.value.data);
+      
       setLoading(false);
     } catch (err) {
       console.error(err);

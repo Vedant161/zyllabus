@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
-import axios from 'axios';
+import api from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -16,9 +16,7 @@ const AdminReview = () => {
 
   const fetchPending = async () => {
     try {
-      const { data } = await axios.get('http://localhost:5000/api/files?status=Pending', {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
+      const { data } = await api.get('/files?status=Pending');
       setPendingFiles(data.files);
       setLoading(false);
     } catch (err) {
@@ -32,9 +30,7 @@ const AdminReview = () => {
 
   const handleStatusUpdate = async (id, status) => {
     try {
-      await axios.put(`http://localhost:5000/api/files/${id}/status`, { status }, {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
+      await api.put(`/files/${id}/status`, { status });
       setSuccess(`File ${status.toLowerCase()} successfully!`);
       setPendingFiles(pendingFiles.filter(f => f._id !== id));
       setTimeout(() => setSuccess(''), 3000);
