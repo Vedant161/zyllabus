@@ -392,3 +392,112 @@ select.input-field {
   position: relative;
   z-index: 10;
 }
+
+/* RESPONSIVENESS SYSTEM */
+
+.mobile-only { display: none !important; }
+
+/* Medium Devices (Tablets, 1024px and down) */
+@media (max-width: 1024px) {
+  :root {
+    --sidebar-width: 240px;
+  }
+  
+  .grid-layout {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+  
+  .hide-mobile { display: none !important; }
+}
+
+/* Small Devices (Landscape Tablets & Large Phones, 768px and down) */
+@media (max-width: 768px) {
+  :root {
+    --sidebar-width: 0px; 
+  }
+
+  .desktop-only { display: none !important; }
+  .mobile-only { display: flex !important; }
+  .navbar-user-name { display: none !important; }
+
+  .navbar {
+    padding: 0 1rem;
+  }
+
+  .sidebar {
+    position: fixed;
+    left: -320px;
+    z-index: 2000;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 300px;
+    height: 100vh;
+    top: 0;
+    background: var(--bg-glass-strong);
+    box-shadow: 20px 0 50px rgba(0,0,0,0.3);
+  }
+
+  .sidebar-active .sidebar {
+    transform: translateX(320px);
+  }
+
+  .mobile-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(4px);
+    z-index: 1500;
+    opacity: 1;
+    transition: opacity 0.3s ease;
+  }
+
+  .page-content {
+    padding: 1.5rem;
+  }
+
+  .grid-layout {
+    grid-template-columns: 1fr; 
+  }
+
+  .auth-card {
+    padding: 2rem;
+  }
+
+  h1 { font-size: 1.75rem; }
+  h2 { font-size: 1.35rem; }
+}
+
+/* Extra Small Devices (Phones, 480px and down) */
+@media (max-width: 480px) {
+  .navbar {
+    height: 60px;
+  }
+
+  .page-content {
+    padding: 1rem;
+  }
+
+  .card {
+    padding: 1.25rem;
+  }
+
+  .btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+  }
+
+  .search-container {
+    padding: 0.5rem 1rem;
+  }
+}
+
+/* Print Styles */
+@media print {
+  .navbar, .sidebar, .btn {
+    display: none !important;
+  }
+  .page-content {
+    padding: 0;
+    margin: 0;
+  }
+}

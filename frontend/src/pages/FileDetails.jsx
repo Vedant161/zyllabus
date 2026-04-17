@@ -160,8 +160,14 @@ const FileDetails = () => {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)', gap: '2rem', alignItems: 'start' }}>
-        <div className="card" style={{ padding: '0', overflow: 'hidden', display: 'flex', flexDirection: 'column', height: '80vh' }}>
+      <div style={{ 
+        display: 'grid', 
+        gridTemplateColumns: window.innerWidth < 1024 ? '1fr' : 'minmax(0, 2fr) minmax(0, 1fr)', 
+        gap: '2rem', 
+        alignItems: 'start',
+        marginBottom: '2rem'
+      }}>
+        <div className="card" style={{ padding: '0', overflow: 'hidden', display: 'flex', flexDirection: 'column', height: window.innerWidth < 768 ? '60vh' : '80vh' }}>
           <div style={{ padding: '1rem 1.5rem', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--bg-main)' }}>
             <h2 style={{ margin: 0, fontSize: '1.25rem' }}>View Document</h2>
             <div style={{ display: 'flex', gap: '1rem', color: 'var(--text-muted)' }}><span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.85rem' }}><Eye size={16}/> {file.views}</span><span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.85rem' }}><Download size={16}/> {file.downloads}</span></div>
@@ -171,8 +177,8 @@ const FileDetails = () => {
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           <div className="card">
-            <h1 style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{file.title}</h1>
-            <p className="text-secondary">{file.description}</p>
+            <h1 style={{ fontSize: window.innerWidth < 768 ? '1.25rem' : '1.5rem', marginBottom: '0.5rem' }}>{file.title}</h1>
+            <p className="text-secondary" style={{ fontSize: '0.9rem' }}>{file.description}</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1.5rem' }}><span className="tag-chip">{file.fileType}</span><span className="tag-chip">Sem {file.semester}</span><span className="tag-chip">{file.subjectCode}</span></div>
             <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '1.5rem' }}>
               <Link to={`/profile/${file.contributor?._id}`} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textDecoration: 'none' }}>
@@ -188,9 +194,14 @@ const FileDetails = () => {
         </div>
       </div>
       
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 5fr) minmax(0, 3fr)', gap: '2rem', marginTop: '2rem' }}>
+      <div style={{ 
+        display: 'grid', 
+        gridTemplateColumns: window.innerWidth < 1024 ? '1fr' : 'minmax(0, 5fr) minmax(0, 3fr)', 
+        gap: '2rem', 
+        marginTop: '2rem' 
+      }}>
         {file.aiSummary && file.aiSummary !== 'AI Summary failed to generate.' ? (
-          <div className="card" style={{ border: '1px solid var(--primary-color)', height: '600px', display: 'flex', flexDirection: 'column', background: 'rgba(59, 130, 246, 0.02)' }}>
+          <div className="card" style={{ border: '1px solid var(--primary-color)', minHeight: '500px', height: 'auto', maxHeight: '800px', display: 'flex', flexDirection: 'column', background: 'rgba(59, 130, 246, 0.02)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', color: 'var(--primary-color)', marginBottom: '1.25rem', fontSize: '1.25rem', fontWeight: 'bold', flexShrink: 0 }}>
               <BrainCircuit size={24} /> AI Insights
             </div>
@@ -200,14 +211,14 @@ const FileDetails = () => {
               </ReactMarkdown>
             </div>
           </div>
-        ) : <div className="card" style={{ height: '500px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>AI Processing...</div>}
+        ) : <div className="card" style={{ height: '300px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>AI Processing...</div>}
 
-        <div className="card" style={{ height: '500px', display: 'flex', flexDirection: 'column' }}>
+        <div className="card" style={{ minHeight: '400px', height: 'auto', display: 'flex', flexDirection: 'column' }}>
            <h3 style={{ marginBottom: '1.5rem', flexShrink: 0 }}>Related Video Tutorials</h3>
            <div className="custom-scrollbar" style={{ display: 'flex', flexDirection: 'column', gap: '1rem', flex: 1, overflowY: 'auto' }}>
              {ytVideos.map((video, idx) => (
                 <a key={idx} href={video.url} target="_blank" rel="noreferrer" className="yt-video-card" style={{ display: 'flex', gap: '12px', textDecoration: 'none', color: 'inherit' }}>
-                  <img src={video.thumb} style={{ width: '120px', borderRadius: '8px' }} alt="" />
+                  <img src={video.thumb} style={{ width: '100px', borderRadius: '8px', objectFit: 'cover' }} alt="" />
                   <div><h4 style={{ fontSize: '0.85rem', margin: 0, fontWeight: 700 }}>{video.title}</h4></div>
                 </a>
              ))}
@@ -215,7 +226,12 @@ const FileDetails = () => {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', marginTop: '2rem' }}>
+      <div style={{ 
+        display: 'grid', 
+        gridTemplateColumns: window.innerWidth < 1024 ? '1fr' : '1fr 1fr', 
+        gap: '2rem', 
+        marginTop: '2rem' 
+      }}>
         <div className="card">
           <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}><MessageSquare size={22} color="var(--primary-color)" /> Community</h3>
           <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem' }}>

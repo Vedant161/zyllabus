@@ -48,8 +48,9 @@ const Landing = () => {
       </div>
 
       {/* Header & Hero Section (EXCLUDED FROM ENHANCEMENT AS PER REQUEST) */}
+      {/* Header & Hero Section */}
       <nav style={{ 
-        padding: '1.25rem 5%', 
+        padding: window.innerWidth < 768 ? '1rem' : '1.25rem 5%', 
         display: 'flex', 
         justifyContent: 'space-between', 
         alignItems: 'center', 
@@ -63,24 +64,24 @@ const Landing = () => {
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
           <Link to="/" style={{ display: 'flex', alignItems: 'center' }}>
-            <img src="/zyllabus_logo_transparent.png" alt="Zyllabus" style={{ height: '54px' }} />
+            <img src="/zyllabus_logo_transparent.png" alt="Zyllabus" style={{ height: window.innerWidth < 768 ? '40px' : '54px' }} />
           </Link>
-          <div className="nav-links" style={{ display: 'flex', gap: '2rem', fontSize: '0.9rem', color: '#a1a1aa', fontWeight: '500' }}>
+          <div className="desktop-only" style={{ display: 'flex', gap: '2rem', fontSize: '0.9rem', color: '#a1a1aa', fontWeight: '500' }}>
             <span style={{ cursor: 'pointer' }}>Features</span>
             <span style={{ cursor: 'pointer' }}>For Students</span>
             <span style={{ cursor: 'pointer' }}>About</span>
           </div>
         </div>
-        <div style={{ display: 'flex', gap: '1.25rem', alignItems: 'center' }}>
-          <Link to="/login" style={{ color: '#ffffff', textDecoration: 'none', fontWeight: '600', fontSize: '0.9rem' }}>Login</Link>
+        <div style={{ display: 'flex', gap: window.innerWidth < 768 ? '0.75rem' : '1.25rem', alignItems: 'center' }}>
+          <Link to="/login" style={{ color: '#ffffff', textDecoration: 'none', fontWeight: '600', fontSize: '0.85rem' }}>Login</Link>
           <Link to="/register" style={{ 
             background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)', 
             color: '#ffffff', 
-            padding: '0.7rem 1.75rem', 
+            padding: window.innerWidth < 768 ? '0.5rem 1rem' : '0.7rem 1.75rem', 
             borderRadius: '12px', 
             textDecoration: 'none',
             fontWeight: '600',
-            fontSize: '0.9rem',
+            fontSize: '0.85rem',
             boxShadow: '0 10px 20px rgba(59, 130, 246, 0.3)'
           }}>Launch App</Link>
         </div>

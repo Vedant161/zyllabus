@@ -122,43 +122,58 @@ const Profile = () => {
   }
 
   return (
-    <div className="container" style={{ paddingTop: '2rem', paddingBottom: '4rem', maxWidth: '1200px' }}>
+    <div className="container" style={{ 
+      paddingTop: window.innerWidth < 768 ? '1rem' : '2rem', 
+      paddingBottom: '4rem', 
+      maxWidth: '1200px' 
+    }}>
       {!isSelf && (<button onClick={() => navigate(-1)} className="btn btn-secondary" style={{ marginBottom: '1.5rem', display: 'inline-flex', gap: '0.5rem' }}><ArrowLeft size={16} /> Back</button>)}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 2fr)', gap: '2rem' }}>
+      <div style={{ 
+        display: 'grid', 
+        gridTemplateColumns: window.innerWidth < 992 ? '1fr' : 'minmax(0, 1fr) minmax(0, 2fr)', 
+        gap: '2rem' 
+      }}>
         
         {/* Left Column */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-          <div className="card" style={{ textAlign: 'center', padding: '3rem 2rem', position: 'relative' }}>
+          <div className="card" style={{ textAlign: 'center', padding: window.innerWidth < 768 ? '2rem 1.5rem' : '3rem 2rem', position: 'relative' }}>
             {isSelf && (
-              <button onClick={() => setShowEditModal(true)} style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', background: 'var(--primary-light)', color: 'var(--primary-color)', border: 'none', padding: '0.5rem', borderRadius: '50%', cursor: 'pointer' }}><Edit3 size={18} /></button>
+              <button onClick={() => setShowEditModal(true)} style={{ position: 'absolute', top: '1.25rem', right: '1.25rem', background: 'var(--primary-light)', color: 'var(--primary-color)', border: 'none', padding: '0.5rem', borderRadius: '50%', cursor: 'pointer' }}><Edit3 size={18} /></button>
             )}
-            <div style={{ width: '140px', height: '140px', borderRadius: '50%', background: 'linear-gradient(135deg, var(--primary-color), #8b5cf6)', margin: '0 auto 1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '4rem', color: '#fff', fontWeight: 'bold', overflow: 'hidden', border: '5px solid var(--border-color)', boxShadow: '0 10px 30px rgba(0,0,0,0.2)' }}>
+            <div style={{ width: window.innerWidth < 768 ? '100px' : '140px', height: window.innerWidth < 768 ? '100px' : '140px', borderRadius: '50%', background: 'linear-gradient(135deg, var(--primary-color), #8b5cf6)', margin: '0 auto 1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: window.innerWidth < 768 ? '2.5rem' : '4rem', color: '#fff', fontWeight: 'bold', overflow: 'hidden', border: '5px solid var(--border-color)', boxShadow: '0 10px 30px rgba(0,0,0,0.2)' }}>
                {profileData.avatar ? (
                  <img src={profileData.avatar} alt={profileData.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                ) : profileData.name.charAt(0).toUpperCase()}
             </div>
-            <h1 style={{ fontSize: '1.75rem', marginBottom: '0.25rem' }}>{profileData.name}</h1>
-            <p className="tag-chip" style={{ background: 'var(--primary-light)', color: 'var(--primary-color)', fontWeight: '600' }}>{profileData.role}</p>
+            <h1 style={{ fontSize: window.innerWidth < 768 ? '1.5rem' : '1.75rem', marginBottom: '0.25rem' }}>{profileData.name}</h1>
+            <p className="tag-chip" style={{ background: 'var(--primary-light)', color: 'var(--primary-color)', fontWeight: '600', width: 'fit-content', margin: '0 auto' }}>{profileData.role}</p>
             
-            <div style={{ marginTop: '2rem', display: 'grid', gap: '1rem', textAlign: 'left' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', color: 'var(--text-secondary)' }}><Mail size={18} /> <span>{profileData.email}</span></div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', color: 'var(--text-secondary)' }}><GraduationCap size={18} /> <span>{profileData.department}</span></div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', color: 'var(--text-secondary)' }}><Calendar size={18} /> <span>{profileData.batch}</span></div>
+            <div style={{ marginTop: '2rem', display: 'grid', gap: '1.25rem', textAlign: 'left' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', color: 'var(--text-secondary)', fontSize: '0.9rem' }}><Mail size={16} /> <span style={{ wordBreak: 'break-all' }}>{profileData.email}</span></div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', color: 'var(--text-secondary)', fontSize: '0.9rem' }}><GraduationCap size={16} /> <span>{profileData.department}</span></div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', color: 'var(--text-secondary)', fontSize: '0.9rem' }}><Calendar size={16} /> <span>{profileData.batch}</span></div>
             </div>
           </div>
 
           <div className="card" style={{ background: 'linear-gradient(145deg, #1e293b, #0f172a)', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}><Flame size={24} color="#ef4444" /><h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '800' }}>STUDY STREAK</h3></div>
-            <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}><span style={{ fontSize: '4rem', fontWeight: '950', color: '#ef4444' }}>{profileData.streak || 0}</span></div>
+            <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}><span style={{ fontSize: '3rem', fontWeight: '950', color: '#ef4444' }}>{profileData.streak || 0}</span></div>
             <div style={{ height: '8px', background: 'rgba(255,255,255,0.05)', borderRadius: '10px', overflow: 'hidden' }}><div style={{ width: `${Math.min(((profileData.streak || 0) / 30) * 100, 100)}%`, height: '100%', background: 'linear-gradient(90deg, #ef4444, #f97316)' }} /></div>
           </div>
         </div>
 
         {/* Right Column */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-          <div className="card" style={{ flex: 1 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+          <div className="card" style={{ flex: 1, padding: window.innerWidth < 768 ? '1.5rem' : '2rem' }}>
+            <div style={{ 
+              display: 'flex', 
+              flexDirection: window.innerWidth < 480 ? 'column' : 'row',
+              justifyContent: 'space-between', 
+              alignItems: window.innerWidth < 480 ? 'flex-start' : 'center', 
+              marginBottom: '2rem',
+              gap: '1rem'
+            }}>
                <h2 style={{ fontSize: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.75rem', margin: 0 }}><FileText size={24} /> Contributions</h2>
                <div style={{ display: 'flex', gap: '1.5rem' }}>
                   <div style={{ textAlign: 'center' }}><div style={{ fontWeight: 900, fontSize: '1.25rem' }}>{stats.uploads}</div><div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>FILES</div></div>
@@ -169,9 +184,19 @@ const Profile = () => {
               {files.length === 0 ? (<div style={{ textAlign: 'center', padding: '4rem', color: 'var(--text-muted)' }}>No contributions yet.</div>) : (
                 files.map(file => (
                   <Link to={`/files/${file._id}`} key={file._id} style={{ textDecoration: 'none', color: 'inherit' }}>
-                    <div className="file-item-hover" style={{ padding: '1.5rem', background: 'var(--bg-main)', borderRadius: '16px', border: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <div style={{ flex: 1 }}><h3 style={{ margin: 0, fontSize: '1.1rem' }}>{file.title}</h3><p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{file.description}</p></div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}><span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}><Eye size={12}/> {file.views}</span></div>
+                    <div className="file-item-hover" style={{ 
+                      padding: '1.25rem', 
+                      background: 'var(--bg-main)', 
+                      borderRadius: '16px', 
+                      border: '1px solid var(--border-color)', 
+                      display: 'flex', 
+                      flexDirection: window.innerWidth < 480 ? 'column' : 'row',
+                      justifyContent: 'space-between', 
+                      alignItems: window.innerWidth < 480 ? 'flex-start' : 'center',
+                      gap: '0.5rem'
+                    }}>
+                      <div style={{ flex: 1 }}><h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '700' }}>{file.title}</h3><p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{file.description}</p></div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}><span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}><Eye size={12}/> {file.views} views</span></div>
                     </div>
                   </Link>
                 ))
