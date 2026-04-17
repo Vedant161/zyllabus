@@ -46,35 +46,18 @@ const limiter = rateLimit({
 });
 app.use('/api/', limiter);
 
-// Dynamic Route Loader with Error Handling
-const registerRoute = (path, modulePath) => {
-  try {
-    const route = require(modulePath);
-    if (typeof route === 'function' || (route && typeof route.use === 'function')) {
-      app.use(path, route);
-      console.log(`Registered: ${path}`);
-    } else {
-      console.error(`FATAL: ${modulePath} failed to export a valid router! Type: ${typeof route}`);
-    }
-  } catch (err) {
-    console.error(`ERROR loading ${modulePath}:`, err.message);
-    console.error(err.stack);
-  }
-};
+// Explicit Static Imports for Vercel Bundler Compatibility
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/files', require('./routes/files'));
+app.use('/api/subjects', require('./routes/subjects'));
+app.use('/api/admin', require('./routes/admin'));
+app.use('/api/youtube', require('./routes/youtube'));
+app.use('/api/interactions', require('./routes/interactions'));
+app.use('/api/ai', require('./routes/ai'));
+app.use('/api/social', require('./routes/social'));
+app.use('/api/rooms', require('./routes/rooms'));
 
-registerRoute('/api/auth', './routes/auth');
-registerRoute('/api/files', './routes/files');
-registerRoute('/api/subjects', './routes/subjects');
-registerRoute('/api/admin', './routes/admin');
-registerRoute('/api/youtube', './routes/youtube');
-registerRoute('/api/interactions', './routes/interactions');
-registerRoute('/api/ai', './routes/ai');
-registerRoute('/api/social', './routes/social');
-registerRoute('/api/rooms', './routes/rooms');
-
-// Deployment Note: 
-// In Vercel, the Frontend is handled by the "experimentalServices" in vercel.json.
-// We only serve the API here.
+// API Health Check
 app.get('/api/health', (req, res) => res.json({ status: 'Mesh Engine v4 Online' }));
 
 // For Local fallback only
