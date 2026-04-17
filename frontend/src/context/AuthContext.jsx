@@ -11,11 +11,15 @@ export const AuthProvider = ({ children }) => {
     const initializeAuth = async () => {
       const token = localStorage.getItem('token');
       
-      if (token && !user) {
+      if (token) {
         try {
-          const res = await api.get('/auth/profile');
+          // Set individual header for the initial profile fetch since interceptor might be racing
+          const res = await api.get('/auth/profile', {
+            headers: { Authorization: `Bearer ${token}` }
+          });
           setUser({ ...res.data, token });
         } catch (error) {
+          console.error("Session restoration failed:", error);
           localStorage.removeItem('token');
         }
       }
@@ -23,7 +27,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     initializeAuth();
-  }, [user]);
+  }, []);
 
   const login = async (email, password) => {
     const res = await api.post('/auth/login', { email, password });

@@ -90,26 +90,26 @@ const AdminDashboard = () => {
           }}>
             
             {/* Activity Logs */}
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} style={{ background: 'rgba(255,255,255,0.02)', borderRadius: '32px', border: '1px solid rgba(255,255,255,0.05)', padding: isMobile ? '1.5rem' : '2.5rem' }}>
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 }} style={{ background: 'var(--bg-glass)', borderRadius: '32px', border: '1px solid var(--glass-border)', padding: isMobile ? '1.5rem' : '2.5rem', backdropFilter: 'var(--blur-md)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2.5rem' }}>
                 <h3 style={{ fontSize: isMobile ? '1.2rem' : '1.5rem', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                  <Activity size={22} color="#3b82f6" /> Recent Platform Pulses
+                  <Activity size={22} color="var(--primary-color)" /> Recent Platform Pulses
                 </h3>
-                <Link to="/review" style={{ color: '#3b82f6', textDecoration: 'none', fontSize: '0.9rem', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <Link to="/review" style={{ color: 'var(--primary-color)', textDecoration: 'none', fontSize: '0.9rem', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   Full Archive <ChevronRight size={16} />
                 </Link>
               </div>
 
               <div style={{ display: 'grid', gap: '1.25rem' }}>
                 {stats.recentFiles.map((file, i) => (
-                  <div key={file._id} style={{ display: 'flex', flexDirection: isTiny ? 'column' : 'row', justifyContent: 'space-between', alignItems: isTiny ? 'flex-start' : 'center', padding: '1.25rem', background: 'rgba(255,255,255,0.01)', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.03)', gap: '1rem' }}>
+                  <div key={file._id} style={{ display: 'flex', flexDirection: isTiny ? 'column' : 'row', justifyContent: 'space-between', alignItems: isTiny ? 'flex-start' : 'center', padding: '1.25rem', background: 'rgba(255,255,255,0.01)', borderRadius: '20px', border: '1px solid var(--glass-border)', gap: '1rem' }}>
                     <div style={{ display: 'flex', gap: '1.25rem', alignItems: 'center' }}>
-                      <div style={{ width: '40px', height: '40px', flexShrink: 0, borderRadius: '12px', background: 'rgba(59, 130, 246, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#3b82f6' }}>
+                      <div style={{ width: '40px', height: '40px', flexShrink: 0, borderRadius: '12px', background: 'var(--primary-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary-color)' }}>
                         <FileText size={18} />
                       </div>
                       <div>
                         <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: '700' }}>{file.title}</h4>
-                        <p style={{ margin: '0.25rem 0 0', fontSize: '0.8rem', color: '#71717a' }}>
+                        <p style={{ margin: '0.25rem 0 0', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                           by <span style={{ color: '#fff', fontWeight: '600' }}>{file.contributor?.name || 'Unknown'}</span>
                         </p>
                       </div>
@@ -120,7 +120,7 @@ const AdminDashboard = () => {
                       fontSize: '0.7rem', 
                       fontWeight: '800', 
                       background: file.status === 'Approved' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(245, 158, 11, 0.1)', 
-                      color: file.status === 'Approved' ? '#10b981' : '#f59e0b',
+                      color: file.status === 'Approved' ? 'var(--status-success)' : 'var(--status-warning)',
                       border: `1px solid ${file.status === 'Approved' ? 'rgba(16, 185, 129, 0.2)' : 'rgba(245, 158, 11, 0.2)'}`
                     }}>
                       {file.status.toUpperCase()}
@@ -132,34 +132,34 @@ const AdminDashboard = () => {
 
             {/* Platform Performance Area */}
             <div style={{ display: 'grid', gridTemplateRows: 'auto auto', gap: '2rem' }}>
-              <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }} style={{ background: 'rgba(59, 130, 246, 0.05)', borderRadius: '32px', border: '1px solid rgba(59, 130, 246, 0.2)', padding: isMobile ? '1.5rem' : '2.5rem', position: 'relative', overflow: 'hidden' }}>
+              <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }} style={{ background: 'var(--primary-light)', borderRadius: '32px', border: '1px solid var(--glass-border-focus)', padding: isMobile ? '1.5rem' : '2.5rem', position: 'relative', overflow: 'hidden' }}>
                 <div style={{ position: 'relative', zIndex: 1 }}>
                   <h3 style={{ fontSize: '1.25rem', fontWeight: '800', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    <BarChart3 size={20} color="#3b82f6" /> Registry Health
+                    <BarChart3 size={20} color="var(--primary-color)" /> Registry Health
                   </h3>
                   <div style={{ marginBottom: '2rem' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-                      <span style={{ fontSize: '0.9rem', color: '#94a3b8', fontWeight: '600' }}>Syllabus Coverage</span>
+                      <span style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', fontWeight: '600' }}>Syllabus Coverage</span>
                       <span style={{ fontSize: '0.9rem', color: '#fff', fontWeight: '700' }}>{stats.totalSubjects} Subjects</span>
                     </div>
                     <div style={{ height: '10px', background: 'rgba(255,255,255,0.05)', borderRadius: '100px', overflow: 'hidden' }}>
-                      <div style={{ height: '100%', width: '78%', background: '#3b82f6', boxShadow: '0 0 20px rgba(59, 130, 246, 0.5)' }}></div>
+                      <div style={{ height: '100%', width: '78%', background: 'var(--primary-color)', boxShadow: '0 0 20px var(--primary-glow)' }}></div>
                     </div>
                   </div>
-                  <Link to="/subjects" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#fff', color: '#000', padding: '1rem 1.5rem', borderRadius: '16px', textDecoration: 'none', fontWeight: '800', fontSize: '0.95rem' }}>
+                  <Link to="/subjects" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#fff', color: '#000', padding: '1rem 1.5rem', borderRadius: '16px', textDecoration: 'none', fontWeight: '800', fontSize: '0.95rem', transition: 'var(--transition)' }}>
                     Optimize Registry <ArrowUpRight size={18} />
                   </Link>
                 </div>
                 <div style={{ position: 'absolute', bottom: '-20%', right: '-10%', opacity: 0.05 }}><BarChart3 size={200} /></div>
               </motion.div>
 
-            <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 }} style={{ background: 'rgba(255, 255, 255, 0.02)', borderRadius: '32px', border: '1px solid rgba(255, 255, 255, 0.05)', padding: isMobile ? '1.5rem' : '2.5rem' }}>
+            <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 }} style={{ background: 'var(--bg-glass)', borderRadius: '32px', border: '1px solid var(--glass-border)', padding: isMobile ? '1.5rem' : '2.5rem', backdropFilter: 'var(--blur-md)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
                 <h3 style={{ fontSize: '1.25rem', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '0.75rem', color: '#fff' }}>
-                  <Clock size={20} color="#ef4444" /> Live Telemetry
+                  <Clock size={20} color="var(--status-error)" /> Live Telemetry
                 </h3>
-                <div style={{ fontSize: '0.7rem', fontWeight: '900', color: '#10b981', display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(16, 185, 129, 0.1)', padding: '0.3rem 0.6rem', borderRadius: '100px' }}>
-                  <motion.div animate={{ opacity: [0, 1, 0] }} transition={{ duration: 1, repeat: Infinity }} style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981' }} /> PROD ACTIVE
+                <div style={{ fontSize: '0.7rem', fontWeight: '900', color: 'var(--status-success)', display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(16, 185, 129, 0.1)', padding: '0.3rem 0.6rem', borderRadius: '100px' }}>
+                  <motion.div animate={{ opacity: [0, 1, 0] }} transition={{ duration: 1, repeat: Infinity }} style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--status-success)' }} /> PROD ACTIVE
                 </div>
               </div>
               <div style={{ display: 'grid', gap: '1rem' }}>
@@ -185,10 +185,11 @@ const StatComponent = ({ icon, label, value, color, link = '#', isAlert }) => (
     <Link to={link} style={{ textDecoration: 'none' }}>
       <div style={{ 
         padding: '2rem', 
-        background: 'rgba(255,255,255,0.02)', 
+        background: 'var(--bg-glass)', 
         borderRadius: '28px', 
-        border: '1px solid rgba(255,255,255,0.05)',
-        position: 'relative'
+        border: '1px solid var(--glass-border)',
+        position: 'relative',
+        backdropFilter: 'var(--blur-md)'
       }}>
         {isAlert && (
           <motion.div 
@@ -198,7 +199,7 @@ const StatComponent = ({ icon, label, value, color, link = '#', isAlert }) => (
           />
         )}
         <div style={{ color, marginBottom: '1.5rem', opacity: 0.8 }}>{React.cloneElement(icon, { size: 28 })}</div>
-        <p style={{ margin: 0, color: '#71717a', fontSize: '0.9rem', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem' }}>{label}</p>
+        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem' }}>{label}</p>
         <h2 style={{ margin: 0, fontSize: '2.5rem', fontWeight: '900', color: '#fff', letterSpacing: '-0.02em' }}>{value}</h2>
       </div>
     </Link>
@@ -206,18 +207,18 @@ const StatComponent = ({ icon, label, value, color, link = '#', isAlert }) => (
 );
 
 const MonitoringRow = ({ label, value, status }) => (
-  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.75rem 0', borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
+  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.75rem 0', borderBottom: '1px solid var(--glass-border)' }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
       {status && (
         <div style={{ 
           width: '6px', 
           height: '6px', 
           borderRadius: '50%', 
-          background: status === 'safe' ? '#10b981' : status === 'performance' ? '#3b82f6' : '#ef4444',
-          boxShadow: `0 0 10px ${status === 'safe' ? '#10b981' : status === 'performance' ? '#3b82f6' : '#ef4444'}`
+          background: status === 'safe' ? 'var(--status-success)' : status === 'performance' ? 'var(--primary-color)' : 'var(--status-error)',
+          boxShadow: `0 0 10px ${status === 'safe' ? 'var(--status-success)' : status === 'performance' ? 'var(--primary-color)' : 'var(--status-error)'}`
         }} />
       )}
-      <span style={{ color: '#71717a', fontSize: '0.9rem', fontWeight: '500' }}>{label}</span>
+      <span style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', fontWeight: '500' }}>{label}</span>
     </div>
     <span style={{ color: '#fff', fontSize: '0.9rem', fontWeight: '700' }}>{value}</span>
   </div>

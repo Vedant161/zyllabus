@@ -39,25 +39,25 @@
 }
 
 [data-theme='dark'] {
-  --primary-color: #60a5fa;
-  --primary-hover: #3b82f6;
-  --primary-glow: rgba(96, 165, 250, 0.4);
-  --primary-light: rgba(96, 165, 250, 0.15);
+  --primary-color: #3b82f6;
+  --primary-hover: #60a5fa;
+  --primary-glow: rgba(59, 130, 246, 0.5);
+  --primary-light: rgba(59, 130, 246, 0.1);
 
   /* Vivid Midnight Glass Tokens */
-  --bg-main: #0B0E14;
-  --bg-gradient: radial-gradient(circle at top left, #1a2035 0%, #0B0E14 60%, #05070a 100%);
-  --bg-glass: rgba(20, 25, 35, 0.5);
-  --bg-glass-strong: rgba(20, 25, 35, 0.8);
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --glass-border-focus: rgba(96, 165, 250, 0.4);
+  --bg-main: #020205;
+  --bg-gradient: radial-gradient(circle at top left, #0a0c1b 0%, #020205 70%, #000000 100%);
+  --bg-glass: rgba(15, 15, 25, 0.4);
+  --bg-glass-strong: rgba(10, 10, 20, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.05);
+  --glass-border-focus: rgba(59, 130, 246, 0.3);
 
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --text-muted: #64748b;
+  --text-primary: #ffffff;
+  --text-secondary: #94a3b8;
+  --text-muted: #475569;
 
-  --shadow-glass: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
-  --shadow-glass-hover: 0 12px 40px 0 rgba(0, 0, 0, 0.5);
+  --shadow-glass: 0 10px 40px -10px rgba(0, 0, 0, 0.7);
+  --shadow-glass-hover: 0 20px 60px -15px rgba(0, 0, 0, 0.9);
 }
 
 * {
@@ -73,7 +73,16 @@ body {
   color: var(--text-primary);
   min-height: 100vh;
   margin: 0;
-  transition: background 0.4s ease, color 0.4s ease;
+  transition: var(--transition);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--primary-glow);
+  color: #fff;
 }
 
 /* Typography Utilities */
@@ -336,18 +345,43 @@ select.input-field {
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent; 
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--glass-border-focus);
-  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 99px;
+  transition: var(--transition);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--primary-color); 
+  background: var(--primary-color);
+  box-shadow: 0 0 1rem var(--primary-glow);
+}
+
+/* Premium Utilities */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 50%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  to { left: 200%; }
+}
+
+.glass-shadow {
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.05);
 }
 
 /* Auth Center Glass Morphism Layout */
