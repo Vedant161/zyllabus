@@ -9,6 +9,17 @@ const http = require('http');
 
 const { errorHandler, notFound } = require('./middleware/errorMiddleware');
 
+// EXPLICIT HARD-CODED IMPORTS (Mandatory for Vercel Static Analysis)
+const authRoutes = require('./routes/auth');
+const fileRoutes = require('./routes/files');
+const subjectRoutes = require('./routes/subjects');
+const adminRoutes = require('./routes/admin');
+const youtubeRoutes = require('./routes/youtube');
+const interactionRoutes = require('./routes/interactions');
+const aiRoutes = require('./routes/ai');
+const socialRoutes = require('./routes/social');
+const roomRoutes = require('./routes/rooms');
+
 const app = express();
 const server = http.createServer(app);
 
@@ -16,7 +27,7 @@ const server = http.createServer(app);
 app.use(cors({
   origin: function (origin, callback) {
     if (!origin) return callback(null, true);
-    callback(null, true);
+    callback(null, true); // Production-trust fallback
   },
   credentials: true
 }));
@@ -38,41 +49,20 @@ const limiter = rateLimit({
 });
 app.use('/api/', limiter);
 
-// CRITICAL DIAGNOSTIC ROUTE LOADER
-const registerFinal = (path, modulePath) => {
-  try {
-    console.log(`[Mesh Engine] Attempting to load: ${modulePath}`);
-    const router = require(modulePath);
-    
-    if (typeof router === 'function' || (router && typeof router.use === 'function')) {
-      app.use(path, router);
-      console.log(`[Mesh Engine] SUCCESS: ${path} active.`);
-    } else {
-      console.error(`[Mesh Engine] ERROR in ${modulePath}: Exported ${typeof router}. Details:`, router);
-      // If it's an object, it might be the result of a failed ESM/CJS mix
-      if (typeof router === 'object' && Object.keys(router).length === 0) {
-        console.error(`[Mesh Engine] ALERT: ${modulePath} exported an EMPTY object. Usually a syntax error or circular hit.`);
-      }
-    }
-  } catch (err) {
-    console.error(`[Mesh Engine] CRASH while requiring ${modulePath}:`);
-    console.error(`MESSAGE: ${err.message}`);
-    console.error(`STACK: ${err.stack}`);
-  }
-};
+// MOUNTING ROUTES INDIVIDUALLY
+app.use('/api/auth', authRoutes);
+app.use('/api/files', fileRoutes);
+app.use('/api/subjects', subjectRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/youtube', youtubeRoutes);
+app.use('/api/interactions', interactionRoutes);
+app.use('/api/ai', aiRoutes);
+app.use('/api/social', socialRoutes);
+app.use('/api/rooms', roomRoutes);
 
-registerFinal('/api/auth', './routes/auth');
-registerFinal('/api/files', './routes/files');
-registerFinal('/api/subjects', './routes/subjects');
-registerFinal('/api/admin', './routes/admin');
-registerFinal('/api/youtube', './routes/youtube');
-registerFinal('/api/interactions', './routes/interactions');
-registerFinal('/api/ai', './routes/ai');
-registerFinal('/api/social', './routes/social');
-registerFinal('/api/rooms', './routes/rooms');
+app.get('/api/health', (req, res) => res.json({ status: 'Engine v4 - Operational' }));
 
-app.get('/api/health', (req, res) => res.json({ status: 'Engine v4 - Diagnostic Mode' }));
-
+// LOCAL FALLBACK
 if (process.env.NODE_ENV !== 'production') {
   app.get('/', (req, res) => res.send('API Server Online'));
 }
