@@ -11,7 +11,7 @@ export const AuthProvider = ({ children }) => {
     const initializeAuth = async () => {
       const token = localStorage.getItem('token');
       
-      if (token && !user) {
+      if (token) {
         try {
           const res = await api.get('/auth/profile');
           setUser({ ...res.data, token });
@@ -23,7 +23,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     initializeAuth();
-  }, [user]);
+  }, []);
 
   const login = async (email, password) => {
     const res = await api.post('/auth/login', { email, password });
