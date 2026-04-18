@@ -14,7 +14,6 @@ const fileSchema = new mongoose.Schema({
   fileType: { type: String, required: true }, // Notes, PYQ, Assignment, Lab Manual
   tags: [{ type: String }],
   fileUrl: { type: String, required: true },
-  institution: { type: String, default: 'PCU' }, // Scoping the file to an institution
   aiSummary: { type: String, default: '' },
   contributor: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   status: { type: String, enum: ['Pending', 'Approved', 'Rejected'], default: 'Pending' },

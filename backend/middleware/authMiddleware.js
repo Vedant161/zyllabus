@@ -22,7 +22,7 @@ const protect = async (req, res, next) => {
 };
 
 const admin = (req, res, next) => {
-  const adminRoles = ['Admin', 'Chancellor', 'Vice Chancellor', 'Pro Vice Chancellor', 'Dean', 'HOD', 'SuperAdmin'];
+  const adminRoles = ['Admin', 'Chancellor', 'Vice Chancellor', 'Pro Vice Chancellor', 'Dean', 'HOD'];
   if (req.user && adminRoles.includes(req.user.role)) {
     next();
   } else {
@@ -30,20 +30,12 @@ const admin = (req, res, next) => {
   }
 };
 
-const superAdmin = (req, res, next) => {
-  if (req.user && req.user.role === 'SuperAdmin') {
-    next();
-  } else {
-    res.status(403).json({ message: 'Not authorized as a Super Admin' });
-  }
-};
-
 const contributor = (req, res, next) => {
-  if (req.user && (req.user.role === 'Contributor' || req.user.role === 'Admin' || req.user.role === 'SuperAdmin')) {
+  if (req.user && (req.user.role === 'Contributor' || req.user.role === 'Admin')) {
     next();
   } else {
     res.status(403).json({ message: 'Not authorized as a contributor' });
   }
 };
 
-module.exports = { protect, admin, superAdmin, contributor };
+module.exports = { protect, admin, contributor };

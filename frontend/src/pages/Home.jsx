@@ -2,15 +2,15 @@ import React, { useState, useEffect, useContext, useCallback } from 'react';
 import api from '../services/api';
 import { Link } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
-import { Search, Filter, Download, Eye, FileText, BrainCircuit, Users, Sparkles, TrendingUp, Clock, ChevronDown, ChevronRight } from 'lucide-react';
+import { Search, Filter, Download, Eye, FileText, BrainCircuit, Users } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const Home = () => {
   const { user } = useContext(AuthContext);
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showFilters, setShowFilters] = useState(false);
   const [collapsedSubjects, setCollapsedSubjects] = useState(new Set());
-  const [activeFilter, setActiveFilter] = useState('All');
 
   const toggleSubject = (subject) => {
     setCollapsedSubjects(prev => {
@@ -21,6 +21,7 @@ const Home = () => {
     });
   };
 
+  // Filters state
   const [filters, setFilters] = useState({
     search: '',
     department: '',
@@ -50,7 +51,7 @@ const Home = () => {
   useEffect(() => {
     const delayDebounceFn = setTimeout(() => {
       fetchFiles();
-    }, 400);
+    }, 400); // 400ms debounce for search
     return () => clearTimeout(delayDebounceFn);
   }, [fetchFiles]);
 
@@ -58,210 +59,320 @@ const Home = () => {
     setFilters({ ...filters, [e.target.name]: e.target.value });
   };
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: { y: 0, opacity: 1 }
+  const clearFilters = () => {
+    setFilters({
+      search: '', department: '', course: '', batch: '', semester: '', fileType: '', sort: 'createdAt'
+    });
   };
 
   return (
-    <motion.div initial="hidden" animate="visible" variants={containerVariants}>
-      {/* Hero Section */}
-      <section style={{ marginBottom: '3rem' }}>
-        <div style={{ 
-          background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%)', 
-          padding: '2.5rem', 
-          borderRadius: '32px', 
-          border: '1px solid var(--glass-border)',
-          position: 'relative',
-          overflow: 'hidden'
-        }}>
-          <div style={{ position: 'absolute', top: '-10%', right: '-10%', width: '40%', height: '140%', background: 'radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, transparent 70%)', filter: 'blur(60px)', zIndex: 0 }}></div>
-          
-          <div style={{ position: 'relative', zIndex: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '2rem' }}>
-            <div>
-              <motion.div variants={itemVariants} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem 1rem', background: 'var(--primary-light)', color: 'var(--primary-color)', borderRadius: '100px', fontSize: '0.8rem', fontWeight: '800', marginBottom: '1.5rem' }}>
-                <Sparkles size={14} /> EXPLORE THE REGISTRY
-              </motion.div>
-              <motion.h1 variants={itemVariants} style={{ fontSize: '2.75rem', fontWeight: '950', marginBottom: '1rem', letterSpacing: '-0.03em', lineHeight: 1.1 }}>
-                Welcome back, <span style={{ color: 'var(--primary-color)' }}>{user?.name.split(' ')[0]}</span>.
-              </motion.h1>
-              <motion.p variants={itemVariants} style={{ color: 'var(--text-secondary)', fontSize: '1.1rem', maxWidth: '500px', margin: 0 }}>
-                Access {files.length}+ curated academic resources tailored for institutional excellence.
-              </motion.p>
-            </div>
-            
-            <motion.div variants={itemVariants} style={{ display: 'flex', gap: '1.5rem' }}>
-              <StatCard icon={<Eye size={20} />} label="Global Views" value="12.4K" />
-              <StatCard icon={<TrendingUp size={20} />} label="Your Contributions" value={user?.uploads || 0} />
-              {user?.streak > 0 && <StatCard icon={<span style={{ fontSize: '1.25rem' }}>🔥</span>} label="Study Streak" value={`${user.streak} Days`} color="#ef4444" />}
-            </motion.div>
+    <div className="main-content">
+      {/* Filters Sidebar */}
+      <aside className="sidebar">
+        <div 
+          onClick={() => setShowFilters(!showFilters)}
+          style={{ 
+            display: 'flex', 
+            alignItems: 'center', 
+            gap: '0.8rem', 
+            marginBottom: '1.5rem', 
+            color: 'var(--text-primary)', 
+            cursor: 'pointer',
+            paddingBottom: '0.5rem',
+            borderBottom: '1px solid var(--glass-border)'
+          }}
+        >
+          <div style={{ background: 'var(--primary-color)', padding: '0.5rem', borderRadius: '10px', display: 'flex' }}>
+            <Filter size={18} color="#fff" />
           </div>
-        </div>
-      </section>
-
-      {/* Modern Filter Toolbar */}
-      <section style={{ marginBottom: '2.5rem', display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
-        <div className="search-container" style={{ flex: 1, minWidth: '300px' }}>
-          <Search size={20} color="var(--text-muted)" />
-          <input 
-            type="text"
-            name="search"
-            placeholder="Search by subject code, topic, or keywords..."
-            className="search-input"
-            value={filters.search}
-            onChange={handleFilterChange}
-          />
+          <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '800', flex: 1 }}>Filters</h2>
+          <motion.div animate={{ rotate: showFilters ? 0 : -90 }}>
+             <Search size={16} style={{ transform: 'rotate(90deg)', opacity: 0.5 }} /> {/* Using a chevron-like visual */}
+          </motion.div>
         </div>
 
-        <div style={{ display: 'flex', gap: '0.75rem' }}>
-          <FilterSelect name="fileType" value={filters.fileType} onChange={handleFilterChange} options={['Notes', 'PYQ', 'Assignment', 'Lab Manual']} placeholder="All Assets" />
-          <FilterSelect name="semester" value={filters.semester} onChange={handleFilterChange} options={['1', '2', '3', '4', '5', '6', '7', '8']} placeholder="All Semesters" prefix="Sem " />
-          <button 
-            className="btn btn-secondary" 
-            onClick={() => setFilters({ ...filters, search: '', fileType: '', semester: '', sort: 'createdAt' })}
-            style={{ borderRadius: '16px' }}
-          >
-            Reset
-          </button>
+        <AnimatePresence initial={false}>
+          {showFilters && (
+            <motion.div 
+              initial={{ height: 0, opacity: 0 }} 
+              animate={{ height: 'auto', opacity: 1 }} 
+              exit={{ height: 0, opacity: 0 }}
+              style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <button 
+                  onClick={(e) => { e.stopPropagation(); clearFilters(); }} 
+                  className="text-sm" 
+                  style={{ background: 'transparent', border: 'none', color: 'var(--primary-color)', cursor: 'pointer', fontWeight: '600' }}
+                >
+                  Reset All
+                </button>
+              </div>
+              <div className="input-group">
+                <label className="input-label">Sort By</label>
+                <select name="sort" className="input-field" value={filters.sort} onChange={handleFilterChange}>
+                  <option value="createdAt">Latest Uploads</option>
+                  <option value="downloads">Most Downloaded</option>
+                  <option value="views">Most Viewed</option>
+                </select>
+              </div>
+
+        <div className="input-group">
+          <label className="input-label">Batch</label>
+          <select name="batch" className="input-field" value={filters.batch} onChange={handleFilterChange}>
+            <option value="">All Batches</option>
+            <option value="2021-2025">2021-2025</option>
+            <option value="2022-2026">2022-2026</option>
+            <option value="2023-2027">2023-2027</option>
+            <option value="2024-2028">2024-2028</option>
+          </select>
         </div>
-      </section>
+
+        <div className="input-group">
+          <label className="input-label">Department</label>
+          <select name="department" className="input-field" value={filters.department} onChange={handleFilterChange}>
+            <option value="">All Departments</option>
+            <option value="Computer">Computer</option>
+            <option value="IT">IT</option>
+            <option value="Mechanical">Mechanical</option>
+          </select>
+        </div>
+
+        <div className="input-group">
+          <label className="input-label">Course</label>
+          <select name="course" className="input-field" value={filters.course} onChange={handleFilterChange}>
+            <option value="">All Courses</option>
+            <option value="BTech">BTech</option>
+            <option value="Diploma">Diploma</option>
+          </select>
+        </div>
+
+        <div className="input-group">
+          <label className="input-label">Semester</label>
+          <select name="semester" className="input-field" value={filters.semester} onChange={handleFilterChange}>
+            <option value="">All Semesters</option>
+            {[1,2,3,4,5,6,7,8].map(sem => <option key={sem} value={sem}>Semester {sem}</option>)}
+          </select>
+        </div>
+
+              <div className="input-group">
+                <label className="input-label">Document Type</label>
+                <select name="fileType" className="input-field" value={filters.fileType} onChange={handleFilterChange}>
+                  <option value="">All Types</option>
+                  <option value="Notes">Notes</option>
+                  <option value="PYQ">PYQ</option>
+                  <option value="Assignment">Assignment</option>
+                  <option value="Lab Manual">Lab Manual</option>
+                </select>
+              </div>
+              
+              <div className="input-group">
+                <label className="input-label">Document Type</label>
+                <select name="fileType" className="input-field" value={filters.fileType} onChange={handleFilterChange}>
+                  <option value="">All Types</option>
+                  <option value="Notes">Notes</option>
+                  <option value="PYQ">PYQ</option>
+                  <option value="Assignment">Assignment</option>
+                  <option value="Lab Manual">Lab Manual</option>
+                </select>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Global Sidebar Items (Stay visible) */}
+        <div style={{ marginTop: '1rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+           <div style={{ fontSize: '0.7rem', fontWeight: '900', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem', marginTop: '1rem' }}>Collaborative Hub</div>
+           
+           {/* Collaborative Study Hub */}
+           <div style={{ padding: '1.25rem', background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(59, 130, 246, 0.05))', borderRadius: '20px', border: '1px solid rgba(16, 185, 129, 0.2)' }}>
+             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.8rem' }}>
+               <div style={{ width: '8px', height: '8px', background: '#10b981', borderRadius: '50%', boxShadow: '0 0 8px #10b981', animation: 'pulse 2s infinite' }}></div>
+               <h3 style={{ fontSize: '0.9rem', fontWeight: '800', margin: 0 }}>Live Study Hall</h3>
+             </div>
+             <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '1rem', lineHeight: 1.4 }}>Study with peers in real-time.</p>
+             <Link to="/study-room">
+               <button className="btn btn-primary" style={{ width: '100%', padding: '0.6rem', fontSize: '0.75rem', background: '#10b981', borderColor: '#10b981', fontWeight: 'bold' }}>JOIN NOW</button>
+             </Link>
+           </div>
+
+           {/* Alumni Mentorship Booster */}
+           <div style={{ padding: '1.25rem', background: 'linear-gradient(135deg, #1e293b, #0f172a)', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.05)' }}>
+             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.8rem' }}>
+                <Users size={18} color="#3b82f6" />
+                <h3 style={{ fontSize: '0.9rem', fontWeight: '800', margin: 0 }}>Alumni Mentorship</h3>
+             </div>
+             <p style={{ fontSize: '0.75rem', color: '#64748b', marginBottom: '1rem', lineHeight: 1.4 }}>Get guidance from graduates.</p>
+             <Link to="/mentorship">
+                  <button className="btn btn-primary" style={{ width: '100%', padding: '0.6rem', fontSize: '0.8rem' }}>Find Mentor</button>
+                </Link>
+           </div>
+        </div>
+      </aside>
 
       {/* Main Content Area */}
-      {loading ? (
-        <div style={{ padding: '8rem 0', textAlign: 'center' }}>
-          <div className="shimmer" style={{ width: '60px', height: '60px', borderRadius: '50%', background: 'var(--primary-light)', margin: '0 auto' }}></div>
-          <p style={{ marginTop: '1.5rem', color: 'var(--text-secondary)', fontWeight: '600' }}>Synchronizing Registry Data...</p>
-        </div>
-      ) : files.length === 0 ? (
-        <motion.div variants={itemVariants} style={{ textAlign: 'center', padding: '6rem 2rem', background: 'var(--bg-glass)', borderRadius: '32px', border: '1px dashed var(--glass-border)' }}>
-          <FileText size={48} color="var(--text-muted)" style={{ marginBottom: '1.5rem' }} />
-          <h3 style={{ fontSize: '1.5rem', fontWeight: '800' }}>No assets found</h3>
-          <p style={{ color: 'var(--text-secondary)' }}>Try adjusting your search criteria or explore other departments.</p>
-        </motion.div>
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '3rem' }}>
-          {Object.entries(
-            files.reduce((acc, file) => {
-              const subject = file.subjectName || 'General Resources';
-              if (!acc[subject]) acc[subject] = [];
-              acc[subject].push(file);
-              return acc;
-            }, {})
-          ).map(([subject, subjectFiles]) => {
-            const isCollapsed = collapsedSubjects.has(subject);
-            return (
-              <motion.div key={subject} variants={itemVariants}>
-                <div 
-                  onClick={() => toggleSubject(subject)}
-                  style={{ 
-                    display: 'flex', 
-                    alignItems: 'center', 
-                    gap: '1.25rem', 
-                    padding: '1rem 0',
-                    cursor: 'pointer',
-                    borderBottom: '1px solid var(--glass-border)',
-                    marginBottom: '2rem'
-                  }}
-                >
-                  <div style={{ 
-                    width: '40px', 
-                    height: '40px', 
-                    borderRadius: '12px', 
-                    background: 'var(--primary-light)', 
-                    color: 'var(--primary-color)', 
-                    display: 'flex', 
-                    alignItems: 'center', 
-                    justifyContent: 'center' 
-                  }}>
-                    {isCollapsed ? <ChevronRight size={20} /> : <ChevronDown size={20} />}
-                  </div>
-                  <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: '900', letterSpacing: '-0.02em', flex: 1 }}>{subject}</h2>
-                  <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: '700' }}>
-                    {subjectFiles.length} Assets Available
-                  </div>
+      <main className="page-content">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
+            <div>
+              <h1>Academic Resources</h1>
+              <p style={{ margin: 0 }}>Browse high-quality study materials for your courses.</p>
+            </div>
+             
+             
+             {user?.streak > 0 && (
+              <div style={{ background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.2)', padding: '0.75rem 1.25rem', borderRadius: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{ fontSize: '1.5rem' }}>🔥</span>
+                <div>
+                  <p style={{ margin: 0, fontSize: '0.7rem', color: '#ef4444', fontWeight: 'bold', textTransform: 'uppercase' }}>Streak</p>
+                  <p style={{ margin: 0, fontSize: '1rem', fontWeight: '900', color: 'var(--text-primary)' }}>{user.streak} Days</p>
                 </div>
-
-                <AnimatePresence>
-                  {!isCollapsed && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      className="grid-layout"
-                      style={{ overflow: 'hidden' }}
-                    >
-                      {subjectFiles.map((file) => (
-                        <div key={file._id} className="card shimmer">
-                          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
-                            <div className="tag-chip" style={{ background: 'var(--bg-main)', border: '1px solid var(--glass-border)' }}>
-                              {file.fileType}
-                            </div>
-                            <div style={{ color: 'var(--text-muted)', fontSize: '0.75rem', fontWeight: '800' }}>{file.subjectCode}</div>
-                          </div>
-                          
-                          <h3 style={{ fontSize: '1.15rem', fontWeight: '800', marginBottom: '0.75rem', lineHeight: 1.4 }}>{file.title}</h3>
-                          
-                          {file.aiSummary && file.aiSummary !== 'AI Summary failed to generate.' && (
-                            <div style={{ background: 'rgba(59, 130, 246, 0.03)', padding: '1rem', borderRadius: '14px', marginBottom: '1.5rem', border: '1px solid rgba(59, 130, 246, 0.05)' }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--primary-color)', fontSize: '0.75rem', fontWeight: '800', textTransform: 'uppercase', marginBottom: '0.5rem' }}>
-                                <BrainCircuit size={14} /> AI Perspective
-                              </div>
-                              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: 0, lineClamp: 2, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                                {file.aiSummary}
-                              </p>
-                            </div>
-                          )}
-
-                          <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '1.25rem', borderTop: '1px solid var(--glass-border)' }}>
-                            <div style={{ display: 'flex', gap: '1rem', color: 'var(--text-muted)' }}>
-                              <span style={{ fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.25rem' }}><Clock size={14} /> {new Date(file.createdAt || Date.now()).toLocaleDateString()}</span>
-                              <span style={{ fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.25rem' }}><Download size={14} /> {file.downloads}</span>
-                            </div>
-                            <Link to={`/files/${file._id}`} className="btn btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.8rem', borderRadius: '12px' }}>
-                              Details
-                            </Link>
-                          </div>
-                        </div>
-                      ))}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-            );
-          })}
+              </div>
+            )}
+          </div>
+          
+          <div className="search-container" style={{ width: '300px' }}>
+            <Search size={20} color="var(--text-muted)" />
+            <input 
+              type="text"
+              name="search"
+              placeholder="Search by subject, code, tags..."
+              className="search-input"
+              value={filters.search}
+              onChange={handleFilterChange}
+            />
+          </div>
         </div>
-      )}
-    </motion.div>
+
+        {/* Selected Filter Chips Area could go here */}
+
+        {loading ? (
+          <div style={{ textAlign: 'center', padding: '3rem' }}>
+            <div style={{ width: '40px', height: '40px', border: '3px solid var(--primary-light)', borderTopColor: 'var(--primary-color)', borderRadius: '50%', animation: 'spin 1s linear infinite', margin: '0 auto' }}></div>
+            <style>{`@keyframes spin { 100% { transform: rotate(360deg); } }`}</style>
+          </div>
+        ) : files.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--text-muted)' }}>
+            <FileText size={64} style={{ opacity: 0.5, marginBottom: '1rem' }} />
+            <h3>No resources found</h3>
+            <p>Try adjusting your filters or search terms.</p>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '3rem' }}>
+            {Object.entries(
+              files.reduce((acc, file) => {
+                const subject = file.subjectName || 'General Resources';
+                if (!acc[subject]) acc[subject] = [];
+                acc[subject].push(file);
+                return acc;
+              }, {})
+            ).map(([subject, subjectFiles]) => {
+              const isCollapsed = collapsedSubjects.has(subject);
+              return (
+                <div key={subject}>
+                  <div 
+                    onClick={() => toggleSubject(subject)}
+                    style={{ 
+                      display: 'flex', 
+                      alignItems: 'center', 
+                      gap: '1rem', 
+                      marginBottom: '1.5rem', 
+                      paddingBottom: '0.75rem', 
+                      borderBottom: '1px solid var(--glass-border)',
+                      cursor: 'pointer'
+                    }}
+                  >
+                     <div style={{ padding: '0.5rem', background: 'rgba(59, 130, 246, 0.1)', color: 'var(--primary-color)', borderRadius: '8px' }}>
+                        <FileText size={20} />
+                     </div>
+                     <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: '800', letterSpacing: '-0.02em', flex: 1 }}>{subject}</h2>
+                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                        <span style={{ fontSize: '0.8rem', background: 'var(--glass-bg)', padding: '0.2rem 0.6rem', borderRadius: '100px', fontWeight: 'bold', color: 'var(--text-muted)' }}>
+                           {subjectFiles.length} {subjectFiles.length === 1 ? 'Resource' : 'Resources'}
+                        </span>
+                        <motion.div animate={{ rotate: isCollapsed ? -90 : 0 }}>
+                          <Search size={16} style={{ transform: 'rotate(90deg)', opacity: 0.5 }} />
+                        </motion.div>
+                     </div>
+                  </div>
+                  
+                  <AnimatePresence>
+                    {!isCollapsed && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        style={{ overflow: 'hidden' }}
+                      >
+                        <div className="grid-layout">
+                          {subjectFiles.map(file => (
+                            <div key={file._id} className="card">
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
+                                <div className={`tag-chip`}>{file.fileType}</div>
+                                <div className="text-sm" style={{ fontWeight: '500' }}>{file.subjectCode}</div>
+                              </div>
+                              
+                              <h3 style={{ 
+                                fontSize: '1.1rem', 
+                                marginBottom: '0.5rem', 
+                                lineHeight: 1.4,
+                                fontWeight: '800',
+                                display: '-webkit-box',
+                                WebkitLineClamp: 2,
+                                WebkitBoxOrient: 'vertical',
+                                overflow: 'hidden',
+                                height: '2.8em'
+                              }}>
+                                {file.title}
+                              </h3>
+                              <p className="text-sm" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', height: '2.8em', color: 'var(--text-muted)' }}>
+                                {file.description}
+                              </p>
+
+                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1rem' }}>
+                                <span className="text-sm" style={{ background: 'var(--bg-main)', padding: '0.2rem 0.5rem', borderRadius: '4px' }}>
+                                  Sem {file.semester} • {file.course}
+                                </span>
+                                <span className="text-sm" style={{ background: 'var(--bg-main)', padding: '0.2rem 0.5rem', borderRadius: '4px' }}>
+                                  {file.batch}
+                                </span>
+                              </div>
+
+                              {file.aiSummary && file.aiSummary !== 'AI Summary failed to generate.' && (
+                                <div style={{ background: 'rgba(0,60,255,0.05)', border: '1px solid rgba(0,60,255,0.1)', padding: '0.75rem', borderRadius: '6px', marginBottom: '1rem' }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--primary-color)', marginBottom: '0.25rem', fontSize: '0.875rem', fontWeight: '600' }}>
+                                    <BrainCircuit size={16} /> AI Summary
+                                  </div>
+                                  <p className="text-sm" style={{ margin: 0, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                                    {file.aiSummary.replace(/[*#]/g, '').substring(0, 100)}...
+                                  </p>
+                                </div>
+                              )}
+
+                              <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--border-color)', paddingTop: '1rem' }}>
+                                <div style={{ display: 'flex', gap: '1rem', color: 'var(--text-muted)' }}>
+                                  <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.8rem' }}><Eye size={14}/> {file.views}</span>
+                                  <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.8rem' }}><Download size={14}/> {file.downloads}</span>
+                                </div>
+                                
+                                <Link to={`/files/${file._id}`} className="btn btn-primary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem' }}>
+                                  View Details
+                                </Link>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </main>
+    </div>
   );
 };
-
-const StatCard = ({ icon, label, value, color = 'var(--primary-color)' }) => (
-  <div style={{ 
-    background: 'var(--bg-glass)', 
-    padding: '1.25rem 1.5rem', 
-    borderRadius: '24px', 
-    border: '1px solid var(--glass-border)',
-    minWidth: '160px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '0.5rem'
-  }}>
-    <div style={{ color }}>{icon}</div>
-    <div style={{ fontSize: '1.5rem', fontWeight: '900', color: 'var(--text-primary)' }}>{value}</div>
-    <div style={{ fontSize: '0.7rem', fontWeight: '800', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{label}</div>
-  </div>
-);
-
-const FilterSelect = ({ name, value, onChange, options, placeholder, prefix = '' }) => (
-  <select name={name} value={value} onChange={onChange} className="input-field" style={{ width: 'auto', minWidth: '140px', borderRadius: '16px', fontSize: '0.9rem', padding: '0.7rem 2.5rem 0.7rem 1.25rem' }}>
-    <option value="">{placeholder}</option>
-    {options.map(opt => <option key={opt} value={opt}>{prefix}{opt}</option>)}
-  </select>
-);
 
 export default Home;

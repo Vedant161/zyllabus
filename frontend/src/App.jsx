@@ -26,8 +26,6 @@ import AdminFileReview from './pages/AdminFileReview';
 import Navbar from './components/Navbar';
 import './index.css';
 
-import MainLayout from './components/MainLayout';
-
 const PrivateRoute = ({ children, allowedRoles }) => {
   const { user, loading } = useContext(AuthContext);
 
@@ -44,6 +42,7 @@ const PrivateRoute = ({ children, allowedRoles }) => {
 const AppRoutes = () => {
   const { user } = useContext(AuthContext);
 
+  // Apply dark theme by default or system pref
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', 'dark');
   }, []);
@@ -52,7 +51,8 @@ const AppRoutes = () => {
 
   return (
     <Router>
-      <MainLayout>
+      <div className="app-layout">
+        {user && <Navbar />}
         <Routes>
           <Route path="/login" element={!user ? <Login /> : <Navigate to="/" />} />
           <Route path="/register" element={!user ? <Register /> : <Navigate to="/" />} />
@@ -153,7 +153,7 @@ const AppRoutes = () => {
             </PrivateRoute>
           } />
         </Routes>
-      </MainLayout>
+      </div>
     </Router>
   );
 };
