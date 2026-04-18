@@ -47,43 +47,11 @@ const Navbar = ({ toggleSidebar }) => {
         </Link>
 
         <div className="navbar-actions desktop-only" style={{ display: 'flex', gap: '0.75rem' }}>
-          {user.role === 'Admin' && (
-            <>
-              <Link to="/admin" className="btn btn-secondary" title="System Dashboard">
-                <Settings size={18} />
-              </Link>
-              <Link to="/admin/users" className="btn btn-secondary" title="User Registry">
-                <Users size={18} />
-              </Link>
-            </>
-          )}
-
-          {['Chancellor', 'Vice Chancellor', 'Pro Vice Chancellor', 'Dean', 'HOD'].includes(user.role) && (
-            <Link to="/executive" className="btn btn-primary executive-btn" style={{ background: 'linear-gradient(135deg, #3b82f6, #1d4ed8)' }}>
-               <ShieldAlert size={18} /> <span className="hide-mobile">Executive Portal</span>
-            </Link>
-          )}
-          
-          {(['Contributor', 'Admin', 'Chancellor', 'Vice Chancellor', 'Pro Vice Chancellor', 'Dean', 'HOD']).includes(user.role) && (
-            <>
-              <Link to="/subjects" className="btn btn-secondary">
-                <BookOpen size={18} /> <span className="hide-mobile">Subjects</span>
-              </Link>
-              <Link to="/upload" className="btn btn-secondary">
-                <UploadIcon size={18} /> <span className="hide-mobile">Upload</span>
-              </Link>
-            </>
-          )}
-
-          {(['Admin', 'Chancellor', 'Vice Chancellor', 'Pro Vice Chancellor', 'Dean', 'HOD']).includes(user.role) && (
-            <Link to="/review" className="btn btn-secondary" title="Review Queue">
-              <CheckCircle size={18} /> <span className="hide-mobile">Moderation</span>
-            </Link>
-          )}
+          {/* Main navigation is now in the Sidebar */}
         </div>
         
-        <button onClick={handleLogout} className="btn btn-secondary logout-btn">
-          <LogOut size={18} /> <span className="hide-mobile">Logout</span>
+        <button onClick={handleLogout} className="btn btn-secondary logout-btn" style={{ marginLeft: '1rem' }}>
+          <LogOut size={18} /> <span className="hide-mobile">Exit Session</span>
         </button>
       </div>
     </nav>

@@ -21,14 +21,14 @@ const Login = () => {
     try {
       if (!email.endsWith('@pcu.edu.in')) {
         setIsLoading(false);
-        return setError('Access restricted to @pcu.edu.in domains.');
+        return setError('Domain Verification Failure: Institutional access required.');
       }
       await login(email, password);
     } catch (err) {
       if (err.response?.status === 403 && err.response?.data?.pendingApproval) {
         setIsPendingApproval(true);
       } else {
-        setError(err.response?.data?.message || 'Invalid email or password.');
+        setError(err.response?.data?.message || 'Authentication Protocol Failure.');
       }
     } finally {
       setIsLoading(false);
@@ -40,189 +40,148 @@ const Login = () => {
       setIsLoading(true);
       await loginWithGoogle(credentialResponse.credential);
     } catch (err) {
-      setError(err.response?.data?.message || 'Google Login failed');
+      setError(err.response?.data?.message || 'SSO Protocol Interrupted');
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div style={{ 
-      minHeight: '100vh', 
-      background: 'var(--bg-main)', 
-      display: 'flex', 
-      color: 'var(--text-primary)',
-      overflow: 'hidden'
-    }}>
-      {/* LEFT SIDE: AUTH FORM */}
-      <div style={{ 
-        flex: '1', 
-        display: 'flex', 
-        alignItems: 'center', 
-        justifyContent: 'center', 
-        padding: '2rem',
-        position: 'relative',
-        zIndex: 10
-      }}>
-        {/* Decorative background orbs for mobile/form side */}
-        <div style={{ position: 'absolute', top: '-10%', left: '-10%', width: '40%', height: '40%', background: 'radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, transparent 70%)', filter: 'blur(100px)', zIndex: 0 }}></div>
-        
+    <div style={{ minHeight: '100vh', background: '#020205', position: 'relative', overflow: 'hidden', display: 'flex' }}>
+      {/* IMMERSIVE COSMIC BACKGROUND */}
+      <div style={{ position: 'absolute', inset: 0, zIndex: 0 }}>
         <motion.div 
-          initial={{ opacity: 0, x: -30 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="shimmer glass-shadow"
-          style={{ 
-            width: '100%', 
-            maxWidth: '460px', 
-            background: 'var(--bg-glass-strong)', 
-            backdropFilter: 'var(--blur-lg)', 
-            padding: '3rem', 
-            borderRadius: '32px', 
-            border: '1px solid var(--glass-border)',
-            position: 'relative'
-          }}
-        >
-          <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-            <img src="/zyllabus_logo_transparent.png" alt="Zyllabus" style={{ height: '100px', marginBottom: '1.25rem' }} />
-            <h1 style={{ fontSize: '1.75rem', fontWeight: '800', marginBottom: '0.5rem', letterSpacing: '-0.02em' }}>Welcome Back</h1>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem' }}>Continue your academic evolution.</p>
-          </div>
-
-          {error && (
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              style={{ marginBottom: '1.5rem', padding: '1rem', background: 'var(--status-error-bg)', border: '1px solid var(--status-error-border)', borderRadius: '12px', color: 'var(--status-error)', display: 'flex', alignItems: 'center', gap: '0.75rem', fontSize: '0.9rem' }}
-            >
-              <AlertCircle size={18} /> {error}
-            </motion.div>
-          )}
-
-          {isPendingApproval ? (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ textAlign: 'center' }}>
-              <div style={{ background: 'var(--primary-light)', color: 'var(--primary-color)', padding: '2rem', borderRadius: '24px', border: '1px solid var(--glass-border-focus)', marginBottom: '1.5rem' }}>
-                <Clock size={40} style={{ marginBottom: '1rem' }} />
-                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', marginBottom: '0.5rem' }}>Pending Approval</h3>
-                <p style={{ fontSize: '0.85rem', opacity: 0.8 }}>Verification in progress. Scholars will be notified upon activation.</p>
-              </div>
-              <button onClick={() => setIsPendingApproval(false)} className="btn btn-secondary" style={{ width: '100%' }}>Try Alternate Account</button>
-            </motion.div>
-          ) : (
-            <>
-              <form onSubmit={handleSubmit} style={{ display: 'grid', gap: '1.25rem' }}>
-                <div className="input-group" style={{ marginBottom: 0 }}>
-                  <label className="input-label">University Email</label>
-                  <div style={{ position: 'relative' }}>
-                    <Mail size={18} style={{ position: 'absolute', left: '1.2rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-                    <input 
-                      type="email" 
-                      placeholder="scholar@pcu.edu.in"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="input-field"
-                      style={{ paddingLeft: '3.2rem' }}
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="input-group" style={{ marginBottom: 0 }}>
-                  <label className="input-label">Security Key</label>
-                  <div style={{ position: 'relative' }}>
-                    <Lock size={18} style={{ position: 'absolute', left: '1.2rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-                    <input 
-                      type="password" 
-                      placeholder="••••••••"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="input-field"
-                      style={{ paddingLeft: '3.2rem' }}
-                      required
-                    />
-                  </div>
-                </div>
-
-                <button type="submit" className="btn btn-primary" disabled={isLoading} style={{ padding: '1.1rem', fontSize: '1rem', marginTop: '0.5rem' }}>
-                  {isLoading ? "Synchronizing..." : <>Initiate Session <ArrowRight size={18} /></>}
-                </button>
-              </form>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', margin: '2rem 0', opacity: 0.2 }}>
-                <div style={{ flex: 1, height: '1px', background: 'var(--text-primary)' }}></div>
-                <span style={{ fontSize: '0.75rem', fontWeight: '800' }}>OR</span>
-                <div style={{ flex: 1, height: '1px', background: 'var(--text-primary)' }}></div>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'center' }}>
-                <GoogleLogin
-                  onSuccess={handleGoogleSuccess}
-                  onError={() => setError('Google Link Failed')}
-                  theme="filled_black"
-                  shape="pill"
-                  size="large"
-                  width={350}
-                />
-              </div>
-            </>
-          )}
-
-          <div style={{ marginTop: '2.5rem', textAlign: 'center', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-            New to Zyllabus? <Link to="/register" style={{ color: 'var(--primary-color)', textDecoration: 'none', fontWeight: '700' }}>Join the Registry</Link>
-          </div>
-        </motion.div>
+          animate={{ scale: [1, 1.1, 1], rotate: [0, 5, 0] }}
+          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+          style={{ position: 'absolute', top: '-20%', left: '-10%', width: '70%', height: '70%', background: 'radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 70%)', filter: 'blur(120px)' }} 
+        />
+        <motion.div 
+          animate={{ scale: [1.1, 1, 1.1], rotate: [0, -5, 0] }}
+          transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
+          style={{ position: 'absolute', bottom: '-10%', right: '-10%', width: '60%', height: '60%', background: 'radial-gradient(circle, rgba(139, 92, 246, 0.12) 0%, transparent 70%)', filter: 'blur(100px)' }} 
+        />
+        <div style={{ position: 'absolute', inset: 0, opacity: 0.1, backgroundImage: 'radial-gradient(#ffffff 0.5px, transparent 0.5px)', backgroundSize: '40px 40px' }} />
       </div>
 
-      {/* RIGHT SIDE: BRAND PANEL (HIDE ON MOBILE) */}
-      <div className="hide-mobile" style={{ 
-        flex: '1.2', 
-        background: 'linear-gradient(135deg, rgba(2,2,5,0.8) 0%, rgba(10,12,27,0.95) 100%)',
-        position: 'relative',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderLeft: '1px solid var(--glass-border)'
-      }}>
-        {/* Animated background lines or pattern could go here */}
-        <div style={{ position: 'absolute', inset: 0, opacity: 0.1, backgroundImage: 'radial-gradient(var(--primary-color) 0.5px, transparent 0.5px)', backgroundSize: '30px 30px' }}></div>
+      {/* CONTENT GRID */}
+      <div className="container" style={{ position: 'relative', zIndex: 10, display: 'grid', gridTemplateColumns: 'minmax(400px, 500px) 1fr', gap: '4rem', alignItems: 'center', height: '100vh' }}>
         
-        <div style={{ maxWidth: '500px', textAlign: 'center', padding: '3rem', zIndex: 2 }}>
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.2 }}
-          >
-            <div style={{ display: 'inline-flex', padding: '1rem', borderRadius: '24px', background: 'var(--primary-light)', color: 'var(--primary-color)', marginBottom: '2rem' }}>
-              <ShieldCheck size={48} />
-            </div>
-            <h2 style={{ fontSize: '3rem', fontWeight: '900', color: '#fff', marginBottom: '1.5rem', lineHeight: '1.1', letterSpacing: '-0.04em' }}>
-              Enterprise Grade Academic Governance.
+        {/* LEFT: AUTH INTERFACE */}
+        <motion.div 
+          initial={{ opacity: 0, x: -50 }}
+          animate={{ opacity: 1, x: 0 }}
+          style={{ padding: '3.5rem', background: 'var(--bg-glass-strong)', backdropFilter: 'var(--blur-xxl)', borderRadius: '48px', border: '1px solid var(--glass-border)', boxShadow: '0 40px 100px rgba(0,0,0,0.5)' }}
+        >
+          <div style={{ textAlign: 'center', marginBottom: '3.5rem' }}>
+            <motion.div 
+              whileHover={{ rotate: 10, scale: 1.1 }}
+              style={{ width: '80px', height: '80px', background: 'var(--primary-color)', borderRadius: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem', boxShadow: '0 10px 30px rgba(59, 130, 246, 0.3)' }}
+            >
+              <ShieldCheck size={40} color="#fff" />
+            </motion.div>
+            <h1 style={{ fontSize: '2.5rem', fontWeight: '950', letterSpacing: '-2px', color: '#fff', margin: 0 }}>Acad<span className="gradient-text">Share</span></h1>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', marginTop: '0.75rem', fontWeight: 600 }}>Access Professional Hub</p>
+          </div>
+
+          <AnimatePresence mode="wait">
+            {isPendingApproval ? (
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} style={{ textAlign: 'center' }}>
+                <div style={{ padding: '2.5rem', background: 'rgba(59, 130, 246, 0.05)', borderRadius: '32px', border: '1px solid var(--glass-border-focus)', marginBottom: '2rem' }}>
+                  <Clock size={48} color="var(--primary-color)" style={{ marginBottom: '1.5rem' }} />
+                  <h3 style={{ fontSize: '1.5rem', fontWeight: '900', color: '#fff' }}>Protocol Pending</h3>
+                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', lineHeight: '1.6', marginTop: '1rem' }}>Your institutional credentials are currently undergoing verification. Please await synchronization confirmation.</p>
+                </div>
+                <button onClick={() => setIsPendingApproval(false)} className="btn btn-secondary" style={{ width: '100%', borderRadius: '20px' }}>Try Alternative Identity</button>
+              </motion.div>
+            ) : (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                {error && (
+                  <motion.div 
+                    initial={{ scale: 0.9, opacity: 0 }} 
+                    animate={{ scale: 1, opacity: 1 }}
+                    style={{ marginBottom: '2rem', padding: '1.25rem', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid var(--status-error)', borderRadius: '20px', color: 'var(--status-error)', display: 'flex', alignItems: 'center', gap: '12px', fontSize: '0.9rem', fontWeight: 800 }}
+                  >
+                    <AlertCircle size={20} /> {error}
+                  </motion.div>
+                )}
+
+                <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                  <div className="input-group">
+                    <label className="input-label" style={{ fontSize: '0.75rem', letterSpacing: '1px', color: 'var(--text-muted)' }}>NETWORK EMAIL</label>
+                    <div style={{ position: 'relative' }}>
+                      <Mail size={18} style={{ position: 'absolute', left: '1.5rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--primary-color)' }} />
+                      <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="scholar@pcu.edu.in" className="input-field" style={{ paddingLeft: '3.75rem', height: '64px', borderRadius: '20px', fontSize: '1rem' }} />
+                    </div>
+                  </div>
+
+                  <div className="input-group">
+                    <label className="input-label" style={{ fontSize: '0.75rem', letterSpacing: '1px', color: 'var(--text-muted)' }}>SECURITY KEY</label>
+                    <div style={{ position: 'relative' }}>
+                      <Lock size={18} style={{ position: 'absolute', left: '1.5rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--primary-color)' }} />
+                      <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="••••••••" className="input-field" style={{ paddingLeft: '3.75rem', height: '64px', borderRadius: '20px', fontSize: '1rem' }} />
+                    </div>
+                  </div>
+
+                  <motion.button 
+                    whileHover={{ scale: 1.02, y: -2 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="btn btn-primary" 
+                    disabled={isLoading}
+                    style={{ height: '64px', borderRadius: '20px', fontSize: '1.1rem', fontWeight: '950', letterSpacing: '1px', boxShadow: '0 20px 40px rgba(59, 130, 246, 0.25)', marginTop: '1rem' }}
+                  >
+                    {isLoading ? "INITIALIZING..." : "SYNCHRONIZE SESSION"}
+                  </motion.button>
+                </form>
+
+                <div style={{ position: 'relative', margin: '2.5rem 0', textAlign: 'center' }}>
+                  <div style={{ position: 'absolute', top: '50%', left: 0, right: 0, height: '1px', background: 'var(--glass-border)', zIndex: 0 }} />
+                  <span style={{ position: 'relative', background: '#0a0a0f', padding: '0 1rem', fontSize: '0.75rem', fontWeight: 900, color: 'var(--text-muted)', letterSpacing: '2px', zIndex: 1 }}>OR SSO PROTOCOL</span>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'center' }}>
+                  <GoogleLogin onSuccess={handleGoogleSuccess} onError={() => setError('SSO Access Refused')} theme="filled_black" shape="pill" size="large" width={400} />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <div style={{ marginTop: '3rem', textAlign: 'center', fontSize: '0.95rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+            Unauthorized Agent? <Link to="/register" style={{ color: 'var(--primary-color)', textDecoration: 'none', fontWeight: 900, borderBottom: '2px solid transparent', transition: 'all 0.3s' }} onMouseEnter={(e) => e.target.style.borderBottomColor = 'var(--primary-color)'} onMouseLeave={(e) => e.target.style.borderBottomColor = 'transparent'}>Initialize Profile</Link>
+          </div>
+        </motion.div>
+
+        {/* RIGHT: BRAND RECOGNITION */}
+        <div className="hide-mobile">
+          <motion.div initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 }}>
+            <h2 style={{ fontSize: '4.5rem', fontWeight: '950', color: '#fff', lineHeight: '1', letterSpacing: '-4px', margin: 0 }}>
+              The Core of Academic <span className="gradient-text">Intelligence.</span>
             </h2>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '1.2rem', lineHeight: '1.6' }}>
-              The most secure and collaborative platform for institutional knowledge sharing and scholar networking.
+            <p style={{ color: 'var(--text-secondary)', fontSize: '1.4rem', lineHeight: '1.6', marginTop: '2rem', maxWidth: '600px' }}>
+              AcadShare harmonizes institutional research, collaborative study environments, and AI-driven insights into a single professional ecosystem.
             </p>
-            
-            <div style={{ display: 'flex', gap: '2rem', justifyContent: 'center', marginTop: '4rem' }}>
-              <div style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: '2rem', fontWeight: '900', color: 'var(--primary-color)' }}>10K+</div>
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Resources</div>
-              </div>
-              <div style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: '2rem', fontWeight: '900', color: 'var(--primary-color)' }}>50+</div>
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Institutions</div>
-              </div>
-              <div style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: '2rem', fontWeight: '900', color: 'var(--primary-color)' }}>1M+</div>
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase' }}>Scholars</div>
-              </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', marginTop: '4rem' }}>
+              {[
+                { icon: <Star size={24} />, title: "Premium Indexing", desc: "Enterprise-grade resource cataloging." },
+                { icon: <Clock size={24} />, title: "Real-time Sync", desc: "Instant collaborative state management." }
+              ].map((item, i) => (
+                <motion.div key={i} whileHover={{ y: -5 }} style={{ padding: '2rem', background: 'var(--bg-glass)', borderRadius: '32px', border: '1px solid var(--glass-border)' }}>
+                  <div style={{ color: 'var(--primary-color)', marginBottom: '1rem' }}>{item.icon}</div>
+                  <h4 style={{ color: '#fff', fontSize: '1.1rem', fontWeight: 900, margin: '0 0 0.5rem 0' }}>{item.title}</h4>
+                  <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', lineHeight: '1.5', margin: 0 }}>{item.desc}</p>
+                </motion.div>
+              ))}
             </div>
           </motion.div>
         </div>
       </div>
+
       <style>{`
-        input:focus {
-          border-color: #3b82f6 !important;
-          background: rgba(59, 130, 246, 0.05) !important;
-          box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1) !important;
+        .container { max-width: 1400px; margin: 0 auto; width: 100%; padding: 0 2rem; }
+        input:focus { border-color: var(--primary-color) !important; background: rgba(59, 130, 246, 0.05) !important; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1) !important; }
+        @media (max-width: 1024px) {
+          .container { grid-template-columns: 1fr; justify-content: center; }
+          .hide-mobile { display: none; }
         }
       `}</style>
     </div>
