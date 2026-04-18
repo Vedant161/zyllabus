@@ -164,7 +164,10 @@ const FileDetails = () => {
         <div className="card" style={{ padding: '0', overflow: 'hidden', display: 'flex', flexDirection: 'column', height: 'clamp(400px, 60vh, 80vh)' }}>
           <div style={{ padding: '0.75rem 1.25rem', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--bg-main)' }}>
             <h2 style={{ margin: 0, fontSize: '1rem' }}>Document View</h2>
-            <div style={{ display: 'flex', gap: '0.75rem', color: 'var(--text-muted)' }}><span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.75rem' }}><Eye size={14}/> {file.views}</span><span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.75rem' }}><Download size={14}/> {file.downloads}</span></div>
+            <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+               <a href={file.fileUrl} target="_blank" rel="noreferrer" className="btn-secondary" style={{ padding: '4px 10px', fontSize: '0.7rem', display: 'flex', alignItems: 'center', gap: '4px', textDecoration: 'none', borderRadius: '8px' }}><Bot size={14} /> Full Screen</a>
+               <div style={{ display: 'flex', gap: '0.75rem', color: 'var(--text-muted)' }}><span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.75rem' }}><Eye size={14}/> {file.views}</span><span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.75rem' }}><Download size={14}/> {file.downloads}</span></div>
+            </div>
           </div>
           <iframe src={getViewerUrl(file.fileUrl)} style={{ width: '100%', flex: 1, border: 'none', background: '#222' }} title={file.title} />
         </div>
@@ -347,7 +350,7 @@ const FileDetails = () => {
         </div>
         <form onSubmit={handleAIChat} style={{ padding: '0.85rem', background: 'rgba(0,0,0,0.3)', display: 'flex', gap: '0.6rem' }}>
            <input value={chatMessage} onChange={e => setChatMessage(e.target.value)} placeholder="Dive deeper into this document..." className="input-field" style={{ flex: 1, background: '#0f172a', fontSize: '0.85rem', height: '44px' }} />
-           <button type="submit" disabled={chatLoading} className="btn btn-primary" style={{ padding: '0 1rem', height: '44px' }}><Send size={18} /></button>
+           <button type="submit" disabled={chatLoading} className="btn btn-primary" style={{ padding: '0 1rem', height: '44px', width: 'auto' }}><Send size={18} /></button>
         </form>
       </div>
 
