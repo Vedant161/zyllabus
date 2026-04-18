@@ -125,32 +125,34 @@ const Profile = () => {
     <div className="container" style={{ paddingTop: '2rem', paddingBottom: '4rem', maxWidth: '1200px' }}>
       {!isSelf && (<button onClick={() => navigate(-1)} className="btn btn-secondary" style={{ marginBottom: '1.5rem', display: 'inline-flex', gap: '0.5rem' }}><ArrowLeft size={16} /> Back</button>)}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 2fr)', gap: '2rem' }}>
+      <div className="profile-grid">
         
         {/* Left Column */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-          <div className="card" style={{ textAlign: 'center', padding: '3rem 2rem', position: 'relative' }}>
+          <div className="card" style={{ textAlign: 'center', padding: 'clamp(2rem, 5vw, 3rem) 2rem', position: 'relative' }}>
             {isSelf && (
               <button onClick={() => setShowEditModal(true)} style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', background: 'var(--primary-light)', color: 'var(--primary-color)', border: 'none', padding: '0.5rem', borderRadius: '50%', cursor: 'pointer' }}><Edit3 size={18} /></button>
             )}
-            <div style={{ width: '140px', height: '140px', borderRadius: '50%', background: 'linear-gradient(135deg, var(--primary-color), #8b5cf6)', margin: '0 auto 1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '4rem', color: '#fff', fontWeight: 'bold', overflow: 'hidden', border: '5px solid var(--border-color)', boxShadow: '0 10px 30px rgba(0,0,0,0.2)' }}>
+            <div style={{ width: 'clamp(100px, 15vw, 140px)', height: 'clamp(100px, 15vw, 140px)', borderRadius: '50%', background: 'linear-gradient(135deg, var(--primary-color), #8b5cf6)', margin: '0 auto 1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'clamp(3rem, 5vw, 4rem)', color: '#fff', fontWeight: 'bold', overflow: 'hidden', border: '5px solid var(--border-color)', boxShadow: '0 10px 30px rgba(0,0,0,0.2)' }}>
                {profileData.avatar ? (
                  <img src={profileData.avatar} alt={profileData.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                ) : profileData.name.charAt(0).toUpperCase()}
             </div>
-            <h1 style={{ fontSize: '1.75rem', marginBottom: '0.25rem' }}>{profileData.name}</h1>
-            <p className="tag-chip" style={{ background: 'var(--primary-light)', color: 'var(--primary-color)', fontWeight: '600' }}>{profileData.role}</p>
+            <h1 style={{ fontSize: 'clamp(1.5rem, 3vw, 1.75rem)', marginBottom: '0.25rem' }}>{profileData.name}</h1>
+            <div style={{ display: 'flex', justifyContent: 'center' }}>
+              <p className="tag-chip" style={{ background: 'var(--primary-light)', color: 'var(--primary-color)', fontWeight: '600' }}>{profileData.role}</p>
+            </div>
             
             <div style={{ marginTop: '2rem', display: 'grid', gap: '1rem', textAlign: 'left' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', color: 'var(--text-secondary)' }}><Mail size={18} /> <span>{profileData.email}</span></div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', color: 'var(--text-secondary)' }}><GraduationCap size={18} /> <span>{profileData.department}</span></div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', color: 'var(--text-secondary)' }}><Calendar size={18} /> <span>{profileData.batch}</span></div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', color: 'var(--text-secondary)', fontSize: '0.9rem' }}><Mail size={18} /> <span>{profileData.email}</span></div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', color: 'var(--text-secondary)', fontSize: '0.9rem' }}><GraduationCap size={18} /> <span>{profileData.department}</span></div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', color: 'var(--text-secondary)', fontSize: '0.9rem' }}><Calendar size={18} /> <span>{profileData.batch}</span></div>
             </div>
           </div>
 
           <div className="card" style={{ background: 'linear-gradient(145deg, #1e293b, #0f172a)', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}><Flame size={24} color="#ef4444" /><h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '800' }}>STUDY STREAK</h3></div>
-            <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}><span style={{ fontSize: '4rem', fontWeight: '950', color: '#ef4444' }}>{profileData.streak || 0}</span></div>
+            <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}><span style={{ fontSize: '3.5rem', fontWeight: '950', color: '#ef4444' }}>{profileData.streak || 0}</span></div>
             <div style={{ height: '8px', background: 'rgba(255,255,255,0.05)', borderRadius: '10px', overflow: 'hidden' }}><div style={{ width: `${Math.min(((profileData.streak || 0) / 30) * 100, 100)}%`, height: '100%', background: 'linear-gradient(90deg, #ef4444, #f97316)' }} /></div>
           </div>
         </div>
@@ -158,20 +160,20 @@ const Profile = () => {
         {/* Right Column */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
           <div className="card" style={{ flex: 1 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-               <h2 style={{ fontSize: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.75rem', margin: 0 }}><FileText size={24} /> Contributions</h2>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
+               <h2 style={{ fontSize: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.75rem', margin: 0 }}><FileText size={24} /> Contributions</h2>
                <div style={{ display: 'flex', gap: '1.5rem' }}>
-                  <div style={{ textAlign: 'center' }}><div style={{ fontWeight: 900, fontSize: '1.25rem' }}>{stats.uploads}</div><div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>FILES</div></div>
-                  <div style={{ textAlign: 'center' }}><div style={{ fontWeight: 900, fontSize: '1.25rem', color: '#f59e0b' }}>{stats.reputation}</div><div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>REP</div></div>
+                  <div style={{ textAlign: 'center' }}><div style={{ fontWeight: 900, fontSize: '1.1rem' }}>{stats.uploads}</div><div style={{ fontSize: '0.6rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Files</div></div>
+                  <div style={{ textAlign: 'center' }}><div style={{ fontWeight: 900, fontSize: '1.1rem', color: '#f59e0b' }}>{stats.reputation}</div><div style={{ fontSize: '0.6rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Rep</div></div>
                </div>
             </div>
             <div style={{ display: 'grid', gap: '1rem' }}>
               {files.length === 0 ? (<div style={{ textAlign: 'center', padding: '4rem', color: 'var(--text-muted)' }}>No contributions yet.</div>) : (
                 files.map(file => (
                   <Link to={`/files/${file._id}`} key={file._id} style={{ textDecoration: 'none', color: 'inherit' }}>
-                    <div className="file-item-hover" style={{ padding: '1.5rem', background: 'var(--bg-main)', borderRadius: '16px', border: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <div style={{ flex: 1 }}><h3 style={{ margin: 0, fontSize: '1.1rem' }}>{file.title}</h3><p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{file.description}</p></div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}><span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}><Eye size={12}/> {file.views}</span></div>
+                    <div className="file-item-hover" style={{ padding: '1.25rem', background: 'var(--bg-main)', borderRadius: '16px', border: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
+                      <div style={{ flex: 1 }}><h3 style={{ margin: 0, fontSize: '1rem' }}>{file.title}</h3><p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', display: '-webkit-box', WebkitLineClamp: 1, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{file.description}</p></div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}><span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}><Eye size={12}/> {file.views}</span></div>
                     </div>
                   </Link>
                 ))
@@ -179,6 +181,25 @@ const Profile = () => {
             </div>
           </div>
         </div>
+
+        <style>{`
+          .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+          }
+          @media (max-width: 768px) {
+            .profile-grid {
+              grid-template-columns: 1fr;
+            }
+          }
+          .file-item-hover:hover {
+            border-color: var(--primary-color);
+            background: var(--bg-glass);
+            transform: translateX(5px);
+            transition: all 0.2s ease;
+          }
+        `}</style>
       </div>
 
       <AnimatePresence>

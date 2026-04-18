@@ -65,10 +65,30 @@ const Home = () => {
     });
   };
 
+  const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
+
   return (
     <div className="main-content">
+      {/* Mobile Filter Toggle */}
+      <button 
+        className="mobile-only btn btn-primary" 
+        onClick={() => setIsMobileFiltersOpen(!isMobileFiltersOpen)}
+        style={{ 
+          position: 'fixed', 
+          bottom: '2rem', 
+          right: '1.5rem', 
+          width: 'auto', 
+          zIndex: 100,
+          borderRadius: '50px',
+          boxShadow: '0 10px 25px rgba(59, 130, 246, 0.5)',
+          padding: '0.75rem 1.5rem'
+        }}
+      >
+        <Filter size={18} /> {isMobileFiltersOpen ? 'Close Filters' : 'Filter & Hub'}
+      </button>
+
       {/* Filters Sidebar */}
-      <aside className="sidebar">
+      <aside className={`sidebar ${isMobileFiltersOpen ? '' : 'hidden-mobile'}`}>
         <div 
           onClick={() => setShowFilters(!showFilters)}
           style={{ 
@@ -87,7 +107,7 @@ const Home = () => {
           </div>
           <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '800', flex: 1 }}>Filters</h2>
           <motion.div animate={{ rotate: showFilters ? 0 : -90 }}>
-             <Search size={16} style={{ transform: 'rotate(90deg)', opacity: 0.5 }} /> {/* Using a chevron-like visual */}
+             <Search size={16} style={{ transform: 'rotate(90deg)', opacity: 0.5 }} />
           </motion.div>
         </div>
 
@@ -165,17 +185,6 @@ const Home = () => {
                   <option value="Lab Manual">Lab Manual</option>
                 </select>
               </div>
-              
-              <div className="input-group">
-                <label className="input-label">Document Type</label>
-                <select name="fileType" className="input-field" value={filters.fileType} onChange={handleFilterChange}>
-                  <option value="">All Types</option>
-                  <option value="Notes">Notes</option>
-                  <option value="PYQ">PYQ</option>
-                  <option value="Assignment">Assignment</option>
-                  <option value="Lab Manual">Lab Manual</option>
-                </select>
-              </div>
             </motion.div>
           )}
         </AnimatePresence>
@@ -212,16 +221,15 @@ const Home = () => {
 
       {/* Main Content Area */}
       <main className="page-content">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexWrap: 'wrap', gap: '1.5rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '2rem', flexWrap: 'wrap' }}>
             <div>
               <h1>Academic Resources</h1>
-              <p style={{ margin: 0 }}>Browse high-quality study materials for your courses.</p>
+              <p style={{ margin: 0 }}>Explore verified study materials.</p>
             </div>
              
-             
              {user?.streak > 0 && (
-              <div style={{ background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.2)', padding: '0.75rem 1.25rem', borderRadius: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div className="desktop-only" style={{ background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.2)', padding: '0.75rem 1.25rem', borderRadius: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{ fontSize: '1.5rem' }}>🔥</span>
                 <div>
                   <p style={{ margin: 0, fontSize: '0.7rem', color: '#ef4444', fontWeight: 'bold', textTransform: 'uppercase' }}>Streak</p>
@@ -231,12 +239,12 @@ const Home = () => {
             )}
           </div>
           
-          <div className="search-container" style={{ width: '300px' }}>
+          <div className="search-container">
             <Search size={20} color="var(--text-muted)" />
             <input 
               type="text"
               name="search"
-              placeholder="Search by subject, code, tags..."
+              placeholder="Search Subject..."
               className="search-input"
               value={filters.search}
               onChange={handleFilterChange}

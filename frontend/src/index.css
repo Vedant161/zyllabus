@@ -392,3 +392,120 @@ select.input-field {
   position: relative;
   z-index: 10;
 }
+
+/* --- Responsive Media Queries --- */
+
+/* Laptops & Tablets (Max 1024px) */
+@media (max-width: 1024px) {
+  :root {
+    --sidebar-width: 240px;
+  }
+  
+  .grid-layout {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+}
+
+/* Mobile Devices (Max 768px) */
+@media (max-width: 768px) {
+  :root {
+    --header-height: 60px;
+  }
+
+  .navbar {
+    padding: 0 1rem;
+    height: var(--header-height);
+  }
+
+  .navbar-brand img {
+    height: 80px !important;
+  }
+
+  .nav-menu {
+    position: fixed;
+    top: var(--header-height);
+    left: -100%;
+    width: 100%;
+    height: calc(100vh - var(--header-height));
+    background: var(--bg-glass-strong);
+    backdrop-filter: var(--blur-lg);
+    flex-direction: column;
+    padding: 2rem;
+    transition: 0.3s ease-in-out;
+    z-index: 99;
+    overflow-y: auto;
+  }
+
+  .nav-menu.active {
+    left: 0;
+  }
+
+  .mobile-toggle {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-glass);
+    border: 1px solid var(--glass-border);
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  .main-content {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: relative;
+    top: 0;
+    border-right: none;
+    border-bottom: 1px solid var(--glass-border);
+    padding: 1.5rem 1rem;
+  }
+
+  .sidebar.hidden-mobile {
+    display: none;
+  }
+
+  .page-content {
+    padding: 1.5rem 1rem;
+    height: auto;
+    overflow-y: visible;
+  }
+
+  .grid-layout {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .auth-card {
+    padding: 2rem 1.5rem;
+  }
+
+  .search-container {
+    max-width: 100%;
+  }
+
+  h1 { font-size: 1.75rem; }
+  h2 { font-size: 1.25rem; }
+}
+
+/* Small UI Adjustments */
+.mobile-only { display: none; }
+@media (max-width: 768px) {
+  .mobile-only { display: block; }
+  .desktop-only { display: none; }
+  
+  .btn {
+    width: 100%;
+    padding: 0.8rem 1rem;
+  }
+
+  .navbar-profile span {
+    display: none;
+  }
+}

@@ -27,23 +27,24 @@ const Leaderboard = () => {
   }, [dept]);
 
   return (
-    <div className="container" style={{ padding: '4rem 2rem' }}>
+    <div className="container" style={{ padding: 'clamp(1rem, 5vw, 4rem) 1rem' }}>
       <div style={{ maxWidth: '800px', margin: '0 auto' }}>
         
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2.5rem', flexWrap: 'wrap', gap: '1.5rem' }}>
           <div>
-            <h1 style={{ display: 'flex', alignItems: 'center', gap: '1rem', margin: 0 }}>
-              <Trophy size={40} color="#f59e0b" /> Hall of Fame
+            <h1 style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', margin: 0, fontSize: 'clamp(1.5rem, 4vw, 2.2rem)' }}>
+              <Trophy size={32} color="#f59e0b" /> Hall of Fame
             </h1>
-            <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem' }}>Top contributors driving academic excellence.</p>
+            <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '0.9rem' }}>Top contributors driving excellence.</p>
           </div>
           
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', width: 'auto' }}>
             <Filter size={18} color="var(--text-muted)" />
             <select 
               value={dept} 
               onChange={(e) => setDept(e.target.value)}
-              style={{ background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', padding: '0.5rem 1rem', borderRadius: '10px', color: 'var(--text-primary)', outline: 'none' }}
+              className="input-field"
+              style={{ padding: '0.4rem 0.8rem', fontSize: '0.9rem', width: 'auto' }}
             >
               <option value="">Global</option>
               <option value="Computer">Computer</option>
@@ -68,41 +69,42 @@ const Leaderboard = () => {
                 style={{ 
                   display: 'flex', 
                   alignItems: 'center', 
-                  gap: '1.5rem', 
-                  padding: '1.25rem 2rem', 
+                  gap: 'clamp(0.75rem, 2vw, 1.5rem)', 
+                  padding: '1rem clamp(1rem, 3vw, 2rem)', 
                   background: item._id === user._id ? 'var(--primary-light)' : 'var(--bg-glass)',
                   border: `1px solid ${item._id === user._id ? 'var(--primary-color)' : 'var(--glass-border)'}`,
                   borderRadius: '20px',
-                  boxShadow: 'var(--shadow-sm)',
-                  position: 'relative'
+                  boxShadow: 'var(--shadow-glass)',
+                  position: 'relative',
+                  overflow: 'hidden'
                 }}
               >
-                <div style={{ width: '40px', fontSize: '1.5rem', fontWeight: '900', color: index < 3 ? '#f59e0b' : 'var(--text-muted)' }}>
+                <div style={{ width: 'clamp(25px, 5vw, 40px)', fontSize: 'clamp(1rem, 3vw, 1.5rem)', fontWeight: '900', color: index < 3 ? '#f59e0b' : 'var(--text-muted)', textAlign: 'center' }}>
                   {index === 0 ? <Medal size={24} /> : index + 1}
                 </div>
                 
                 <img 
                   src={item.avatar || `https://ui-avatars.com/api/?name=${item.name}`} 
                   alt={item.name} 
-                  style={{ width: '50px', height: '50px', borderRadius: '50%', objectFit: 'cover' }}
+                  style={{ width: 'clamp(40px, 8vw, 50px)', height: 'clamp(40px, 8vw, 50px)', borderRadius: '50%', objectFit: 'cover' }}
                 />
                 
-                <div style={{ flex: 1 }}>
-                  <h3 style={{ margin: 0, fontSize: '1.1rem' }}>{item.name}</h3>
-                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted)' }}>{item.department} • {item.role}</p>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <h3 style={{ margin: 0, fontSize: 'clamp(0.9rem, 2.5vw, 1.1rem)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.name}</h3>
+                  <p className="desktop-only" style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>{item.department} • {item.role}</p>
                 </div>
 
-                <div style={{ display: 'flex', gap: '2rem', textAlign: 'right' }}>
+                <div style={{ display: 'flex', gap: 'clamp(0.5rem, 3vw, 2rem)', textAlign: 'right' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                    <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Streak</span>
-                    <span style={{ fontWeight: 'bold', color: '#ef4444', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <Flame size={16} fill="#ef4444" /> {item.streak || 0}
+                    <span className="desktop-only" style={{ fontSize: '0.6rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Streak</span>
+                    <span style={{ fontWeight: 'bold', color: '#ef4444', display: 'flex', alignItems: 'center', gap: '4px', fontSize: 'clamp(0.8rem, 2vw, 1rem)' }}>
+                      <Flame size={14} fill="#ef4444" /> {item.streak || 0}
                     </span>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                    <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Rep</span>
-                    <span style={{ fontWeight: 'bold', color: '#3b82f6', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <Star size={16} fill="#3b82f6" /> {item.reputationPoints || 0}
+                    <span className="desktop-only" style={{ fontSize: '0.6rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Rep</span>
+                    <span style={{ fontWeight: 'bold', color: '#3b82f6', display: 'flex', alignItems: 'center', gap: '4px', fontSize: 'clamp(0.8rem, 2vw, 1rem)' }}>
+                      <Star size={14} fill="#3b82f6" /> {item.reputationPoints || 0}
                     </span>
                   </div>
                 </div>
