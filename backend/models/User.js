@@ -7,14 +7,15 @@ const userSchema = new mongoose.Schema({
     type: String, 
     required: true, 
     unique: true,
-    match: [/^[a-zA-Z0-9._%+-]+@pcu\.edu\.in$/, 'Please fill a valid pcu.edu.in email address']
+    match: [/^\S+@\S+\.\S+$/, 'Please fill a valid email address']
   },
   password: { type: String, required: true },
   role: { 
     type: String, 
-    enum: ['Student', 'Contributor', 'Admin', 'Chancellor', 'Vice Chancellor', 'Pro Vice Chancellor', 'Dean', 'HOD'], 
+    enum: ['Student', 'Contributor', 'Admin', 'Chancellor', 'Vice Chancellor', 'Pro Vice Chancellor', 'Dean', 'HOD', 'SuperAdmin'], 
     default: 'Student' 
   },
+  institution: { type: String, default: 'PCU' }, // Identifier for the school/college
   batch: { type: String, required: true }, // e.g. 2021-2025
   department: { type: String, required: true },
   avatar: { type: String, default: '' },

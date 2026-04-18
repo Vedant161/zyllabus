@@ -15,7 +15,8 @@ const AdminDashboard = () => {
 
   const fetchStats = async () => {
     try {
-      const { data } = await api.get('/admin/stats');
+      const instFilter = user.role === 'SuperAdmin' ? '' : user.institution;
+      const { data } = await api.get(`/admin/stats?institution=${instFilter}`);
       setStats(data);
       setLoading(false);
     } catch (err) {

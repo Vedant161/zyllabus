@@ -24,8 +24,11 @@ const AdminUserManagement = () => {
   const fetchUsers = async () => {
     setLoading(true);
     try {
-      const { search, batch, role, isApproved } = filters;
-      let url = `/admin/users?search=${search}&batch=${batch}&role=${role}`;
+      const { search, batch, role, isApproved, targetInstitution } = filters;
+      // Filter by current user's institution if they aren't a SuperAdmin
+      const instFilter = user.role === 'SuperAdmin' ? (targetInstitution || '') : user.institution;
+      
+      let url = `/admin/users?search=${search}&batch=${batch}&role=${role}&institution=${instFilter}`;
       if (isApproved) url += `&isApproved=${isApproved}`;
       
       const { data } = await api.get(url);
@@ -98,7 +101,7 @@ const AdminUserManagement = () => {
   const institutionalRoles = ['Student', 'Contributor', 'HOD', 'Dean', 'Pro Vice Chancellor', 'Vice Chancellor', 'Chancellor', 'Admin'];
 
   return (
-    <div style={{ minHeight: '100vh', background: '#020205', color: '#ffffff', padding: '6rem 2rem 5rem' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-main)', color: 'var(--text-primary)', padding: '6rem 2rem 5rem' }}>
       <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
         
         {/* Header Unit */}

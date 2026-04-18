@@ -41,14 +41,14 @@ const Register = () => {
   return (
     <div style={{ 
       minHeight: '100vh', 
-      background: '#020205', 
+      background: 'var(--bg-main)', 
       display: 'flex', 
       alignItems: 'center', 
       justifyContent: 'center', 
       position: 'relative',
       padding: '4rem 2rem',
       overflowX: 'hidden',
-      color: '#fff'
+      color: 'var(--text-primary)'
     }}>
       
       {/* Decorative Background Elements */}
@@ -58,15 +58,15 @@ const Register = () => {
       <motion.div 
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
+        className="shimmer glass-shadow"
         style={{ 
           width: '100%', 
           maxWidth: '560px', 
-          background: 'rgba(255, 255, 255, 0.02)', 
-          backdropFilter: 'blur(25px)', 
+          background: 'var(--bg-glass-strong)', 
+          backdropFilter: 'var(--blur-lg)', 
           padding: '2.5rem', 
           borderRadius: '40px', 
-          border: '1px solid rgba(255, 255, 255, 0.08)',
-          boxShadow: '0 40px 120px rgba(0,0,0,0.6)',
+          border: '1px solid var(--glass-border)',
           zIndex: 10,
           position: 'relative'
         }}

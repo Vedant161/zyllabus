@@ -16,7 +16,8 @@ const AdminReview = () => {
 
   const fetchPending = async () => {
     try {
-      const { data } = await api.get('/files?status=Pending');
+      const instFilter = user.role === 'SuperAdmin' ? '' : user.institution;
+      const { data } = await api.get(`/files?status=Pending&institution=${instFilter}`);
       setPendingFiles(data.files);
       setLoading(false);
     } catch (err) {
@@ -40,18 +41,18 @@ const AdminReview = () => {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: '#020205', color: '#ffffff', padding: '6rem 2rem 5rem' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-main)', color: 'var(--text-primary)', padding: '6rem 2rem 5rem' }}>
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-        
+         
         {/* Header Unit */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '4rem' }}>
           <div>
-            <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', color: '#312e81', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '2px', fontSize: '0.85rem', marginBottom: '1rem' }}>
+            <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', color: 'var(--primary-color)', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '2px', fontSize: '0.85rem', marginBottom: '1rem' }}>
                Moderation Protocol
             </motion.div>
             <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} style={{ fontSize: '3rem', fontWeight: '900', letterSpacing: '-0.04em', margin: 0 }}>Review Queue</motion.h1>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', padding: '0.75rem 1.5rem', borderRadius: '100px', border: '1px solid rgba(239, 68, 68, 0.2)', fontWeight: '700' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', background: 'var(--status-error-bg)', color: 'var(--status-error)', padding: '0.75rem 1.5rem', borderRadius: '100px', border: '1px solid var(--status-error-border)', fontWeight: '700' }}>
             <AlertCircle size={18} /> {pendingFiles.length} Pending Review
           </div>
         </div>
