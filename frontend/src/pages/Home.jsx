@@ -221,34 +221,39 @@ const Home = () => {
 
       {/* Main Content Area */}
       <main className="page-content">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexWrap: 'wrap', gap: '1.5rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '2rem', flexWrap: 'wrap' }}>
-            <div>
-              <h1>Academic Resources</h1>
-              <p style={{ margin: 0 }}>Explore verified study materials.</p>
-            </div>
-             
-             {user?.streak > 0 && (
-              <div className="desktop-only" style={{ background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.2)', padding: '0.75rem 1.25rem', borderRadius: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '1.5rem' }}>🔥</span>
-                <div>
-                  <p style={{ margin: 0, fontSize: '0.7rem', color: '#ef4444', fontWeight: 'bold', textTransform: 'uppercase' }}>Streak</p>
-                  <p style={{ margin: 0, fontSize: '1rem', fontWeight: '900', color: 'var(--text-primary)' }}>{user.streak} Days</p>
-                </div>
+        <div style={{ marginBottom: '2.5rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+            {/* Header and Streak Row */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
+              <div>
+                <h1 style={{ fontSize: 'clamp(1.5rem, 5vw, 2.2rem)', marginBottom: '0.5rem' }}>Academic Resources</h1>
+                <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-muted)' }}>Explore verified study materials tailored for you.</p>
               </div>
-            )}
-          </div>
-          
-          <div className="search-container">
-            <Search size={20} color="var(--text-muted)" />
-            <input 
-              type="text"
-              name="search"
-              placeholder="Search Subject..."
-              className="search-input"
-              value={filters.search}
-              onChange={handleFilterChange}
-            />
+              
+              {user?.streak > 0 && (
+                <div style={{ background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.2)', padding: '0.6rem 1rem', borderRadius: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span style={{ fontSize: '1.2rem' }}>🔥</span>
+                  <div>
+                    <p style={{ margin: 0, fontSize: '0.65rem', color: '#ef4444', fontWeight: 'bold', textTransform: 'uppercase' }}>Streak</p>
+                    <p style={{ margin: 0, fontSize: '0.9rem', fontWeight: '900', color: 'var(--text-primary)' }}>{user.streak} Days</p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Search Row */}
+            <div className="search-container" style={{ maxWidth: '100%', height: '54px' }}>
+              <Search size={20} color="var(--text-muted)" />
+              <input 
+                type="text"
+                name="search"
+                placeholder="Search Subject, Topic or File..."
+                className="search-input"
+                style={{ fontSize: '1rem' }}
+                value={filters.search}
+                onChange={handleFilterChange}
+              />
+            </div>
           </div>
         </div>
 
