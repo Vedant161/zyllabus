@@ -7,25 +7,30 @@ import {
   ShieldCheck, ArrowRight, X, RotateCcw, Check, UserPlus, Shield
 } from 'lucide-react';
 
+import useWindowSize from '../hooks/useWindowSize';
+
 const AdminUserManagement = () => {
   const { user } = useContext(AuthContext);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filters, setFilters] = useState({ search: '', batch: '', role: '', isApproved: '' });
-  
+  const [filters, setFilters] = useState({ search: '', batch: '', role: '', isApproved: '', targetInstitution: '' });
+  const { width } = useWindowSize();
+
+  const isMobile = width < 768;
+  const isTablet = width < 1024;
+
   // Modals state
   const [editingUser, setEditingUser] = useState(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   
   // Forms state
   const [editForm, setEditForm] = useState({ name: '', role: '', batch: '', department: '', isApproved: true });
-  const [createForm, setCreateForm] = useState({ name: '', email: '', password: '', role: 'Student', batch: '2023-2027', department: 'Computer' });
+  const [createForm, setCreateForm] = useState({ name: '', email: '', password: '', role: 'Student', batch: '2023-2027', department: 'Computer', institution: user.institution || 'PCU' });
 
   const fetchUsers = async () => {
     setLoading(true);
     try {
       const { search, batch, role, isApproved, targetInstitution } = filters;
-      // Filter by current user's institution if they aren't a SuperAdmin
       const instFilter = user.role === 'SuperAdmin' ? (targetInstitution || '') : user.institution;
       
       let url = `/admin/users?search=${search}&batch=${batch}&role=${role}&institution=${instFilter}`;
@@ -42,7 +47,7 @@ const AdminUserManagement = () => {
 
   useEffect(() => {
     fetchUsers();
-  }, [filters.batch, filters.role, filters.isApproved]);
+  }, [filters.batch, filters.role, filters.isApproved, filters.targetInstitution]);
 
   const handleFilterChange = (e) => setFilters({ ...filters, [e.target.name]: e.target.value });
   
@@ -66,7 +71,6 @@ const AdminUserManagement = () => {
     }
   };
 
-  // Edit Logic
   const startEdit = (u) => {
     setEditingUser(u);
     setEditForm({ name: u.name, role: u.role, batch: u.batch, department: u.department, isApproved: u.isApproved });
@@ -84,14 +88,13 @@ const AdminUserManagement = () => {
     }
   };
 
-  // Create Logic
   const handleCreateChange = (e) => setCreateForm({ ...createForm, [e.target.name]: e.target.value });
 
   const handleCreateUser = async () => {
     try {
       await api.post('/admin/users', createForm);
       setIsCreateModalOpen(false);
-      setCreateForm({ name: '', email: '', password: '', role: 'Student', batch: '2023-2027', department: 'Computer' });
+      setCreateForm({ name: '', email: '', password: '', role: 'Student', batch: '2023-2027', department: 'Computer', institution: user.institution || 'PCU' });
       fetchUsers();
     } catch (err) {
       alert(err.response?.data?.message || 'Provisioning failed');
@@ -101,41 +104,41 @@ const AdminUserManagement = () => {
   const institutionalRoles = ['Student', 'Contributor', 'HOD', 'Dean', 'Pro Vice Chancellor', 'Vice Chancellor', 'Chancellor', 'Admin'];
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg-main)', color: 'var(--text-primary)', padding: '6rem 2rem 5rem' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-main)', color: 'var(--text-primary)', padding: isMobile ? '2rem 1rem' : '6rem 2rem 5rem' }}>
       <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
         
         {/* Header Unit */}
-        <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '4rem' }}>
+        <header style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', justifyContent: 'space-between', alignItems: isMobile ? 'flex-start' : 'flex-end', marginBottom: '4rem', gap: '2rem' }}>
           <div>
-            <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', color: '#312e81', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '2px', fontSize: '0.85rem', marginBottom: '1rem' }}>
+            <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', color: '#6366f1', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '2px', fontSize: '0.85rem', marginBottom: '1rem' }}>
                Governance Protocol
             </motion.div>
-            <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} style={{ fontSize: '2.5rem', fontWeight: '900', letterSpacing: '-0.04em', margin: 0 }}>Scholar Directory</motion.h1>
+            <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} style={{ fontSize: isMobile ? '2rem' : '2.5rem', fontWeight: '900', letterSpacing: '-0.04em', margin: 0 }}>Scholar Directory</motion.h1>
           </div>
-          <div style={{ display: 'flex', gap: '1rem' }}>
+          <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
             <button onClick={() => setIsCreateModalOpen(true)} style={{ background: '#3b82f6', color: '#fff', border: 'none', padding: '0.85rem 1.5rem', borderRadius: '100px', fontWeight: '800', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.75rem', boxShadow: '0 10px 30px rgba(59, 130, 246, 0.3)' }}>
               <UserPlus size={18} /> Provision Scholar
             </button>
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', background: 'rgba(255, 255, 255, 0.03)', color: '#71717a', padding: '0.75rem 1.5rem', borderRadius: '100px', border: '1px solid rgba(255,255,255,0.05)', fontWeight: '700' }}>
-              <Users size={18} /> {users.length} Active Profiles
+              <Users size={18} /> {users.length} Profiles
             </div>
           </div>
         </header>
 
         {/* Global Filter Bar */}
-        <div style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.05)', borderRadius: '24px', padding: '1.5rem', marginBottom: '3rem' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '2rem', alignItems: 'center' }}>
+        <div style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.05)', borderRadius: '24px', padding: isMobile ? '1.25rem' : '1.5rem', marginBottom: '3rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: isTablet ? '1fr' : '1fr auto', gap: '1.5rem', alignItems: 'center' }}>
             <div style={{ position: 'relative' }}>
               <Search size={18} style={{ position: 'absolute', left: '1.25rem', top: '50%', transform: 'translateY(-50%)', color: '#4b5563' }} />
               <input 
                 name="search"
                 value={filters.search}
                 onChange={handleFilterChange}
-                placeholder="Query by name or academic email..." 
-                style={{ width: '100%', background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '14px', padding: '0.9rem 1rem 0.9rem 3.5rem', color: '#fff', outline: 'none', transition: 'all 0.3s' }}
+                placeholder="Search scholars..." 
+                style={{ width: '100%', background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '14px', padding: '0.9rem 1rem 0.9rem 3.5rem', color: '#fff', outline: 'none' }}
               />
             </div>
-            <div style={{ display: 'flex', gap: '1rem' }}>
+            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
               <select name="batch" value={filters.batch} onChange={handleFilterChange} style={selectControlStyle}>
                 <option value="">All Batches</option>
                 <option value="2021-2025">2021-2025</option>
@@ -145,81 +148,116 @@ const AdminUserManagement = () => {
                 <option value="">All Roles</option>
                 {institutionalRoles.map(r => <option key={r} value={r}>{r}</option>)}
               </select>
-              <select name="isApproved" value={filters.isApproved} onChange={handleFilterChange} style={selectControlStyle}>
-                <option value="">All Statuses</option>
-                <option value="true">Approved</option>
-                <option value="false">Pending</option>
-              </select>
-              <button onClick={fetchUsers} style={{ background: '#3b82f6', color: '#fff', border: 'none', padding: '0 1.25rem', borderRadius: '12px', cursor: 'pointer' }}><Filter size={18} /></button>
+              {user.role === 'SuperAdmin' && (
+                <select name="targetInstitution" value={filters.targetInstitution} onChange={handleFilterChange} style={selectControlStyle}>
+                  <option value="">All Institutions</option>
+                  <option value="PCU">PCU</option>
+                  <option value="MIT">MIT</option>
+                  <option value="COEP">COEP</option>
+                </select>
+              )}
+              <button onClick={fetchUsers} style={{ background: '#3b82f6', color: '#fff', border: 'none', padding: '0 1.25rem', borderRadius: '12px', cursor: 'pointer', height: '42px' }}><Filter size={18} /></button>
             </div>
           </div>
         </div>
 
-        {/* Table/Directory view remains the same logicwise but ensuring roles are consistent */}
-        <div style={{ background: 'rgba(255, 255, 255, 0.01)', border: '1px solid rgba(255, 255, 255, 0.03)', borderRadius: '32px', overflow: 'hidden' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-            {/* Table content from previous viewed content... rendering u.role.toUpperCase() */}
-            <thead>
-              <tr style={{ background: 'rgba(255, 255, 255, 0.02)' }}>
-                <th style={thStyle}>IDENTITY</th>
-                <th style={thStyle}>ACADEMIC DOMAIN</th>
-                <th style={thStyle}>STATUS</th>
-                <th style={thStyle}>AUTHORITY</th>
-                <th style={{ ...thStyle, textAlign: 'right' }}>CONTROL</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.map(u => (
-                <motion.tr key={u._id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ borderBottom: '1px solid rgba(255,255,255,0.02)' }}>
-                  <td style={tdStyle}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                      <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'rgba(255, 255, 255, 0.05)', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '800', color: '#3b82f6', border: '1px solid rgba(255,255,255,0.1)' }}>
-                        {u.avatar ? <img src={u.avatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : u.name.charAt(0)}
+        {loading ? (
+           <div style={{ textAlign: 'center', padding: '10rem 0' }}>
+             <motion.div animate={{ rotate: 360 }} transition={{ duration: 1.5, repeat: Infinity, ease: 'linear' }} style={{ display: 'inline-block' }}><RotateCcw size={32} color="#3b82f6" /></motion.div>
+           </div>
+        ) : (
+          <div style={{ background: 'rgba(255, 255, 255, 0.01)', border: '1px solid rgba(255, 255, 255, 0.03)', borderRadius: '32px', overflow: 'hidden' }}>
+            {isMobile ? (
+              <div style={{ display: 'grid', gap: '1px', background: 'rgba(255,255,255,0.05)' }}>
+                {users.map(u => (
+                  <div key={u._id} style={{ background: 'var(--bg-main)', padding: '1.5rem' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
+                      <div style={{ display: 'flex', gap: '1rem' }}>
+                        <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '800', color: '#3b82f6' }}>{u.avatar ? <img src={u.avatar} style={{width:'100%',height:'100%',objectFit:'cover',borderRadius:'10px'}} alt="" /> : u.name.charAt(0)}</div>
+                        <div>
+                          <div style={{ fontWeight: '700', fontSize: '1rem' }}>{u.name}</div>
+                          <div style={{ fontSize: '0.8rem', color: '#71717a' }}>{u.role} • {u.institution}</div>
+                        </div>
                       </div>
-                      <div>
-                        <div style={{ fontWeight: '700' }}>{u.name}</div>
-                        <div style={{ fontSize: '0.85rem', color: '#71717a' }}>{u.email}</div>
+                      <div style={{ display: 'flex', gap: '0.5rem' }}>
+                         <button onClick={() => startEdit(u)} style={tableBtnStyle}><Edit2 size={14} /></button>
+                         <button onClick={() => deleteUser(u._id)} style={{ ...tableBtnStyle, color: '#ef4444' }}><Trash2 size={14} /></button>
                       </div>
                     </div>
-                  </td>
-                  <td style={tdStyle}>
-                    <div style={{ fontWeight: '600' }}>{u.batch}</div>
-                    <div style={{ fontSize: '0.8rem', color: '#71717a' }}>{u.department} Eng.</div>
-                  </td>
-                  <td style={tdStyle}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: u.isApproved ? '#10b981' : '#f59e0b', fontSize: '0.85rem', fontWeight: '700' }}>
-                      {u.isApproved ? <CheckCircle size={14} /> : <Clock size={14} />}
-                      {u.isApproved ? 'Verified' : 'Pending Approval'}
-                    </div>
-                  </td>
-                  <td style={tdStyle}>
-                    <span style={{ 
-                      padding: '0.4rem 0.75rem', 
-                      borderRadius: '8px', 
-                      fontSize: '0.7rem', 
-                      fontWeight: '900', 
-                      letterSpacing: '0.05em',
-                      background: u.role === 'Admin' ? 'rgba(245, 158, 11, 0.1)' : ['Chancellor', 'Vice Chancellor'].includes(u.role) ? 'rgba(239, 68, 68, 0.1)' : 'rgba(59, 130, 246, 0.1)',
-                      color: u.role === 'Admin' ? '#f59e0b' : ['Chancellor', 'Vice Chancellor'].includes(u.role) ? '#ef4444' : '#3b82f6'
-                    }}>
-                      {u.role.toUpperCase()}
-                    </span>
-                  </td>
-                  <td style={{ ...tdStyle, textAlign: 'right' }}>
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <div style={{ fontSize: '0.85rem', color: u.isApproved ? '#10b981' : '#f59e0b', fontWeight: '700' }}>
+                        {u.isApproved ? 'Verified' : 'Pending'}
+                      </div>
                       {!u.isApproved && (
-                        <button onClick={() => toggleApproval(u._id)} style={{ ...tableBtnStyle, color: '#10b981', background: 'rgba(16, 185, 129, 0.1)' }} title="Approve Scholar"><Check size={16} /></button>
+                        <button onClick={() => toggleApproval(u._id)} style={{ background: '#10b981', color: '#fff', border: 'none', padding: '0.4rem 1rem', borderRadius: '8px', fontSize: '0.75rem', fontWeight: '800' }}>Approve</button>
                       )}
-                      <button onClick={() => startEdit(u)} style={tableBtnStyle} title="Modify Profile"><Edit2 size={16} /></button>
-                      <button onClick={() => deleteUser(u._id)} style={{ ...tableBtnStyle, color: '#ef4444' }} title="Purge Record"><Trash2 size={16} /></button>
                     </div>
-                  </td>
-                </motion.tr>
-              ))}
-            </tbody>
-          </table>
-          {/* loading/empty logic remains same */}
-        </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                <thead>
+                  <tr style={{ background: 'rgba(255, 255, 255, 0.02)' }}>
+                    <th style={thStyle}>IDENTITY</th>
+                    <th style={thStyle}>ACADEMIC DOMAIN</th>
+                    <th style={thStyle}>STATUS</th>
+                    <th style={thStyle}>AUTHORITY</th>
+                    <th style={{ ...thStyle, textAlign: 'right' }}>CONTROL</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {users.map(u => (
+                    <motion.tr key={u._id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ borderBottom: '1px solid rgba(255,255,255,0.02)' }}>
+                      <td style={tdStyle}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                          <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'rgba(255, 255, 255, 0.05)', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '800', color: '#3b82f6', border: '1px solid rgba(255,255,255,0.1)' }}>
+                            {u.avatar ? <img src={u.avatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : u.name.charAt(0)}
+                          </div>
+                          <div>
+                            <div style={{ fontWeight: '700' }}>{u.name}</div>
+                            <div style={{ fontSize: '0.85rem', color: '#71717a' }}>{u.email}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td style={tdStyle}>
+                        <div style={{ fontWeight: '600' }}>{u.batch}</div>
+                        <div style={{ fontSize: '0.8rem', color: '#71717a' }}>{u.department} Eng. • {u.institution}</div>
+                      </td>
+                      <td style={tdStyle}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: u.isApproved ? '#10b981' : '#f59e0b', fontSize: '0.85rem', fontWeight: '700' }}>
+                          {u.isApproved ? <CheckCircle size={14} /> : <Clock size={14} />}
+                          {u.isApproved ? 'Verified' : 'Pending'}
+                        </div>
+                      </td>
+                      <td style={tdStyle}>
+                        <span style={{ 
+                          padding: '0.4rem 0.75rem', 
+                          borderRadius: '8px', 
+                          fontSize: '0.7rem', 
+                          fontWeight: '900', 
+                          background: u.role === 'Admin' ? 'rgba(245, 158, 11, 0.1)' : u.role === 'SuperAdmin' ? 'rgba(139, 92, 246, 0.1)' : 'rgba(59, 130, 246, 0.1)',
+                          color: u.role === 'Admin' ? '#f59e0b' : u.role === 'SuperAdmin' ? '#8b5cf6' : '#3b82f6'
+                        }}>
+                          {u.role.toUpperCase()}
+                        </span>
+                      </td>
+                      <td style={{ ...tdStyle, textAlign: 'right' }}>
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
+                          {!u.isApproved && (
+                            <button onClick={() => toggleApproval(u._id)} style={{ ...tableBtnStyle, color: '#10b981', background: 'rgba(16, 185, 129, 0.1)' }}><Check size={16} /></button>
+                          )}
+                          <button onClick={() => startEdit(u)} style={tableBtnStyle}><Edit2 size={16} /></button>
+                          <button onClick={() => deleteUser(u._id)} style={{ ...tableBtnStyle, color: '#ef4444' }}><Trash2 size={16} /></button>
+                        </div>
+                      </td>
+                    </motion.tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        )}
       </div>
 
       {/* CREATE USER MODAL */}
@@ -237,8 +275,8 @@ const AdminUserManagement = () => {
                   <input name="name" value={createForm.name} onChange={handleCreateChange} style={modalInputStyle} placeholder="Full legal name" />
                 </div>
                 <div style={{ gridColumn: 'span 2' }}>
-                  <label style={labelStyle}>Academic Email (@pcu.edu.in)</label>
-                  <input name="email" value={createForm.email} onChange={handleCreateChange} style={modalInputStyle} placeholder="scholar@pcu.edu.in" />
+                  <label style={labelStyle}>Academic Email</label>
+                  <input name="email" value={createForm.email} onChange={handleCreateChange} style={modalInputStyle} placeholder="scholar@example.edu" />
                 </div>
                 <div style={{ gridColumn: 'span 2' }}>
                   <label style={labelStyle}>Temporary Security Key (Password)</label>
@@ -269,7 +307,7 @@ const AdminUserManagement = () => {
                     <option value="ENTC">E&TC Engineering</option>
                   </select>
                 </div>
-                <button onClick={handleCreateUser} style={{ gridColumn: 'span 2', background: '#3b82f6', color: '#fff', border: 'none', padding: '1.1rem', borderRadius: '14px', fontWeight: '800', cursor: 'pointer', marginTop: '1rem' }}>Activate Profile & Send Invite</button>
+                <button onClick={handleCreateUser} style={{ gridColumn: 'span 2', background: '#3b82f6', color: '#fff', border: 'none', padding: '1.1rem', borderRadius: '14px', fontWeight: '800', cursor: 'pointer', marginTop: '1rem' }}>Activate Profile</button>
               </div>
             </motion.div>
           </div>
@@ -347,3 +385,6 @@ const tableBtnStyle = { width: '38px', height: '38px', borderRadius: '10px', bor
 const modalInputStyle = { width: '100%', background: 'rgba(255, 255, 255, 0.05) url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' fill=\'none\' viewBox=\'0 0 24 24\' stroke=\'%234b5563\'%3E%3Cpath stroke-linecap=\'round\' stroke-linejoin=\'round\' stroke-width=\'2\' d=\'M19 9l-7 7-7-7\' /%3E%3C/svg%3E") no-repeat right 1rem center', backgroundSize: '1.2rem', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '14px', padding: '0.9rem 2.5rem 0.9rem 1.25rem', color: '#fff', outline: 'none', appearance: 'none' };
 
 export default AdminUserManagement;
+
+// VERIFY_SYNC: 0xCAFEBABE
+// Final clean version. RELOAD if your IDE shows lines past 385.

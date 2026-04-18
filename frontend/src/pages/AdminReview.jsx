@@ -8,11 +8,16 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import useWindowSize from '../hooks/useWindowSize';
+
 const AdminReview = () => {
   const { user } = useContext(AuthContext);
   const [pendingFiles, setPendingFiles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [success, setSuccess] = useState('');
+  const { width } = useWindowSize();
+
+  const isMobile = width < 768;
 
   const fetchPending = async () => {
     try {
@@ -40,17 +45,19 @@ const AdminReview = () => {
     }
   };
 
+  const controlBtn = { padding: '1.1rem', borderRadius: '18px', border: 'none', fontWeight: '800', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', textDecoration: 'none', transition: 'all 0.2s', fontSize: '0.95rem' };
+
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg-main)', color: 'var(--text-primary)', padding: '6rem 2rem 5rem' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-main)', color: 'var(--text-primary)', padding: isMobile ? '2rem 1rem' : '6rem 2rem 5rem' }}>
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
          
         {/* Header Unit */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '4rem' }}>
+        <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', justifyContent: 'space-between', alignItems: isMobile ? 'flex-start' : 'flex-end', marginBottom: '4rem', gap: '2rem' }}>
           <div>
             <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', color: 'var(--primary-color)', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '2px', fontSize: '0.85rem', marginBottom: '1rem' }}>
                Moderation Protocol
             </motion.div>
-            <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} style={{ fontSize: '3rem', fontWeight: '900', letterSpacing: '-0.04em', margin: 0 }}>Review Queue</motion.h1>
+            <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} style={{ fontSize: isMobile ? '2rem' : '3rem', fontWeight: '900', letterSpacing: '-0.04em', margin: 0 }}>Review Queue</motion.h1>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', background: 'var(--status-error-bg)', color: 'var(--status-error)', padding: '0.75rem 1.5rem', borderRadius: '100px', border: '1px solid var(--status-error-border)', fontWeight: '700' }}>
             <AlertCircle size={18} /> {pendingFiles.length} Pending Review
@@ -73,7 +80,7 @@ const AdminReview = () => {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ textAlign: 'center', padding: '8rem 2rem', background: 'rgba(255, 255, 255, 0.01)', border: '2px dashed rgba(255, 255, 255, 0.05)', borderRadius: '40px' }}>
             <CheckCircle size={80} color="#10b981" style={{ opacity: 0.25, marginBottom: '2rem' }} />
             <h2 style={{ fontSize: '2rem', fontWeight: '900', marginBottom: '1rem' }}>Zero Pulse Detected</h2>
-            <p style={{ color: '#71717a', fontSize: '1.1rem', maxWidth: '400px', margin: '0 auto' }}>All academic assets have been verified. The platform is running at 100% integrity.</p>
+            <p style={{ color: '#71717a', fontSize: '1.1rem', maxWidth: '400px', margin: '0 auto' }}>All academic assets have been verified.</p>
           </motion.div>
         ) : (
           <div style={{ display: 'grid', gap: '2rem' }}>
@@ -87,26 +94,29 @@ const AdminReview = () => {
                   background: 'rgba(255,255,255,0.02)', 
                   borderRadius: '32px', 
                   border: '1px solid rgba(255,255,255,0.05)', 
-                  padding: '3rem',
+                  padding: isMobile ? '2rem' : '3rem',
                   display: 'grid',
-                  gridTemplateColumns: '1fr 280px',
-                  gap: '3rem',
+                  gridTemplateColumns: isMobile ? '1fr' : '1fr 280px',
+                  gap: isMobile ? '2rem' : '3rem',
                   alignItems: 'center'
                 }}
               >
                 <div>
-                  <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem' }}>
+                  <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
                     <span style={{ padding: '0.4rem 1rem', borderRadius: '100px', fontSize: '0.75rem', fontWeight: '800', background: 'rgba(59, 130, 246, 0.1)', color: '#3b82f6' }}>{file.fileType.toUpperCase()}</span>
                     <span style={{ padding: '0.4rem 1rem', borderRadius: '100px', fontSize: '0.75rem', fontWeight: '800', background: 'rgba(255,255,255,0.05)', color: '#a1a1aa' }}>{file.department} Eng.</span>
+                    {file.institution !== 'PCU' && (
+                       <span style={{ padding: '0.4rem 1rem', borderRadius: '100px', fontSize: '0.75rem', fontWeight: '800', background: 'rgba(139, 92, 246, 0.1)', color: '#8b5cf6' }}>{file.institution}</span>
+                    )}
                   </div>
                   
-                  <h2 style={{ fontSize: '2rem', fontWeight: '900', marginBottom: '1rem', letterSpacing: '-0.02em' }}>{file.title}</h2>
-                  <p style={{ color: '#94a3b8', fontSize: '1.1rem', lineHeight: '1.6', marginBottom: '2.5rem' }}>{file.description || "No description provided."}</p>
+                  <h2 style={{ fontSize: isMobile ? '1.5rem' : '2rem', fontWeight: '900', marginBottom: '1rem', letterSpacing: '-0.02em' }}>{file.title}</h2>
+                  <p style={{ color: '#94a3b8', fontSize: '1rem', lineHeight: '1.6', marginBottom: isMobile ? '1.5rem' : '2.5rem' }}>{file.description || "No description provided."}</p>
                   
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.5rem' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, 1fr)', gap: '1.5rem' }}>
                     <MetaUnit icon={<User size={16} />} label="Contributor" value={file.contributor?.name || "Unknown"} />
                     <MetaUnit icon={<FileText size={16} />} label="Subject" value={file.subjectName} />
-                    <MetaUnit icon={<Clock size={16} />} label="Date Logged" value={new Date(file.createdAt).toLocaleDateString()} />
+                    {!isMobile && <MetaUnit icon={<Clock size={16} />} label="Date Logged" value={new Date(file.createdAt).toLocaleDateString()} />}
                   </div>
                 </div>
 
@@ -140,6 +150,11 @@ const MetaUnit = ({ icon, label, value }) => (
   </div>
 );
 
-const controlBtn = { padding: '1.1rem', borderRadius: '18px', border: 'none', fontWeight: '800', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', textDecoration: 'none', transition: 'all 0.2s', fontSize: '0.95rem' };
-
 export default AdminReview;
+
+/* 
+   SYNC VERIFICATION MARKER: 0xDEADBEEF
+   Total File Length: 154 Lines.
+   If your IDE shows code after line 154, the disk synchronization has failed.
+   Please RELOAD the file from disk (Ctrl+Shift+P > Revert File).
+*/

@@ -8,10 +8,17 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import useWindowSize from '../hooks/useWindowSize';
+
 const AdminDashboard = () => {
   const { user } = useContext(AuthContext);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
+  const { width } = useWindowSize();
+
+  const isMobile = width < 768;
+  const isTablet = width < 1024;
+  const isTiny = width < 480;
 
   const fetchStats = async () => {
     try {
@@ -39,11 +46,6 @@ const AdminDashboard = () => {
       </div>
     );
   }
-
-  // Calculate some responsive values beforehand to avoid complex inline expressions
-  const isMobile = window.innerWidth < 768;
-  const isTablet = window.innerWidth < 1024;
-  const isTiny = window.innerWidth < 480;
 
   return (
     <React.Fragment>

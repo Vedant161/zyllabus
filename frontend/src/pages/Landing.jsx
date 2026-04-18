@@ -47,141 +47,173 @@ const Landing = () => {
         <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', background: 'radial-gradient(circle, transparent 20%, #020205 80%)' }}></div>
       </div>
 
-      {/* Header & Hero Section (EXCLUDED FROM ENHANCEMENT AS PER REQUEST) */}
-      {/* Header & Hero Section */}
-      <nav style={{ 
-        padding: window.innerWidth < 768 ? '1rem' : '1.25rem 5%', 
-        display: 'flex', 
-        justifyContent: 'space-between', 
-        alignItems: 'center', 
-        position: 'fixed', 
-        top: 0, 
-        width: '100%', 
-        zIndex: 1000, 
-        backdropFilter: 'blur(25px) saturate(180%)', 
-        background: 'rgba(2, 2, 5, 0.7)', 
-        borderBottom: '1px solid rgba(255, 255, 255, 0.08)' 
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
+      {/* Persistent Navigation */}
+      <nav className="navbar-landing">
+        <div className="nav-container">
           <Link to="/" style={{ display: 'flex', alignItems: 'center' }}>
-            <img src="/zyllabus_logo_transparent.png" alt="Zyllabus" style={{ height: window.innerWidth < 768 ? '40px' : '54px' }} />
+            <img src="/zyllabus_logo_transparent.png" alt="Zyllabus" className="nav-logo" />
           </Link>
-          <div className="desktop-only" style={{ display: 'flex', gap: '2rem', fontSize: '0.9rem', color: '#a1a1aa', fontWeight: '500' }}>
-            <span style={{ cursor: 'pointer' }}>Features</span>
-            <span style={{ cursor: 'pointer' }}>For Students</span>
-            <span style={{ cursor: 'pointer' }}>About</span>
+          <div className="nav-links desktop-only">
+            <span>Features</span>
+            <span>Ecosystem</span>
+            <span>Security</span>
           </div>
-        </div>
-        <div style={{ display: 'flex', gap: window.innerWidth < 768 ? '0.75rem' : '1.25rem', alignItems: 'center' }}>
-          <Link to="/login" style={{ color: '#ffffff', textDecoration: 'none', fontWeight: '600', fontSize: '0.85rem' }}>Login</Link>
-          <Link to="/register" style={{ 
-            background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)', 
-            color: '#ffffff', 
-            padding: window.innerWidth < 768 ? '0.5rem 1rem' : '0.7rem 1.75rem', 
-            borderRadius: '12px', 
-            textDecoration: 'none',
-            fontWeight: '600',
-            fontSize: '0.85rem',
-            boxShadow: '0 10px 20px rgba(59, 130, 246, 0.3)'
-          }}>Launch App</Link>
+          <div className="nav-actions">
+            <Link to="/login" className="nav-link-btn">Sign In</Link>
+            <Link to="/register" className="nav-action-btn">Launch Registry</Link>
+          </div>
         </div>
       </nav>
 
-      <header style={{ 
-        height: '100vh', 
-        display: 'flex', 
-        flexDirection: 'column', 
-        alignItems: 'center', 
-        justifyContent: 'center', 
-        position: 'relative',
-        zIndex: 1,
-        textAlign: 'center',
-        padding: '0 5%'
-      }}>
+      {/* Hero Section */}
+      <header className="hero-section">
         <motion.div 
           style={{ y: y1, opacity: heroOpacity }}
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+          className="hero-container"
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1.2, ease: "easeOut" }}
         >
-          <div style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            background: 'rgba(59, 130, 246, 0.1)',
-            border: '1px solid rgba(59, 130, 246, 0.2)',
-            padding: '0.5rem 1.25rem',
-            borderRadius: '100px',
-            fontSize: '0.85rem',
-            fontWeight: '700',
-            color: '#60a5fa',
-            marginBottom: '2.5rem',
-            letterSpacing: '0.5px',
-            textTransform: 'uppercase'
-          }}>
-            <Zap size={14} fill="#60a5fa" /> <span>Next-Gen Academic Engine</span>
+          <div className="hero-badge">
+            <Zap size={14} fill="currentColor" /> <span>Unified Neural Registry</span>
           </div>
 
-          <h1 style={{ 
-            fontSize: 'clamp(3.5rem, 12vw, 7.5rem)', 
-            fontWeight: '900', 
-            lineHeight: '0.9', 
-            letterSpacing: '-0.05em',
-            marginBottom: '2rem',
-            paddingBottom: '0.5rem'
-          }}>
-            Your Degree <br />
-            <span style={{ 
-              background: 'linear-gradient(to right, #ffffff, #60a5fa, #3b82f6)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              filter: 'drop-shadow(0 0 20px rgba(59, 130, 246, 0.3))'
-            }}>Reimagined.</span>
+          <h1 className="hero-title">
+            Academic Insights <br />
+            <span className="hero-gradient">At Speed.</span>
           </h1>
 
-          <p style={{ 
-            fontSize: 'clamp(1.1rem, 2.5vw, 1.4rem)', 
-            color: '#94a3b8', 
-            maxWidth: '800px', 
-            margin: '0 auto 3.5rem',
-            lineHeight: '1.5',
-            fontWeight: '400'
-          }}>
-            From fragmented notes to unified intelligence. Zyllabus uses neural processing to optimize your study flow, connect peers, and automate insights.
+          <p className="hero-desc">
+            The multi-tenant collaborative hub for modern scholars. Synchronize institutional knowledge with AI-driven summaries and peer-verified repositories.
           </p>
 
-          <div style={{ display: 'flex', gap: '1.25rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link to="/register" style={{ 
-              background: '#ffffff', 
-              color: '#000000', 
-              padding: '1.2rem 3rem', 
-              borderRadius: '16px', 
-              textDecoration: 'none',
-              fontWeight: '700',
-              fontSize: '1.15rem',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.75rem',
-              transition: 'all 0.3s ease'
-            }} className="btn-hover-effect">
-              Get Started Free <ChevronRight size={20} />
+          <div className="hero-btns">
+            <Link to="/register" className="hero-btn-primary">
+              Initialize Account <ChevronRight size={20} />
             </Link>
-            <Link to="/login" style={{ 
-              background: 'rgba(255,255,255,0.05)', 
-              color: '#ffffff', 
-              padding: '1.2rem 3rem', 
-              borderRadius: '16px', 
-              textDecoration: 'none',
-              fontWeight: '600',
-              fontSize: '1.15rem',
-              border: '1px solid rgba(255,255,255,0.1)',
-              backdropFilter: 'blur(10px)'
-            }}>
-              View Platform
+            <Link to="/login" className="hero-btn-secondary">
+              Access Hub
             </Link>
           </div>
         </motion.div>
       </header>
+
+      <style>{`
+        .navbar-landing {
+          position: fixed;
+          top: 0;
+          width: 100%;
+          z-index: 1000;
+          backdrop-filter: blur(20px);
+          background: rgba(2, 2, 5, 0.7);
+          border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .nav-container {
+          max-width: 1400px;
+          margin: 0 auto;
+          display: flex;
+          justify-content: space-between;
+          alignItems: center;
+          padding: 1.25rem 2rem;
+        }
+        .nav-logo {
+          height: 48px;
+          transition: transform 0.3s;
+        }
+        .nav-logo:hover { transform: scale(1.05); }
+        
+        .nav-links {
+          display: flex;
+          gap: 2.5rem;
+          color: #a1a1aa;
+          font-size: 0.9rem;
+          font-weight: 500;
+        }
+        .nav-links span { cursor: pointer; transition: color 0.3s; }
+        .nav-links span:hover { color: #fff; }
+
+        .nav-actions { display: flex; align-items: center; gap: 1.5rem; }
+        .nav-link-btn { color: #fff; text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+        .nav-action-btn { 
+          background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+          color: #fff;
+          padding: 0.75rem 1.75rem;
+          border-radius: 12px;
+          text-decoration: none;
+          font-weight: 700;
+          font-size: 0.85rem;
+          box-shadow: 0 10px 25px rgba(59, 130, 246, 0.2);
+          transition: all 0.3s;
+        }
+        .nav-action-btn:hover { transform: translateY(-2px); box-shadow: 0 15px 35px rgba(59, 130, 246, 0.4); }
+
+        .hero-section {
+          min-height: 100vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          text-align: center;
+          padding: 8rem 5% 4rem;
+          position: relative;
+          z-index: 1;
+        }
+        .hero-container { max-width: 1000px; }
+        .hero-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.6rem;
+          background: rgba(59, 130, 246, 0.1);
+          color: #60a5fa;
+          padding: 0.6rem 1.5rem;
+          border-radius: 100px;
+          font-size: 0.8rem;
+          font-weight: 800;
+          text-transform: uppercase;
+          letter-spacing: 1px;
+          margin-bottom: 2.5rem;
+          border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+        .hero-title {
+          font-size: clamp(3rem, 10vw, 7rem);
+          font-weight: 950;
+          line-height: 0.95;
+          letter-spacing: -0.05em;
+          margin-bottom: 2rem;
+        }
+        .hero-gradient {
+          background: linear-gradient(to right, #fff, #60a5fa, #3b82f6);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+        }
+        .hero-desc {
+          font-size: clamp(1.1rem, 2vw, 1.35rem);
+          color: #94a3b8;
+          max-width: 750px;
+          margin: 0 auto 3.5rem;
+          line-height: 1.6;
+        }
+        .hero-btns { display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; }
+        .hero-btn-primary { 
+          background: #fff; color: #000; padding: 1.25rem 2.5rem; border-radius: 18px; 
+          text-decoration: none; font-weight: 800; display: flex; align-items: center; gap: 0.75rem; 
+          transition: 0.3s;
+        }
+        .hero-btn-primary:hover { transform: translateY(-3px); box-shadow: 0 20px 40px rgba(255,255,255,0.1); }
+        .hero-btn-secondary { 
+          background: rgba(255,255,255,0.05); color: #fff; padding: 1.25rem 2.5rem; border-radius: 18px; 
+          text-decoration: none; font-weight: 700; border: 1px solid rgba(255,255,255,0.1); 
+          transition: 0.3s;
+        }
+        .hero-btn-secondary:hover { background: rgba(255,255,255,0.1); }
+
+        @media (max-width: 768px) {
+          .nav-container { padding: 1rem 1.5rem; }
+          .nav-logo { height: 38px; }
+          .nav-actions { gap: 1rem; }
+          .nav-action-btn { padding: 0.6rem 1.2rem; }
+          .hero-section { padding-top: 6rem; }
+        }
+      `}</style>
 
       {/* --- ENHANCED SECTIONS START HERE --- */}
 

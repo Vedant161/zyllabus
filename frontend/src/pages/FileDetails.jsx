@@ -10,10 +10,15 @@ import { motion, AnimatePresence } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
+import useWindowSize from '../hooks/useWindowSize';
+
 const FileDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useContext(AuthContext);
+  const { width } = useWindowSize();
+  const isMobile = width < 768;
+  const isTablet = width < 1024;
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [ytVideos, setYtVideos] = useState([]);
@@ -162,12 +167,12 @@ const FileDetails = () => {
 
       <div style={{ 
         display: 'grid', 
-        gridTemplateColumns: window.innerWidth < 1024 ? '1fr' : 'minmax(0, 2fr) minmax(0, 1fr)', 
+        gridTemplateColumns: isTablet ? '1fr' : 'minmax(0, 2fr) minmax(0, 1fr)', 
         gap: '2rem', 
         alignItems: 'start',
         marginBottom: '2rem'
       }}>
-        <div className="card" style={{ padding: '0', overflow: 'hidden', display: 'flex', flexDirection: 'column', height: window.innerWidth < 768 ? '60vh' : '80vh' }}>
+        <div className="card" style={{ padding: '0', overflow: 'hidden', display: 'flex', flexDirection: 'column', height: isMobile ? '60vh' : '80vh' }}>
           <div style={{ padding: '1rem 1.5rem', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--bg-main)' }}>
             <h2 style={{ margin: 0, fontSize: '1.25rem' }}>View Document</h2>
             <div style={{ display: 'flex', gap: '1rem', color: 'var(--text-muted)' }}><span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.85rem' }}><Eye size={16}/> {file.views}</span><span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.85rem' }}><Download size={16}/> {file.downloads}</span></div>
@@ -177,7 +182,7 @@ const FileDetails = () => {
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           <div className="card">
-            <h1 style={{ fontSize: window.innerWidth < 768 ? '1.25rem' : '1.5rem', marginBottom: '0.5rem' }}>{file.title}</h1>
+            <h1 style={{ fontSize: isMobile ? '1.25rem' : '1.5rem', marginBottom: '0.5rem' }}>{file.title}</h1>
             <p className="text-secondary" style={{ fontSize: '0.9rem' }}>{file.description}</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1.5rem' }}><span className="tag-chip">{file.fileType}</span><span className="tag-chip">Sem {file.semester}</span><span className="tag-chip">{file.subjectCode}</span></div>
             <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '1.5rem' }}>
@@ -196,7 +201,7 @@ const FileDetails = () => {
       
       <div style={{ 
         display: 'grid', 
-        gridTemplateColumns: window.innerWidth < 1024 ? '1fr' : 'minmax(0, 5fr) minmax(0, 3fr)', 
+        gridTemplateColumns: isTablet ? '1fr' : 'minmax(0, 5fr) minmax(0, 3fr)', 
         gap: '2rem', 
         marginTop: '2rem' 
       }}>
@@ -228,7 +233,7 @@ const FileDetails = () => {
 
       <div style={{ 
         display: 'grid', 
-        gridTemplateColumns: window.innerWidth < 1024 ? '1fr' : '1fr 1fr', 
+        gridTemplateColumns: isTablet ? '1fr' : '1fr 1fr', 
         gap: '2rem', 
         marginTop: '2rem' 
       }}>

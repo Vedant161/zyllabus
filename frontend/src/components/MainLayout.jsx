@@ -17,9 +17,13 @@ const MainLayout = ({ children }) => {
 
   const isAuthPage = ['/login', '/register'].includes(location.pathname);
 
+  if (isAuthPage) {
+    return <>{children}</>;
+  }
+
   return (
     <div className={`app-layout ${isSidebarOpen ? 'sidebar-active' : ''}`}>
-      {!isAuthPage && <Navbar toggleSidebar={toggleSidebar} />}
+      <Navbar toggleSidebar={toggleSidebar} />
       <div className="main-content">
         {children}
       </div>
