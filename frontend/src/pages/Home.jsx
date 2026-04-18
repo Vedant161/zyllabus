@@ -2,7 +2,7 @@ import React, { useState, useEffect, useContext, useCallback } from 'react';
 import api from '../services/api';
 import { Link } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
-import { Search, Filter, Download, Eye, FileText, BrainCircuit, Users } from 'lucide-react';
+import { Search, Filter, Download, Eye, FileText, BrainCircuit, Users, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const Home = () => {
@@ -89,8 +89,16 @@ const Home = () => {
 
       {/* Filters Sidebar */}
       <aside className={`sidebar ${isMobileFiltersOpen ? '' : 'hidden-mobile'}`}>
+        {/* Mobile Header for Sidebar */}
+        <div className="mobile-only" style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '1rem' }}>
+          <button 
+            onClick={() => setIsMobileFiltersOpen(false)}
+            style={{ background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', padding: '0.5rem', borderRadius: '10px', color: 'var(--text-primary)' }}
+          >
+            <X size={20} />
+          </button>
+        </div>
         <div 
-          onClick={() => setShowFilters(!showFilters)}
           style={{ 
             display: 'flex', 
             alignItems: 'center', 
@@ -101,6 +109,7 @@ const Home = () => {
             paddingBottom: '0.5rem',
             borderBottom: '1px solid var(--glass-border)'
           }}
+          onClick={() => setShowFilters(!showFilters)}
         >
           <div style={{ background: 'var(--primary-color)', padding: '0.5rem', borderRadius: '10px', display: 'flex' }}>
             <Filter size={18} color="#fff" />
@@ -224,18 +233,28 @@ const Home = () => {
         <div style={{ marginBottom: '2.5rem' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
             {/* Header and Streak Row */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
-              <div>
-                <h1 style={{ fontSize: 'clamp(1.5rem, 5vw, 2.2rem)', marginBottom: '0.5rem' }}>Academic Resources</h1>
-                <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-muted)' }}>Explore verified study materials tailored for you.</p>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.5rem' }}>
+              <div style={{ flex: 1, minWidth: '280px' }}>
+                <h1 style={{ fontSize: 'clamp(1.8rem, 5vw, 2.5rem)', marginBottom: '0.5rem', fontWeight: '800' }}>Academic Resources</h1>
+                <p style={{ margin: 0, fontSize: '1rem', color: 'var(--text-muted)', maxWidth: '600px' }}>Explore verified study materials tailored for your curriculum.</p>
               </div>
               
               {user?.streak > 0 && (
-                <div style={{ background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.2)', padding: '0.6rem 1rem', borderRadius: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontSize: '1.2rem' }}>🔥</span>
+                <div style={{ 
+                  background: 'rgba(239, 68, 68, 0.1)', 
+                  backdropFilter: 'blur(10px)',
+                  border: '1px solid rgba(239, 68, 68, 0.2)', 
+                  padding: '0.75rem 1.25rem', 
+                  borderRadius: '20px', 
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  gap: '12px',
+                  boxShadow: '0 4px 12px rgba(239, 68, 68, 0.1)'
+                }}>
+                  <span style={{ fontSize: '1.5rem' }}>🔥</span>
                   <div>
-                    <p style={{ margin: 0, fontSize: '0.65rem', color: '#ef4444', fontWeight: 'bold', textTransform: 'uppercase' }}>Streak</p>
-                    <p style={{ margin: 0, fontSize: '0.9rem', fontWeight: '900', color: 'var(--text-primary)' }}>{user.streak} Days</p>
+                    <p style={{ margin: 0, fontSize: '0.7rem', color: '#ef4444', fontWeight: '900', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Current Streak</p>
+                    <p style={{ margin: 0, fontSize: '1.1rem', fontWeight: '900', color: 'var(--text-primary)' }}>{user.streak} Days</p>
                   </div>
                 </div>
               )}

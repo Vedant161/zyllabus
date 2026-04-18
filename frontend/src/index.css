@@ -455,30 +455,46 @@ select.input-field {
 
   .main-content {
     flex-direction: column;
+    height: calc(100vh - var(--header-height));
+    overflow: hidden;
   }
 
   .sidebar {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
     width: 100%;
-    height: auto;
-    position: relative;
-    top: 0;
+    height: calc(100vh - var(--header-height));
+    z-index: 90;
+    transform: translateX(-100%);
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    background-color: var(--bg-glass-strong);
     border-right: none;
-    border-bottom: 1px solid var(--glass-border);
-    padding: 1.5rem 1rem;
+    border-bottom: none;
+    padding: 2rem 1.5rem;
+    overflow-y: auto;
+    display: block !important;
+  }
+
+  .sidebar:not(.hidden-mobile) {
+    transform: translateX(0);
   }
 
   .sidebar.hidden-mobile {
-    display: none;
+    transform: translateX(-100%);
+    pointer-events: none;
   }
 
   .page-content {
     padding: 1.5rem 1rem;
-    height: auto;
-    overflow-y: visible;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    flex: 1;
   }
 
   .grid-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 1.25rem;
   }
 
