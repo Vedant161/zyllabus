@@ -1,11 +1,12 @@
 import React, { useContext } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
-import { BookOpen, LogOut, Upload as UploadIcon, ShieldAlert, Eye, Settings, Users, CheckCircle } from 'lucide-react';
+import { BookOpen, LogOut, Upload as UploadIcon, ShieldAlert, Eye, Settings, Users, CheckCircle, Zap, Star, MessageSquare } from 'lucide-react';
 
 const Navbar = () => {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
+  const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
 
   const handleLogout = () => {
@@ -40,40 +41,47 @@ const Navbar = () => {
               {user.name.charAt(0).toUpperCase()}
             </div>
           )}
-          <span className="text-sm" style={{ fontWeight: '500' }}>{user.name}</span>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+            <span className="text-sm" style={{ fontWeight: '500', lineHeight: 1 }}>{user.name}</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', marginTop: '0.2rem' }}>
+              {user.isPro ? (
+                <span style={{ fontSize: '0.65rem', background: 'linear-gradient(135deg, #fbbf24, #d97706)', color: '#fff', padding: '0.1rem 0.3rem', borderRadius: '4px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '0.1rem' }}>
+                  <Star size={10} /> PRO
+                </span>
+              ) : null}
+              <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.1rem', fontWeight: '600' }}>
+                <Zap size={10} color="#fbbf24" fill="#fbbf24" /> {user.credits}
+              </span>
+            </div>
+          </div>
         </Link>
 
-        {user.role === 'Admin' && (
-          <>
-            <Link to="/admin" className="btn btn-secondary" title="System Dashboard" onClick={() => setIsMobileMenuOpen(false)}>
-              <Settings size={18} /> <span className="mobile-only">Dashboard</span>
-            </Link>
-            <Link to="/admin/users" className="btn btn-secondary" title="User Registry" onClick={() => setIsMobileMenuOpen(false)}>
-              <Users size={18} /> <span className="mobile-only">Users</span>
-            </Link>
-          </>
-        )}
-
-        {['Chancellor', 'Vice Chancellor', 'Pro Vice Chancellor', 'Dean', 'HOD'].includes(user.role) && (
-          <Link to="/executive" className="btn btn-primary" style={{ background: 'linear-gradient(135deg, #3b82f6, #1d4ed8)' }} onClick={() => setIsMobileMenuOpen(false)}>
-             <ShieldAlert size={18} /> Executive Portal
+        {['System Root', 'B2B Executive', 'Content Moderator', 'SuperAdmin', 'super-admin', 'Admin'].includes(user.role) && (
+          <Link to="/admin/dashboard" className="btn btn-secondary" title="Global Command Nexus" onClick={() => setIsMobileMenuOpen(false)} style={{ border: '1px solid rgba(59,130,246,0.5)', background: 'rgba(59,130,246,0.1)' }}>
+            <Settings size={18} color="#3b82f6" /> <span className="mobile-only">Command Nexus</span>
           </Link>
         )}
         
-        {(['Contributor', 'Admin', 'Chancellor', 'Vice Chancellor', 'Pro Vice Chancellor', 'Dean', 'HOD']).includes(user.role) && (
+        {(['Creator', 'System Root', 'B2B Executive', 'Content Moderator', 'SuperAdmin', 'super-admin', 'Admin']).includes(user.role) && (
           <>
-            <Link to="/subjects" className="btn btn-secondary" onClick={() => setIsMobileMenuOpen(false)}>
-              <BookOpen size={18} /> Subjects
-            </Link>
+            {['System Root', 'B2B Executive', 'Content Moderator', 'SuperAdmin', 'super-admin', 'Admin'].includes(user.role) ? (
+              <Link to="/admin/subjects" className="btn btn-secondary" onClick={() => setIsMobileMenuOpen(false)}>
+                <BookOpen size={18} /> Subjects
+              </Link>
+            ) : null}
             <Link to="/upload" className="btn btn-secondary" onClick={() => setIsMobileMenuOpen(false)}>
               <UploadIcon size={18} /> Upload
             </Link>
           </>
         )}
 
-        {(['Admin', 'Chancellor', 'Vice Chancellor', 'Pro Vice Chancellor', 'Dean', 'HOD']).includes(user.role) && (
-          <Link to="/review" className="btn btn-secondary" title="Review Queue" onClick={() => setIsMobileMenuOpen(false)}>
-            <CheckCircle size={18} /> Moderation
+        <Link to="/forum" className="btn btn-secondary" onClick={() => setIsMobileMenuOpen(false)} style={{ border: '1px solid var(--glass-border)' }}>
+          <MessageSquare size={18} /> <span className="mobile-only">Forum</span>
+        </Link>
+
+        {!user.isPro && (
+          <Link to="/pricing" className="btn btn-primary" onClick={() => setIsMobileMenuOpen(false)} style={{ background: 'linear-gradient(135deg, #fbbf24, #d97706)', color: '#fff', border: 'none', fontWeight: 'bold' }}>
+            <Star size={18} /> Upgrade
           </Link>
         )}
         

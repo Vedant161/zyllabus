@@ -22,7 +22,7 @@ const protect = async (req, res, next) => {
 };
 
 const admin = (req, res, next) => {
-  const adminRoles = ['Admin', 'Chancellor', 'Vice Chancellor', 'Pro Vice Chancellor', 'Dean', 'HOD'];
+  const adminRoles = ['System Root', 'B2B Executive', 'Content Moderator', 'SuperAdmin', 'super-admin', 'Admin'];
   if (req.user && adminRoles.includes(req.user.role)) {
     next();
   } else {
@@ -31,10 +31,10 @@ const admin = (req, res, next) => {
 };
 
 const contributor = (req, res, next) => {
-  if (req.user && (req.user.role === 'Contributor' || req.user.role === 'Admin')) {
+  if (req.user && ['Creator', 'Content Moderator', 'B2B Executive', 'System Root', 'SuperAdmin', 'super-admin', 'Admin', 'Contributor'].includes(req.user.role)) {
     next();
   } else {
-    res.status(403).json({ message: 'Not authorized as a contributor' });
+    res.status(403).json({ message: 'Not authorized as a creator' });
   }
 };
 

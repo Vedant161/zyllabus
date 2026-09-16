@@ -3,11 +3,10 @@ import api from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { UploadCloud, CheckCircle, Users } from 'lucide-react';
-import { supabase } from '../services/supabase';
 import { motion } from 'framer-motion';
 
 const Upload = () => {
-  const { user } = useContext(AuthContext);
+  const { user, updateUser } = useContext(AuthContext);
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     title: '', description: '', department: user.department || 'Computer',
@@ -81,27 +80,19 @@ const Upload = () => {
     setFileToUpload(e.target.files[0]);
   };
 
-  const uploadToSupabase = async (file) => {
-    if (!supabase) {
-      throw new Error("Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to frontend/.env");
+  const uploadToS3 = async (file) => {
+    const res = await api.get(`/s3/presigned-url?fileName=${encodeURIComponent(file.name)}&fileType=${encodeURIComponent(file.type)}&folder=uploads`);
+    const { presignedUrl, publicUrl } = res.data;
+
+    const uploadRes = await fetch(presignedUrl, {
+      method: 'PUT',
+      headers: { 'Content-Type': file.type },
+      body: file
+    });
+
+    if (!uploadRes.ok) {
+      throw new Error('Upload to S3 failed');
     }
-
-    const fileExt = file.name.split('.').pop();
-    const fileName = `${Date.now()}_${Math.random()}.${fileExt}`;
-    const filePath = `uploads/${fileName}`;
-
-    // Assuming we have a public bucket called "acadshare-files"
-    const { data, error } = await supabase.storage
-      .from('acadshare-files')
-      .upload(filePath, file);
-
-    if (error) {
-      throw new Error(error.message);
-    }
-
-    const { data: { publicUrl } } = supabase.storage
-      .from('acadshare-files')
-      .getPublicUrl(filePath);
 
     return publicUrl;
   };
@@ -119,9 +110,9 @@ const Upload = () => {
 
       let uploadedFileUrl = '';
       try {
-        uploadedFileUrl = await uploadToSupabase(fileToUpload);
+        uploadedFileUrl = await uploadToS3(fileToUpload);
       } catch (uploadObjErr) {
-        setError("Supabase upload failed: " + uploadObjErr.message + ". Please ensure Supabase is configured properly.");
+        setError("AWS S3 upload failed: " + uploadObjErr.message + ". Please ensure AWS credentials are provided.");
         setLoading(false);
         return;
       }
@@ -134,6 +125,10 @@ const Upload = () => {
       }
 
       await api.post('/files', payload);
+      
+      if (user && user.credits !== undefined && updateUser) {
+        updateUser({ credits: user.credits + 5 });
+      }
       
       setSuccess(true);
     } catch (err) {
@@ -220,7 +215,7 @@ const Upload = () => {
         <div style={{ textAlign: 'center', marginBottom: '2rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '2rem' }}>
           <UploadCloud size={48} color="var(--primary-color)" style={{ marginBottom: '1rem' }} />
           <h1>Contribute Resource</h1>
-          <p className="text-secondary" style={{ margin: 0 }}>Upload your files natively using Supabase Storage.</p>
+          <p className="text-secondary" style={{ margin: 0 }}>Upload your files natively using AWS S3 Storage.</p>
         </div>
 
         {error && <div style={{ color: 'var(--error)', padding: '0.75rem', background: '#ef444420', borderRadius: '4px', marginBottom: '1rem' }}>{error}</div>}

@@ -41,18 +41,18 @@ const Register = () => {
   return (
     <div style={{ 
       minHeight: '100vh', 
-      background: '#020205', 
+      background: '#f8fafc', 
       display: 'flex', 
       alignItems: 'center', 
       justifyContent: 'center', 
       position: 'relative',
       padding: '4rem 2rem',
       overflowX: 'hidden',
-      color: '#fff'
+      color: '#0f172a'
     }}>
       
       {/* Decorative Background Elements */}
-      <div style={{ position: 'absolute', top: '-10%', right: '-10%', width: '40%', height: '40%', background: 'radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 70%)', filter: 'blur(100px)', zIndex: 0 }}></div>
+      <div style={{ position: 'absolute', top: '-10%', right: '-10%', width: '40%', height: '40%', background: 'radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, transparent 70%)', filter: 'blur(100px)', zIndex: 0 }}></div>
       <div style={{ position: 'absolute', bottom: '-10%', left: '-10%', width: '40%', height: '40%', background: 'radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 70%)', filter: 'blur(100px)', zIndex: 0 }}></div>
 
       <motion.div 
@@ -61,12 +61,11 @@ const Register = () => {
         style={{ 
           width: '100%', 
           maxWidth: '560px', 
-          background: 'rgba(255, 255, 255, 0.02)', 
-          backdropFilter: 'blur(25px)', 
+          background: '#ffffff', 
           padding: '2.5rem', 
           borderRadius: '40px', 
-          border: '1px solid rgba(255, 255, 255, 0.08)',
-          boxShadow: '0 40px 120px rgba(0,0,0,0.6)',
+          border: '1px solid rgba(0, 0, 0, 0.08)',
+          boxShadow: '0 20px 40px rgba(0,0,0,0.05)',
           zIndex: 10,
           position: 'relative'
         }}
@@ -83,10 +82,10 @@ const Register = () => {
             animate={{ opacity: 1, scale: 1 }}
             style={{ textAlign: 'center', padding: '1rem' }}
           >
-            <div style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#10b981', padding: '3rem 2rem', borderRadius: '28px', border: '1px solid rgba(16, 185, 129, 0.2)', marginBottom: '2rem' }}>
+            <div style={{ background: '#ecfdf5', color: '#059669', padding: '3rem 2rem', borderRadius: '28px', border: '1px solid #a7f3d0', marginBottom: '2rem' }}>
               <Clock size={48} style={{ marginBottom: '1.5rem' }} />
               <h3 style={{ fontSize: '1.5rem', fontWeight: '800', marginBottom: '1rem' }}>Registration Success</h3>
-              <p style={{ fontSize: '1rem', opacity: 0.8, lineHeight: '1.6' }}>
+              <p style={{ fontSize: '1rem', opacity: 0.8, lineHeight: '1.6', color: '#047857' }}>
                 {registrationMessage} <br /> 
                 Our team will verify your credentials shortly.
               </p>
@@ -193,7 +192,7 @@ const Register = () => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '0.75rem',
-                boxShadow: '0 20px 40px rgba(255,255,255,0.1)'
+                boxShadow: '0 10px 30px rgba(59, 130, 246, 0.3)'
               }}
             >
               {isLoading ? "Processing..." : <>Create Account <UserPlus size={18} /></>}
@@ -208,21 +207,21 @@ const Register = () => {
       </motion.div>
 
       <style>{`
-        option { background: #0a0a0b; color: #fff; padding: 10px; }
+        option { background: #ffffff; color: #0f172a; padding: 10px; }
         select:focus { border-color: #3b82f6 !important; background-color: rgba(59, 130, 246, 0.05) !important; }
       `}</style>
     </div>
   );
 };
 
-const labelStyle = { display: 'block', fontSize: '0.85rem', fontWeight: '700', color: '#a1a1aa', marginBottom: '0.75rem', marginLeft: '0.25rem' };
-const iconStyle = { position: 'absolute', left: '1.25rem', top: '50%', transform: 'translateY(-50%)', color: '#4b5563' };
-const inputStyle = { width: '100%', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '16px', padding: '1rem 1.25rem 1rem 3.5rem', color: '#fff', fontSize: '1.05rem', outline: 'none', transition: 'all 0.3s' };
+const labelStyle = { display: 'block', fontSize: '0.85rem', fontWeight: '700', color: '#475569', marginBottom: '0.75rem', marginLeft: '0.25rem' };
+const iconStyle = { position: 'absolute', left: '1.25rem', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' };
+const inputStyle = { width: '100%', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '1rem 1.25rem 1rem 3.5rem', color: '#0f172a', fontSize: '1.05rem', outline: 'none', transition: 'all 0.3s' };
 const selectStyle = { 
   ...inputStyle, 
   padding: '1rem 2.5rem 1rem 1.25rem', 
   appearance: 'none', 
-  background: 'rgba(255,255,255,0.03) url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' fill=\'none\' viewBox=\'0 0 24 24\' stroke=\'%234b5563\'%3E%3Cpath stroke-linecap=\'round\' stroke-linejoin=\'round\' stroke-width=\'2\' d=\'M19 9l-7 7-7-7\' /%3E%3C/svg%3E") no-repeat right 1rem center', 
+  background: '#f8fafc url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' fill=\'none\' viewBox=\'0 0 24 24\' stroke=\'%2394a3b8\'%3E%3Cpath stroke-linecap=\'round\' stroke-linejoin=\'round\' stroke-width=\'2\' d=\'M19 9l-7 7-7-7\' /%3E%3C/svg%3E") no-repeat right 1rem center', 
   backgroundSize: '1.25rem' 
 };
 

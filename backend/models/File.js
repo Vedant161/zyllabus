@@ -15,6 +15,7 @@ const fileSchema = new mongoose.Schema({
   tags: [{ type: String }],
   fileUrl: { type: String, required: true },
   aiSummary: { type: String, default: '' },
+  lectureScript: { type: String, default: '' },
   contributor: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   status: { type: String, enum: ['Pending', 'Approved', 'Rejected'], default: 'Pending' },
   isVerified: { type: Boolean, default: false }, // Verified by top level executive

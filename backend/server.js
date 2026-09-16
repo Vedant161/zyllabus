@@ -24,7 +24,8 @@ const youtubeRoutes = require('./routes/youtube');
 const interactionRoutes = require('./routes/interactions');
 const aiRoutes = require('./routes/ai');
 const socialRoutes = require('./routes/social');
-const roomRoutes = require('./routes/rooms');
+const forumRoutes = require('./routes/forum');
+const s3Routes = require('./routes/s3');
 
 const app = express();
 const server = http.createServer(app);
@@ -68,7 +69,8 @@ app.use('/api/youtube', youtubeRoutes);
 app.use('/api/interactions', interactionRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/social', socialRoutes);
-app.use('/api/rooms', roomRoutes);
+app.use('/api/forum', forumRoutes);
+app.use('/api/s3', s3Routes);
 
 app.get('/api/health', (req, res) => res.json({ status: 'Engine v4 - Operational' }));
 

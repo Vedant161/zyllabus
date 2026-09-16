@@ -12,8 +12,8 @@ const userSchema = new mongoose.Schema({
   password: { type: String, required: true },
   role: { 
     type: String, 
-    enum: ['Student', 'Contributor', 'Admin', 'Chancellor', 'Vice Chancellor', 'Pro Vice Chancellor', 'Dean', 'HOD'], 
-    default: 'Student' 
+    enum: ['Scholar', 'Creator', 'Content Moderator', 'B2B Executive', 'System Root'], 
+    default: 'Scholar' 
   },
   batch: { type: String, required: true }, // e.g. 2021-2025
   department: { type: String, required: true },
@@ -22,9 +22,14 @@ const userSchema = new mongoose.Schema({
   isAlumni: { type: Boolean, default: false },
   mentorshipArea: { type: String }, // e.g., "Fullstack Development"
   bookmarks: [{ type: mongoose.Schema.Types.ObjectId, ref: 'File' }],
+  savedPosts: [{ type: mongoose.Schema.Types.ObjectId, ref: 'ForumPost' }],
+  starredCommunities: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Community' }],
   streak: { type: Number, default: 0 },
   lastActive: { type: Date, default: Date.now },
   reputationPoints: { type: Number, default: 0 },
+  credits: { type: Number, default: 10 }, // Freemium model credits
+  isPro: { type: Boolean, default: false }, // Freemium model pro status
+  institution: { type: mongoose.Schema.Types.ObjectId, ref: 'Institution' } // B2B Licensing
 }, { timestamps: true });
 
 // Hash password before saving

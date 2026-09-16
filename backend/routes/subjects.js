@@ -8,24 +8,20 @@ const { protect, contributor, admin } = require('../middleware/authMiddleware');
 // @access  Private
 router.get('/', protect, async (req, res) => {
   try {
-    let subjects;
-    if (req.user.role === 'Admin') {
-      // Admin sees ALL subjects
-      subjects = await Subject.find({}).populate('contributor', 'name email');
-    } else if (req.user.role === 'Contributor') {
-
-      subjects = await Subject.find({
-        $or: [
-          { contributor: req.user._id },
-          { contributor: null }
-        ]
-      });
-      
-      subjects = await Subject.find({}).sort({ name: 1 });
-    } else {
-      // Regular users or others
-      subjects = await Subject.find({ contributor: null }).sort({ name: 1 });
+    let query = {};
+    
+    const isSystemAdmin = ['System Root', 'SuperAdmin', 'super-admin', 'Admin'].includes(req.user.role);
+    
+    if (!isSystemAdmin) {
+      // Filter by institution for regular users/contributors
+      query.institution = req.user.institution;
     }
+
+    const subjects = await Subject.find(query)
+      .populate('contributor', 'name email')
+      .populate('institution', 'name')
+      .sort({ name: 1 });
+      
     res.json(subjects);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -36,12 +32,19 @@ router.get('/', protect, async (req, res) => {
 // @route   POST /api/subjects
 // @access  Private (Contributor/Admin)
 router.post('/', protect, contributor, async (req, res) => {
-  const { name, code, department, course, semester } = req.body;
+  const { name, code, department, course, semester, institutionId } = req.body;
 
   try {
-    const subjectExists = await Subject.findOne({ code, department, course });
+    const isSystemAdmin = ['System Root', 'SuperAdmin', 'super-admin', 'Admin'].includes(req.user.role);
+    const targetInstitution = isSystemAdmin ? (institutionId || req.user.institution) : req.user.institution;
+
+    if (!targetInstitution) {
+      return res.status(400).json({ message: 'Institution is required for subject creation' });
+    }
+
+    const subjectExists = await Subject.findOne({ code, department, course, institution: targetInstitution });
     if (subjectExists) {
-      return res.status(400).json({ message: 'Subject with this code already exists in this department/course' });
+      return res.status(400).json({ message: 'Subject with this code already exists in this institution' });
     }
 
     const subject = await Subject.create({
@@ -50,7 +53,8 @@ router.post('/', protect, contributor, async (req, res) => {
       department,
       course,
       semester,
-      contributor: req.user.role === 'Admin' ? null : req.user._id
+      institution: targetInstitution,
+      contributor: isSystemAdmin ? null : req.user._id
     });
 
     res.status(201).json(subject);
@@ -68,12 +72,12 @@ router.put('/:id', protect, async (req, res) => {
     if (!subject) return res.status(404).json({ message: 'Subject not found' });
 
     // Only owner or admin can update
-    if (subject.contributor && subject.contributor.toString() !== req.user._id.toString() && req.user.role !== 'Admin') {
+    if (subject.contributor && subject.contributor.toString() !== req.user._id.toString() && !['System Root', 'B2B Executive', 'Content Moderator'].includes(req.user.role)) {
       return res.status(401).json({ message: 'Not authorized to update this subject' });
     }
     
     // Admin can also update global subjects
-    if (!subject.contributor && req.user.role !== 'Admin') {
+    if (!subject.contributor && !['System Root', 'B2B Executive', 'Content Moderator'].includes(req.user.role)) {
        return res.status(401).json({ message: 'Only admin can update global subjects' });
     }
 
@@ -92,11 +96,11 @@ router.delete('/:id', protect, async (req, res) => {
     const subject = await Subject.findById(req.params.id);
     if (!subject) return res.status(404).json({ message: 'Subject not found' });
 
-    if (subject.contributor && subject.contributor.toString() !== req.user._id.toString() && req.user.role !== 'Admin') {
+    if (subject.contributor && subject.contributor.toString() !== req.user._id.toString() && !['System Root', 'B2B Executive', 'Content Moderator'].includes(req.user.role)) {
       return res.status(401).json({ message: 'Not authorized to delete' });
     }
     
-    if (!subject.contributor && req.user.role !== 'Admin') {
+    if (!subject.contributor && !['System Root', 'B2B Executive', 'Content Moderator'].includes(req.user.role)) {
        return res.status(401).json({ message: 'Only admin can delete global subjects' });
     }
 

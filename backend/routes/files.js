@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const File = require('../models/File');
+const User = require('../models/User');
 const { protect, admin, contributor } = require('../middleware/authMiddleware');
 const Groq = require('groq-sdk');
 const mongoose = require('mongoose');
@@ -177,8 +178,15 @@ router.post('/', protect, contributor, async (req, res) => {
       tags: tags ? tags.split(',').map(t => t.trim()) : [],
       fileUrl, aiSummary,
       contributor: req.user._id,
-      status: req.user.role === 'Admin' ? 'Approved' : 'Pending'
+      status: ['System Root', 'B2B Executive', 'Content Moderator'].includes(req.user.role) ? 'Approved' : 'Pending'
     });
+
+    // Reward user with credits for uploading
+    const uploader = await User.findById(req.user._id);
+    if (uploader) {
+      uploader.credits += 5;
+      await uploader.save();
+    }
 
     res.status(201).json(newFile);
   } catch (error) {
@@ -207,7 +215,7 @@ router.delete('/:id', protect, contributor, async (req, res) => {
     const file = await File.findById(req.params.id);
     if (!file) return res.status(404).json({ message: 'File not found' });
 
-    if (file.contributor.toString() !== req.user._id.toString() && req.user.role !== 'Admin') {
+    if (file.contributor.toString() !== req.user._id.toString() && !['System Root', 'B2B Executive', 'Content Moderator'].includes(req.user.role)) {
       return res.status(403).json({ message: 'Unauthorized' });
     }
 
@@ -218,13 +226,29 @@ router.delete('/:id', protect, contributor, async (req, res) => {
   }
 });
 
-// Increment downloads
-router.post('/:id/download', async (req, res) => {
+// Increment downloads and deduct credit
+router.post('/:id/download', protect, async (req, res) => {
   try {
+    const user = await User.findById(req.user._id);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+    
+    // Check if user has enough credits
+    if (!user.isPro && user.credits < 1) {
+      return res.status(403).json({ message: 'Insufficient credits to download this file. Please upgrade to Pro or earn more credits.' });
+    }
+
     const file = await File.findById(req.params.id);
+    if (!file) return res.status(404).json({ message: 'File not found' });
+
+    // Deduct credit if user is not Pro
+    if (!user.isPro) {
+      user.credits -= 1;
+      await user.save();
+    }
+
     file.downloads += 1;
     await file.save();
-    res.json({ downloads: file.downloads });
+    res.json({ downloads: file.downloads, creditsRemaining: user.credits });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

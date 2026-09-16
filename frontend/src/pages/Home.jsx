@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 const Home = () => {
   const { user } = useContext(AuthContext);
-  const [files, setFiles] = useState([]);
+  const [files, setFiles] = useState([]); // Triggering HMR again
   const [loading, setLoading] = useState(true);
   const [showFilters, setShowFilters] = useState(false);
   const [collapsedSubjects, setCollapsedSubjects] = useState(new Set());
@@ -202,18 +202,6 @@ const Home = () => {
         <div style={{ marginTop: '1rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
            <div style={{ fontSize: '0.7rem', fontWeight: '900', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem', marginTop: '1rem' }}>Collaborative Hub</div>
            
-           {/* Collaborative Study Hub */}
-           <div style={{ padding: '1.25rem', background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(59, 130, 246, 0.05))', borderRadius: '20px', border: '1px solid rgba(16, 185, 129, 0.2)' }}>
-             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.8rem' }}>
-               <div style={{ width: '8px', height: '8px', background: '#10b981', borderRadius: '50%', boxShadow: '0 0 8px #10b981', animation: 'pulse 2s infinite' }}></div>
-               <h3 style={{ fontSize: '0.9rem', fontWeight: '800', margin: 0 }}>Live Study Hall</h3>
-             </div>
-             <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '1rem', lineHeight: 1.4 }}>Study with peers in real-time.</p>
-             <Link to="/study-room">
-               <button className="btn btn-primary" style={{ width: '100%', padding: '0.6rem', fontSize: '0.75rem', background: '#10b981', borderColor: '#10b981', fontWeight: 'bold' }}>JOIN NOW</button>
-             </Link>
-           </div>
-
            {/* Alumni Mentorship Booster */}
            <div style={{ padding: '1.25rem', background: 'linear-gradient(135deg, #1e293b, #0f172a)', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.05)' }}>
              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.8rem' }}>

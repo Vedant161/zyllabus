@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const User = require('../models/User');
+const Institution = require('../models/Institution');
 const jwt = require('jsonwebtoken');
 const { protect } = require('../middleware/authMiddleware');
 const { OAuth2Client } = require('google-auth-library');
@@ -18,9 +19,15 @@ router.post('/register', async (req, res) => {
   try {
     const { name, email: rawEmail, password, role, batch, department } = req.body;
     const email = rawEmail.toLowerCase();
+    const domain = email.split('@')[1];
 
-    if (!email.endsWith('@pcu.edu.in')) {
-      return res.status(400).json({ message: 'Must use a @pcu.edu.in email address' });
+    if (!domain) {
+      return res.status(400).json({ message: 'Invalid email format' });
+    }
+
+    const institution = await Institution.findOne({ domain });
+    if (!institution) {
+      return res.status(403).json({ message: `Access restricted. Your institution (${domain}) is not registered with AcadShare.` });
     }
 
     const userExists = await User.findOne({ email });
@@ -37,7 +44,8 @@ router.post('/register', async (req, res) => {
       role: role || 'Student',
       isApproved: !unapprovedRoles.includes(role || 'Student'),
       batch,
-      department
+      department,
+      institution: institution._id
     });
 
     if (user) {
@@ -71,7 +79,7 @@ router.post('/login', async (req, res) => {
     const { email: rawEmail, password } = req.body;
     const email = rawEmail.toLowerCase();
     
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email }).populate('institution');
 
     if (user && (await user.matchPassword(password))) {
       if (!user.isApproved) {
@@ -88,6 +96,9 @@ router.post('/login', async (req, res) => {
         batch: user.batch,
         department: user.department,
         avatar: user.avatar,
+        institution: user.institution,
+        credits: user.credits,
+        isPro: user.isPro,
         token: generateToken(user._id)
       });
     } else {
@@ -100,7 +111,7 @@ router.post('/login', async (req, res) => {
 
 // Get User Profile
 router.get('/profile', protect, async (req, res) => {
-  const user = await User.findById(req.user._id);
+  const user = await User.findById(req.user._id).populate('institution');
   if (user) {
     res.json({
       _id: user._id,
@@ -110,7 +121,10 @@ router.get('/profile', protect, async (req, res) => {
       batch: user.batch,
       department: user.department,
       avatar: user.avatar,
-      bookmarks: user.bookmarks
+      bookmarks: user.bookmarks,
+      institution: user.institution,
+      credits: user.credits,
+      isPro: user.isPro
     });
   } else {
     res.status(404).json({ message: 'User not found' });
@@ -228,11 +242,14 @@ router.post('/google', async (req, res) => {
       return res.status(401).json({ message: 'Email not verified by Google' });
     }
 
-    if (!email.endsWith('@pcu.edu.in')) {
-      return res.status(403).json({ message: 'Access restricted to @pcu.edu.in domains.' });
+    const domain = email.split('@')[1];
+    const institution = await Institution.findOne({ domain });
+
+    if (!institution) {
+      return res.status(403).json({ message: `Access restricted. Your institution (${domain}) is not registered with AcadShare.` });
     }
 
-    let user = await User.findOne({ email });
+    let user = await User.findOne({ email }).populate('institution');
 
     if (!user) {
       user = await User.create({
@@ -242,8 +259,11 @@ router.post('/google', async (req, res) => {
         role: 'Student',
         batch: '2023-2027',
         department: 'Computer',
-        avatar: picture
+        avatar: picture,
+        institution: institution._id
       });
+      // Re-fetch to populate
+      user = await User.findById(user._id).populate('institution');
     } else if (picture && !user.avatar) {
       user.avatar = picture;
       await user.save();
@@ -257,6 +277,9 @@ router.post('/google', async (req, res) => {
       batch: user.batch,
       department: user.department,
       avatar: user.avatar,
+      institution: user.institution,
+      credits: user.credits,
+      isPro: user.isPro,
       token: generateToken(user._id)
     });
   } catch (error) {

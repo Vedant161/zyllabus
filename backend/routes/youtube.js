@@ -5,16 +5,14 @@ const Groq = require('groq-sdk');
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
-router.get('/search', async (req, res) => {
-  const { q, summary } = req.query;
+router.post('/search', async (req, res) => {
+  const { q, summary } = req.body;
   if (!q && !summary) return res.status(400).json({ message: 'Query or Summary is required' });
   
   try {
     let finalQuery = q;
 
-    // AI Smart Detection: If summary is provided, analyze it
     if (summary) {
-      console.log('AI Smart Detection analyzing content...');
       const chatCompletion = await groq.chat.completions.create({
         messages: [
           {

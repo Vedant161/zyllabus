@@ -111,4 +111,75 @@ router.post('/voice-to-note', protect, async (req, res) => {
   }
 });
 
+// @desc    Generate a lecture script from a document for audio TTS
+// @route   POST /api/ai/generate-lecture-script/:fileId
+router.post('/generate-lecture-script/:fileId', protect, async (req, res) => {
+  const fileId = req.params.fileId;
+  try {
+    const file = await File.findById(fileId);
+    if (!file) return res.status(404).json({ message: 'File not found' });
+
+    if (file.lectureScript && file.lectureScript.trim().length > 0) {
+      return res.json({ script: file.lectureScript });
+    }
+
+    let typeSpecificInstructions = "";
+    switch (file.fileType) {
+      case 'Notes':
+        typeSpecificInstructions = "Adopt the persona of an engaging university professor delivering a core theory lecture. Focus on deep conceptual clarity, analogies, and foundational understanding.";
+        break;
+      case 'PYQ':
+        typeSpecificInstructions = "Adopt the persona of an expert exam strategist. Focus on analyzing exam trends, breaking down complex recurring questions, and sharing high-yield tips for scoring well.";
+        break;
+      case 'Lab Manual':
+      case 'Practical':
+        typeSpecificInstructions = "Adopt the persona of a senior lab instructor giving a pre-lab briefing. Clearly explain the experiment's aim, the underlying scientific theory, step-by-step execution, and safety precautions.";
+        break;
+      case 'Assignment':
+        typeSpecificInstructions = "Adopt the persona of a helpful teaching assistant guiding a student through an assignment. Break down the tasks, explain the logical reasoning required, and discuss the methodology to solve them.";
+        break;
+      default:
+        typeSpecificInstructions = "Adopt the persona of an engaging academic tutor explaining the material clearly and comprehensively.";
+    }
+
+    const systemPrompt = `
+      You are an expert AI Educational Script Generator.
+      Your task is to transform academic content into an engaging, fluent, and human-like audio lecture script.
+      
+      ROLE & TONE INSTRUCTIONS:
+      ${typeSpecificInstructions}
+      
+      The output must be strictly optimized for text-to-speech engines. 
+      Ensure concepts are explained clearly from foundational levels to advanced topics.
+      DO NOT use robotic phrasing, markdown, or bulleted formatting. Write continuously like a spoken podcast or lecture.
+      Explain technical terminology and formulas in simple spoken language.
+      Provide a seamless, continuous flow of information suitable for an educational podcast or video series.
+      
+      Document Type: ${file.fileType || 'Document'}
+      Document Title: ${file.title}
+      Subject: ${file.subjectName}
+      Description: ${file.description}
+      Summary Context: ${file.aiSummary}
+    `;
+
+    const chatCompletion = await groq.chat.completions.create({
+      messages: [{ role: 'system', content: systemPrompt }],
+      model: 'llama-3.3-70b-versatile',
+      temperature: 0.7,
+      max_tokens: 3000,
+    });
+
+    const generatedScript = chatCompletion.choices[0].message.content;
+    
+    // Save to the file model to cache it
+    file.lectureScript = generatedScript;
+    await file.save();
+
+    res.json({ script: generatedScript });
+  } catch (error) {
+    console.error('Lecture script generation failed:', error);
+    res.status(500).json({ message: 'Lecture script generation failed: ' + error.message });
+  }
+});
+
 module.exports = router;

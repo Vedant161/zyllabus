@@ -49,18 +49,18 @@ const Login = () => {
   return (
     <div style={{ 
       minHeight: '100vh', 
-      background: '#020205', 
+      background: '#f8fafc', 
       display: 'flex', 
       alignItems: 'center', 
       justifyContent: 'center', 
       position: 'relative',
       padding: '2rem',
       overflow: 'hidden',
-      color: '#fff'
+      color: '#0f172a'
     }}>
       
       {/* Decorative Background Elements */}
-      <div style={{ position: 'absolute', top: '-10%', left: '-10%', width: '40%', height: '40%', background: 'radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 70%)', filter: 'blur(100px)', zIndex: 0 }}></div>
+      <div style={{ position: 'absolute', top: '-10%', left: '-10%', width: '40%', height: '40%', background: 'radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, transparent 70%)', filter: 'blur(100px)', zIndex: 0 }}></div>
       <div style={{ position: 'absolute', bottom: '-10%', right: '-10%', width: '40%', height: '40%', background: 'radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 70%)', filter: 'blur(100px)', zIndex: 0 }}></div>
 
       <motion.div 
@@ -69,12 +69,11 @@ const Login = () => {
         style={{ 
           width: '100%', 
           maxWidth: '460px', 
-          background: 'rgba(255, 255, 255, 0.02)', 
-          backdropFilter: 'blur(20px)', 
+          background: '#ffffff', 
           padding: '3rem', 
           borderRadius: '32px', 
-          border: '1px solid rgba(255, 255, 255, 0.08)',
-          boxShadow: '0 40px 100px rgba(0,0,0,0.5)',
+          border: '1px solid rgba(0, 0, 0, 0.08)',
+          boxShadow: '0 20px 40px rgba(0,0,0,0.05)',
           zIndex: 10,
           position: 'relative'
         }}
@@ -89,7 +88,7 @@ const Login = () => {
           <motion.div 
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
-            style={{ marginBottom: '1.5rem', padding: '1rem', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.2)', borderRadius: '12px', color: '#fca5a5', display: 'flex', alignItems: 'center', gap: '0.75rem', fontSize: '0.9rem' }}
+            style={{ marginBottom: '1.5rem', padding: '1rem', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '12px', color: '#ef4444', display: 'flex', alignItems: 'center', gap: '0.75rem', fontSize: '0.9rem' }}
           >
             <AlertCircle size={18} /> {error}
           </motion.div>
@@ -114,7 +113,7 @@ const Login = () => {
           <>
             <form onSubmit={handleSubmit} style={{ display: 'grid', gap: '1.5rem' }}>
               <div className="input-field">
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', color: '#a1a1aa', marginBottom: '0.6rem', marginLeft: '0.25rem' }}>University Email</label>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', color: '#475569', marginBottom: '0.6rem', marginLeft: '0.25rem' }}>University Email</label>
                 <div style={{ position: 'relative' }}>
                   <Mail size={18} style={{ position: 'absolute', left: '1.2rem', top: '50%', transform: 'translateY(-50%)', color: '#4b5563' }} />
                   <input 
@@ -124,13 +123,13 @@ const Login = () => {
                     onChange={(e) => setEmail(e.target.value)}
                     required
                     autoComplete="username"
-                    style={{ width: '100%', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', padding: '0.9rem 1rem 0.9rem 3.2rem', color: '#fff', fontSize: '1rem', outline: 'none', transition: 'all 0.3s' }}
+                    style={{ width: '100%', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '0.9rem 1rem 0.9rem 3.2rem', color: '#0f172a', fontSize: '1rem', outline: 'none', transition: 'all 0.3s' }}
                   />
                 </div>
               </div>
 
               <div className="input-field">
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', color: '#a1a1aa', marginBottom: '0.6rem', marginLeft: '0.25rem' }}>Password</label>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', color: '#475569', marginBottom: '0.6rem', marginLeft: '0.25rem' }}>Password</label>
                 <div style={{ position: 'relative' }}>
                   <Lock size={18} style={{ position: 'absolute', left: '1.2rem', top: '50%', transform: 'translateY(-50%)', color: '#4b5563' }} />
                   <input 
@@ -140,7 +139,7 @@ const Login = () => {
                     onChange={(e) => setPassword(e.target.value)}
                     required
                     autoComplete="current-password"
-                    style={{ width: '100%', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', padding: '0.9rem 1rem 0.9rem 3.2rem', color: '#fff', fontSize: '1rem', outline: 'none', transition: 'all 0.3s' }}
+                    style={{ width: '100%', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '0.9rem 1rem 0.9rem 3.2rem', color: '#0f172a', fontSize: '1rem', outline: 'none', transition: 'all 0.3s' }}
                   />
                 </div>
               </div>
@@ -171,17 +170,17 @@ const Login = () => {
               </motion.button>
             </form>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', margin: '2rem 0', opacity: 0.3 }}>
-              <div style={{ flex: 1, height: '1px', background: '#fff' }}></div>
-              <span style={{ fontSize: '0.8rem', fontWeight: '600' }}>OR</span>
-              <div style={{ flex: 1, height: '1px', background: '#fff' }}></div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', margin: '2rem 0' }}>
+              <div style={{ flex: 1, height: '1px', background: '#e2e8f0' }}></div>
+              <span style={{ fontSize: '0.8rem', fontWeight: '600', color: '#94a3b8' }}>OR</span>
+              <div style={{ flex: 1, height: '1px', background: '#e2e8f0' }}></div>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'center' }}>
               <GoogleLogin
                 onSuccess={handleGoogleSuccess}
                 onError={() => setError('Google Authentication Failed')}
-                theme="filled_black"
+                theme="outline"
                 shape="pill"
                 size="large"
                 width="350"

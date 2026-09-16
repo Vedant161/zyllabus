@@ -8,7 +8,6 @@ import {
   Share2, Flame, TrendingUp, Calendar, Image, User, Upload, Trash2
 } from 'lucide-react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { supabase } from '../services/supabase';
 
 const Profile = () => {
   const { id } = useParams();
@@ -77,23 +76,21 @@ const Profile = () => {
 
   const handleAvatarUpload = async (e) => {
     const file = e.target.files[0];
-    if (!file || !supabase) return;
+    if (!file) return;
 
     setIsUploading(true);
     try {
-      // 1. Upload to Supabase Storage
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${authUser._id}-${Date.now()}.${fileExt}`;
-      const { data: uploadData, error: uploadError } = await supabase.storage
-        .from('avatars')
-        .upload(fileName, file);
+      // 1. Get Presigned URL
+      const res = await api.get(`/s3/presigned-url?fileName=${encodeURIComponent(file.name)}&fileType=${encodeURIComponent(file.type)}&folder=avatars`);
+      const { presignedUrl, publicUrl } = res.data;
 
-      if (uploadError) throw uploadError;
-
-      // 2. Get Public URL
-      const { data: { publicUrl } } = supabase.storage
-        .from('avatars')
-        .getPublicUrl(fileName);
+      // 2. Upload to S3
+      const uploadRes = await fetch(presignedUrl, {
+        method: 'PUT',
+        headers: { 'Content-Type': file.type },
+        body: file
+      });
+      if (!uploadRes.ok) throw new Error('Upload to S3 failed');
 
       // 3. Update backend
       const { data } = await api.put('/auth/profile/avatar', { avatarUrl: publicUrl });
@@ -103,7 +100,7 @@ const Profile = () => {
       if (updateProfile) updateProfile(updated);
     } catch (err) {
       console.error(err);
-      alert("Supabase upload failed. Ensure 'avatars' bucket exists and is public.");
+      alert("AWS S3 upload failed. Please try again.");
     } finally { setIsUploading(false); }
   };
 

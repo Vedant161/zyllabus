@@ -4,7 +4,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { 
   BrainCircuit, Download, Eye, Calendar, User, ArrowLeft, Trash2, 
-  ThumbsUp, ThumbsDown, Send, MessageSquare, Bot, Sparkles, X, CheckCircle2, AlertCircle
+  ThumbsUp, ThumbsDown, Send, MessageSquare, Bot, Sparkles, X, CheckCircle2, AlertCircle, Volume2, Square, Play, Pause, FastForward
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
@@ -13,7 +13,7 @@ import remarkGfm from 'remark-gfm';
 const FileDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user } = useContext(AuthContext);
+  const { user, updateUser } = useContext(AuthContext);
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [ytVideos, setYtVideos] = useState([]);
@@ -40,6 +40,148 @@ const FileDetails = () => {
   const [isQuizComplete, setIsQuizComplete] = useState(false);
   const [showReviewModal, setShowReviewModal] = useState(false);
 
+  // Audio Lecture State
+  const [isAudioLoading, setIsAudioLoading] = useState(false);
+  const [audioScript, setAudioScript] = useState('');
+  
+  const [audioState, setAudioState] = useState({
+    status: 'idle', // idle, playing, paused
+    progress: 0,
+    rate: 1,
+    volume: 1,
+  });
+
+  const sentencesRef = React.useRef([]);
+  const currentIndexRef = React.useRef(0);
+  const currentUtteranceRef = React.useRef(null);
+
+  useEffect(() => {
+    return () => {
+      window.speechSynthesis.cancel();
+    };
+  }, []);
+
+  const handlePlayAudio = async () => {
+    if (audioState.status === 'playing' || audioState.status === 'paused') {
+      // Toggle play/pause if already active
+      if (audioState.status === 'playing') {
+        window.speechSynthesis.pause();
+        setAudioState(prev => ({ ...prev, status: 'paused' }));
+      } else {
+        window.speechSynthesis.resume();
+        setAudioState(prev => ({ ...prev, status: 'playing' }));
+      }
+      return;
+    }
+
+    if (audioScript) {
+      startPlayback(audioScript);
+      return;
+    }
+
+    setIsAudioLoading(true);
+    try {
+      const res = await api.post(`/ai/generate-lecture-script/${id}`);
+      setAudioScript(res.data.script);
+      startPlayback(res.data.script);
+    } catch (err) {
+      console.error(err);
+      alert('Failed to generate audio lecture.');
+    } finally {
+      setIsAudioLoading(false);
+    }
+  };
+
+  const startPlayback = (text) => {
+    window.speechSynthesis.cancel();
+    const sentences = text.match(/[^.!?]+[.!?]*/g) || [text];
+    sentencesRef.current = sentences.filter(s => s.trim().length > 0);
+    
+    if (sentencesRef.current.length === 0) return;
+    
+    setAudioState(prev => ({ ...prev, status: 'playing', progress: 0 }));
+    playChunk(0, audioState.rate, audioState.volume);
+  };
+
+  const playChunk = (index, rate, volume) => {
+    window.speechSynthesis.cancel();
+    if (index >= sentencesRef.current.length) {
+      setAudioState(prev => ({ ...prev, status: 'idle', progress: 100 }));
+      currentUtteranceRef.current = null;
+      return;
+    }
+
+    currentIndexRef.current = index;
+    const text = sentencesRef.current[index];
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    const voices = window.speechSynthesis.getVoices();
+    const englishVoices = voices.filter(v => v.lang.startsWith('en'));
+    if (englishVoices.length > 0) {
+      utterance.voice = englishVoices.find(v => v.name.includes('Google') || v.name.includes('Premium') || v.name.includes('Natural')) || englishVoices[0];
+    }
+    
+    utterance.rate = rate;
+    utterance.volume = volume;
+
+    utterance.onend = () => {
+      if (currentUtteranceRef.current === utterance) {
+        const nextProgress = ((index + 1) / sentencesRef.current.length) * 100;
+        setAudioState(prev => {
+          if (prev.status === 'playing') {
+            setTimeout(() => playChunk(index + 1, prev.rate, prev.volume), 10);
+          }
+          return { ...prev, progress: nextProgress };
+        });
+      }
+    };
+
+    utterance.onerror = (e) => {
+      if (e.error === 'interrupted' || e.error === 'canceled') return;
+      if (currentUtteranceRef.current === utterance) {
+        setTimeout(() => playChunk(index + 1, rate, volume), 10);
+      }
+    };
+
+    currentUtteranceRef.current = utterance;
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const handleStop = () => {
+    window.speechSynthesis.cancel();
+    currentUtteranceRef.current = null;
+    setAudioState(prev => ({ ...prev, status: 'idle', progress: 0 }));
+  };
+
+  const handleSeek = (e) => {
+    const newProgress = Number(e.target.value);
+    const newIndex = Math.floor((newProgress / 100) * sentencesRef.current.length);
+    setAudioState(prev => ({ ...prev, progress: newProgress }));
+    
+    if (audioState.status !== 'idle') {
+      playChunk(newIndex, audioState.rate, audioState.volume);
+      if (audioState.status === 'paused') {
+        window.speechSynthesis.pause();
+      }
+    }
+  };
+
+  const handleRateChange = (e) => {
+    const newRate = Number(e.target.value);
+    setAudioState(prev => ({ ...prev, rate: newRate }));
+    if (audioState.status === 'playing') {
+      playChunk(currentIndexRef.current, newRate, audioState.volume);
+    }
+  };
+
+  const handleVolumeChange = (e) => {
+    const newVol = Number(e.target.value);
+    setAudioState(prev => ({ ...prev, volume: newVol }));
+    if (audioState.status === 'playing') {
+      playChunk(currentIndexRef.current, audioState.rate, newVol);
+    }
+  };
+
   useEffect(() => {
     const fetchFile = async () => {
       try {
@@ -55,8 +197,8 @@ const FileDetails = () => {
       if (!file) return;
       setYtLoading(true);
       try {
-        const res = await api.get('/youtube/search', {
-          params: { q: `${file.title} tutorial`, summary: file.aiSummary }
+        const res = await api.post('/youtube/search', {
+          q: `${file.title} tutorial`, summary: file.aiSummary
         });
         setYtVideos(res.data.videos);
         setActiveSearchQuery(res.data.query);
@@ -122,14 +264,23 @@ const FileDetails = () => {
 
   const handleDownload = async () => {
     try {
-      await api.post(`/files/${id}/download`, {});
+      const { data } = await api.post(`/files/${id}/download`, {});
       const response = await fetch(file.fileUrl); const blob = await response.blob();
       const url = window.URL.createObjectURL(blob); const link = document.createElement('a');
       link.href = url; const ext = file.fileUrl.split('.').pop().split('?')[0]; 
       link.setAttribute('download', `${file.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.${ext}`);
       document.body.appendChild(link); link.click(); document.body.removeChild(link);
-      setFile(prev => ({ ...prev, downloads: prev.downloads + 1 }));
-    } catch (err) { window.open(file.fileUrl, '_blank'); }
+      setFile(prev => ({ ...prev, downloads: data.downloads || prev.downloads + 1 }));
+      if (data.creditsRemaining !== undefined && updateUser) {
+        updateUser({ credits: data.creditsRemaining });
+      }
+    } catch (err) { 
+      if (err.response && err.response.status === 403) {
+        alert(err.response.data.message);
+      } else {
+        window.open(file.fileUrl, '_blank'); 
+      }
+    }
   };
 
   const getViewerUrl = (url) => {
@@ -146,7 +297,7 @@ const FileDetails = () => {
     }
   };
 
-  const canDelete = file && user && (user.role === 'Admin' || file.contributor?._id === user._id);
+  const canDelete = file && user && (['System Root', 'B2B Executive', 'Content Moderator'].includes(user.role) || file.contributor?._id === user._id);
 
   if (loading) return (<div style={{ textAlign: 'center', padding: '5rem' }}><div className="loading-spinner" /><style>{`@keyframes spin { 100% { transform: rotate(360deg); } } .loading-spinner { width: 40px; height: 40px; border: 3px solid var(--primary-light); border-top-color: var(--primary-color); borderRadius: 50%; animation: spin 1s linear infinite; margin: 0 auto; }`}</style></div>);
 
@@ -154,8 +305,87 @@ const FileDetails = () => {
     <div className="container" style={{ paddingTop: '1.5rem', paddingBottom: '4rem', maxWidth: '1200px', width: '95%' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
         <Link to="/" className="btn btn-secondary" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.9rem' }}><ArrowLeft size={16} /> Dashboard</Link>
-        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
           {canDelete && (<button onClick={handleDelete} className="btn-danger-outline" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', border: '1px solid var(--error)', color: 'var(--error)', background: 'none', padding: '0.6rem 1rem', borderRadius: '12px', cursor: 'pointer', fontSize: '0.85rem' }}><Trash2 size={18} /> Delete</button>)}
+          
+          {audioState.status !== 'idle' ? (
+            <div style={{ 
+              display: 'flex', alignItems: 'center', gap: '1rem', 
+              background: 'var(--bg-main)', 
+              border: '1px solid var(--border-color)', 
+              borderRadius: '12px', 
+              padding: '0.6rem 1.25rem', 
+              boxShadow: '0 2px 10px rgba(0,0,0,0.1)', 
+              transition: 'all 0.2s ease'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <button onClick={handlePlayAudio} style={{ 
+                  background: audioState.status === 'playing' ? 'var(--primary-color)' : 'transparent', 
+                  border: `1px solid ${audioState.status === 'playing' ? 'var(--primary-color)' : 'var(--text-muted)'}`, 
+                  color: audioState.status === 'playing' ? '#fff' : 'var(--text-primary)', 
+                  cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', 
+                  width: '32px', height: '32px', borderRadius: '50%', transition: 'all 0.2s',
+                }}>
+                  {audioState.status === 'playing' ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" style={{ marginLeft: '2px' }} />}
+                </button>
+                <button onClick={handleStop} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center', transition: 'color 0.2s' }} onMouseEnter={(e) => e.currentTarget.style.color = 'var(--text-primary)'} onMouseLeave={(e) => e.currentTarget.style.color = 'var(--text-muted)'}>
+                  <Square size={14} fill="currentColor" />
+                </button>
+              </div>
+              
+              <div style={{ display: 'flex', alignItems: 'center', gap: '2px', height: '20px', margin: '0 8px' }}>
+                {[...Array(6)].map((_, i) => (
+                  <div 
+                    key={i} 
+                    style={{ 
+                      width: '3px', height: '100%', background: audioState.status === 'playing' ? 'var(--primary-color)' : 'var(--text-muted)', borderRadius: '3px',
+                      animation: audioState.status === 'playing' ? `sound-wave ${0.6 + (i % 3) * 0.15}s ease-in-out infinite alternate` : 'none',
+                      animationDelay: `${i * 0.1}s`,
+                      transformOrigin: 'center',
+                      transform: audioState.status === 'playing' ? 'scaleY(0.4)' : 'scaleY(0.15)',
+                      transition: 'all 0.2s',
+                      opacity: audioState.status === 'playing' ? 1 : 0.3
+                    }} 
+                  />
+                ))}
+              </div>
+              
+              <div style={{ width: '150px', display: 'flex', alignItems: 'center' }}>
+                <input type="range" min="0" max="100" value={audioState.progress} onChange={handleSeek} className="professional-slider" style={{ width: '100%', cursor: 'pointer' }} />
+              </div>
+              
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', borderLeft: '1px solid var(--border-color)', paddingLeft: '1rem', marginLeft: '0.5rem' }}>
+                <select value={audioState.rate} onChange={handleRateChange} style={{ background: 'transparent', border: 'none', color: 'var(--text-primary)', fontSize: '0.75rem', cursor: 'pointer', outline: 'none', fontWeight: 600 }}>
+                  <option value="0.75" style={{color: '#000'}}>0.75x Speed</option>
+                  <option value="1" style={{color: '#000'}}>Normal</option>
+                  <option value="1.25" style={{color: '#000'}}>1.25x Speed</option>
+                  <option value="1.5" style={{color: '#000'}}>1.5x Speed</option>
+                  <option value="2" style={{color: '#000'}}>2.0x Speed</option>
+                </select>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <Volume2 size={14} color="var(--text-muted)" />
+                  <input type="range" min="0" max="1" step="0.1" value={audioState.volume} onChange={handleVolumeChange} className="professional-slider" style={{ width: '40px', cursor: 'pointer' }} />
+                </div>
+              </div>
+            </div>
+          ) : (
+            <button 
+              onClick={handlePlayAudio} 
+              disabled={isAudioLoading}
+              className="btn btn-secondary" 
+              style={{ fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: '0.5rem', border: '1px solid var(--primary-color)', color: 'var(--primary-color)', background: 'none', padding: '0.6rem 1rem', borderRadius: '12px', cursor: isAudioLoading ? 'not-allowed' : 'pointer', opacity: isAudioLoading ? 0.7 : 1 }}
+            >
+              {isAudioLoading ? <Bot style={{ animation: 'spin 1s linear infinite' }} size={18} /> : <Volume2 size={18} />}
+              {isAudioLoading ? 'Generating Audio...' : 
+                file.fileType === 'Notes' ? 'Play Audio Lecture' :
+                file.fileType === 'Lab Manual' || file.fileType === 'Practical' ? 'Play Lab Instructions' :
+                file.fileType === 'PYQ' ? 'Play Exam Strategy' :
+                file.fileType === 'Assignment' ? 'Play Assignment Guide' : 'Play Audio Guide'
+              }
+            </button>
+          )}
+
           <button onClick={handleDownload} className="btn btn-primary" style={{ fontSize: '0.85rem' }}><Download size={18} /> Download</button>
         </div>
       </div>
@@ -407,6 +637,44 @@ const FileDetails = () => {
           .main-file-grid { grid-template-columns: 1fr; }
           .secondary-file-grid { grid-template-columns: 1fr; }
           .interaction-file-grid { grid-template-columns: 1fr; }
+        }
+
+        .container::before {
+          content: ''; position: fixed; top: -10%; left: -5%; width: 40vw; height: 40vw;
+          background: radial-gradient(circle, rgba(59,130,246,0.08) 0%, transparent 60%);
+          z-index: -1; pointer-events: none; filter: blur(40px);
+        }
+        .container::after {
+          content: ''; position: fixed; bottom: -10%; right: -5%; width: 40vw; height: 40vw;
+          background: radial-gradient(circle, rgba(139,92,246,0.06) 0%, transparent 60%);
+          z-index: -1; pointer-events: none; filter: blur(40px);
+        }
+
+        @keyframes sound-wave {
+          0% { transform: scaleY(0.15); }
+          50% { transform: scaleY(1); }
+          100% { transform: scaleY(0.15); }
+        }
+        
+        .professional-slider {
+          -webkit-appearance: none;
+          background: rgba(255, 255, 255, 0.2);
+          height: 4px;
+          border-radius: 2px;
+          outline: none;
+        }
+        .professional-slider::-webkit-slider-thumb {
+          -webkit-appearance: none;
+          appearance: none;
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+          background: #fff;
+          cursor: pointer;
+          transition: transform 0.1s;
+        }
+        .professional-slider::-webkit-slider-thumb:hover {
+          transform: scale(1.2);
         }
 
         .markdown-content h1, .markdown-content h2, .markdown-content h3 { margin: 1.25rem 0 0.75rem 0; color: #fff; font-size: 1.1rem; }
