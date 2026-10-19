@@ -6,14 +6,30 @@ const userSchema = new mongoose.Schema({
   email: { 
     type: String, 
     required: true, 
-    unique: true,
-    match: [/^[a-zA-Z0-9._%+-]+@pcu\.edu\.in$/, 'Please fill a valid pcu.edu.in email address']
+    unique: true
   },
   password: { type: String, required: true },
   role: { 
     type: String, 
-    enum: ['Scholar', 'Creator', 'Content Moderator', 'B2B Executive', 'System Root'], 
-    default: 'Scholar' 
+    enum: [
+      'Student', 
+      'Contributor', 
+      'Faculty', 
+      'Scholar', 
+      'Creator', 
+      'Content Moderator', 
+      'Moderator', 
+      'B2B Executive', 
+      'Chancellor', 
+      'Vice Chancellor', 
+      'Pro Vice Chancellor', 
+      'Dean', 
+      'HOD', 
+      'Admin', 
+      'SuperAdmin', 
+      'System Root'
+    ], 
+    default: 'Student' 
   },
   batch: { type: String, required: true }, // e.g. 2021-2025
   department: { type: String, required: true },
@@ -21,6 +37,11 @@ const userSchema = new mongoose.Schema({
   isApproved: { type: Boolean, default: true },
   isAlumni: { type: Boolean, default: false },
   mentorshipArea: { type: String }, // e.g., "Fullstack Development"
+  company: { type: String },
+  mentorRole: { type: String },
+  expertise: [{ type: String }],
+  rating: { type: Number, default: 5.0 },
+  sessionsCount: { type: Number, default: 0 },
   bookmarks: [{ type: mongoose.Schema.Types.ObjectId, ref: 'File' }],
   savedPosts: [{ type: mongoose.Schema.Types.ObjectId, ref: 'ForumPost' }],
   starredCommunities: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Community' }],
