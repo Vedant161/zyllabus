@@ -35,6 +35,7 @@ import CategoryTabs from '../components/ui/CategoryTabs';
 import LoadingSkeleton from '../components/ui/LoadingSkeleton';
 import EmptyState from '../components/ui/EmptyState';
 import Modal from '../components/ui/Modal';
+import DocumentPreview from '../components/ui/DocumentPreview';
 
 const TABS = [
   { id: 'overview', label: 'Preview & Summary', icon: FileText },
@@ -336,7 +337,7 @@ const FileDetails = () => {
       />
 
       {/* Tabs */}
-      <div className="zy-card" style={{ padding: '0.75rem 1rem', marginBottom: '1.5rem' }}>
+      <div className="zy-card" style={{ padding: '0.65rem 1rem', marginBottom: '1.5rem' }}>
         <CategoryTabs tabs={TABS} activeTab={activeTab} onChange={setActiveTab} />
       </div>
 
@@ -350,7 +351,7 @@ const FileDetails = () => {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700, color: 'var(--purple)', marginBottom: '0.75rem' }}>
                     <Sparkles size={17} /> AI Summary
                   </div>
-                  <div style={{ fontSize: '0.92rem', color: 'var(--text-primary)', lineHeight: 1.65 }}>
+                  <div className="zy-markdown">
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>{file.aiSummary}</ReactMarkdown>
                   </div>
                 </div>
@@ -365,15 +366,12 @@ const FileDetails = () => {
                     </a>
                   )}
                 </div>
-                {file.fileUrl ? (
-                  <iframe
-                    src={file.fileUrl}
-                    title={file.title}
-                    style={{ width: '100%', height: '560px', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)' }}
-                  />
-                ) : (
-                  <p style={{ margin: 0 }}>{file.description || 'No preview available for this resource.'}</p>
-                )}
+                <DocumentPreview
+                  fileUrl={file.fileUrl}
+                  title={file.title}
+                  height="560px"
+                  fallbackText={file.description}
+                />
               </div>
             </div>
           )}
@@ -392,6 +390,7 @@ const FileDetails = () => {
                   chatHistory.map((m, idx) => (
                     <div
                       key={idx}
+                      className="zy-markdown"
                       style={{
                         alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
                         maxWidth: '82%',

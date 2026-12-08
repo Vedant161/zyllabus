@@ -138,6 +138,7 @@ TASK: Analyze the document and generate a specialized analysis based on the foll
 - Instructions: ${typeSpecificInstructions}
 - Humanize the text. Do not use AI-sounding fluff.
 - Be direct, academic, and highly informative.
+- Whenever comparing concepts, listing key terms/formulas, summarizing exam weightage, or presenting structured items, use a clean GitHub-flavored Markdown table with | Column | Column | headers and | --- | --- | separator rows.
 - DO NOT use the '#' symbol anywhere in your output.
 
 STRICT OUTPUT FORMAT (Maintain this exact header structure):

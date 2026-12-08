@@ -11,6 +11,7 @@ import ResourceCard from '../components/ui/ResourceCard';
 import LoadingSkeleton from '../components/ui/LoadingSkeleton';
 import EmptyState from '../components/ui/EmptyState';
 import Modal from '../components/ui/Modal';
+import DocumentPreview from '../components/ui/DocumentPreview';
 
 const CATEGORIES = [
   { id: '', label: 'All Resources' },
@@ -183,15 +184,12 @@ const AcademicResources = () => {
           )
         }
       >
-        {previewFile?.fileUrl ? (
-          <iframe
-            src={previewFile.fileUrl}
-            title={previewFile.title}
-            style={{ width: '100%', height: '60vh', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)' }}
-          />
-        ) : (
-          <p style={{ margin: 0 }}>{previewFile?.aiSummary || previewFile?.description || 'Preview unavailable.'}</p>
-        )}
+        <DocumentPreview
+          fileUrl={previewFile?.fileUrl}
+          title={previewFile?.title}
+          height="60vh"
+          fallbackText={previewFile?.aiSummary || previewFile?.description}
+        />
       </Modal>
     </div>
   );

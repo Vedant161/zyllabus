@@ -27,6 +27,7 @@ import Modal from '../../components/ui/Modal';
 import ConfirmationDialog from '../../components/ui/ConfirmationDialog';
 import EmptyState from '../../components/ui/EmptyState';
 import LoadingSkeleton from '../../components/ui/LoadingSkeleton';
+import DocumentPreview from '../../components/ui/DocumentPreview';
 
 const ContentModeration = () => {
   const { toast } = useToast();
@@ -555,15 +556,12 @@ const ContentModeration = () => {
           )
         }
       >
-        {previewFile?.fileUrl ? (
-          <iframe
-            src={previewFile.fileUrl}
-            title={previewFile.title}
-            style={{ width: '100%', height: '60vh', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)' }}
-          />
-        ) : (
-          <p style={{ margin: 0 }}>{previewFile?.description || 'No file preview available.'}</p>
-        )}
+        <DocumentPreview
+          fileUrl={previewFile?.fileUrl}
+          title={previewFile?.title}
+          height="60vh"
+          fallbackText={previewFile?.description}
+        />
       </Modal>
 
       <ConfirmationDialog

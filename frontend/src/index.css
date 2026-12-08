@@ -439,9 +439,9 @@ a { color: inherit; }
 .zy-tabs {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
   overflow-x: auto;
-  padding-bottom: 0.25rem;
+  padding: 0.15rem 0;
   scrollbar-width: none;
 }
 .zy-tabs::-webkit-scrollbar { display: none; }
@@ -449,8 +449,8 @@ a { color: inherit; }
 .zy-tab {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.5rem 0.9rem;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   background: transparent;
@@ -470,7 +470,80 @@ a { color: inherit; }
 .zy-tab.active {
   background-color: var(--bg-secondary);
   color: var(--primary);
-  border-color: rgba(37, 99, 235, 0.2);
+  border-color: rgba(37, 99, 235, 0.22);
+}
+
+/* Markdown & AI Summary Styling */
+.zy-markdown {
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: var(--text-primary);
+  overflow-x: auto;
+}
+
+.zy-markdown p {
+  margin-bottom: 0.85rem;
+  color: var(--text-primary);
+}
+
+.zy-markdown ul, .zy-markdown ol {
+  margin: 0.5rem 0 0.9rem 1.35rem;
+}
+
+.zy-markdown li {
+  margin-bottom: 0.3rem;
+}
+
+.zy-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.86rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.zy-markdown th {
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+  font-weight: 700;
+  text-align: left;
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+
+.zy-markdown td {
+  padding: 0.6rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  color: var(--text-secondary);
+  vertical-align: top;
+}
+
+.zy-markdown th:last-child, .zy-markdown td:last-child {
+  border-right: none;
+}
+
+.zy-markdown tbody tr:nth-child(even) {
+  background-color: var(--bg);
+}
+
+.zy-markdown code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  background-color: var(--bg-subtle);
+  padding: 0.15rem 0.35rem;
+  border-radius: 5px;
+}
+
+.zy-markdown pre {
+  background-color: var(--bg-subtle);
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  margin: 0.85rem 0;
 }
 
 /* Skeleton Loader */
