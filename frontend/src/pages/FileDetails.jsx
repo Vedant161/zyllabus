@@ -368,6 +368,7 @@ const FileDetails = () => {
                 </div>
                 <DocumentPreview
                   fileUrl={file.fileUrl}
+                  previewPdfUrl={file.previewPdfUrl}
                   title={file.title}
                   height="560px"
                   fallbackText={file.description}

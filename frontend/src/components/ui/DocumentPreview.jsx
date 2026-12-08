@@ -12,7 +12,7 @@ function getExtension(url = '', title = '') {
   return title.includes('.') ? title.split('.').pop().toLowerCase() : '';
 }
 
-const DocumentPreview = ({ fileUrl, title = 'Document', height = '560px', fallbackText }) => {
+const DocumentPreview = ({ fileUrl, previewPdfUrl, title = 'Document', height = '560px', fallbackText }) => {
   const { user } = useContext(AuthContext);
   const [obscured, setObscured] = useState(false);
 
@@ -56,16 +56,17 @@ const DocumentPreview = ({ fileUrl, title = 'Document', height = '560px', fallba
     );
   }
 
-  const ext = getExtension(fileUrl, title);
-  const isOffice = OFFICE_EXTS.includes(ext);
-  const isImage = IMAGE_EXTS.includes(ext);
-  const isPdf = ext === 'pdf';
+  const activeUrl = previewPdfUrl || fileUrl;
+  const ext = getExtension(activeUrl, title);
+  const isOffice = !previewPdfUrl && OFFICE_EXTS.includes(ext);
+  const isImage = !previewPdfUrl && IMAGE_EXTS.includes(ext);
+  const isPdf = Boolean(previewPdfUrl) || ext === 'pdf';
 
   const iframeSrc = isOffice
-    ? `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(fileUrl)}&wdPrint=0&wdEmbedCode=0`
+    ? `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(activeUrl)}&wdPrint=0&wdEmbedCode=0`
     : isPdf
-      ? `${fileUrl}#toolbar=0&navpanes=0`
-      : fileUrl;
+      ? `${activeUrl}#toolbar=0&navpanes=0`
+      : activeUrl;
 
   const watermarkText = `${user?.name || 'Zyllabus'} • ${user?.email || 'Protected Preview'}`;
 

@@ -3,6 +3,7 @@ const router = express.Router();
 const File = require('../models/File');
 const User = require('../models/User');
 const { protect, admin, contributor } = require('../middleware/authMiddleware');
+const { convertOfficeUrlToPdf } = require('../utils/convertToPdf');
 const Groq = require('groq-sdk');
 const mongoose = require('mongoose');
 const axios = require('axios');
@@ -170,13 +171,14 @@ router.post('/', protect, contributor, async (req, res) => {
       tags, fileUrl
     } = req.body;
 
-    const aiSummary = await generateAiSummary(title, description, fileType, fileUrl);
+    const previewPdfUrl = await convertOfficeUrlToPdf(fileUrl);
+    const aiSummary = await generateAiSummary(title, description, fileType, previewPdfUrl || fileUrl);
 
     const newFile = await File.create({
       title, description, department, course, year, semester,
       subjectName, subjectCode, batch, examType, fileType,
       tags: tags ? tags.split(',').map(t => t.trim()) : [],
-      fileUrl, aiSummary,
+      fileUrl, previewPdfUrl, aiSummary,
       contributor: req.user._id,
       status: ['System Root', 'B2B Executive', 'Content Moderator'].includes(req.user.role) ? 'Approved' : 'Pending'
     });

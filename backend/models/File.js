@@ -14,6 +14,7 @@ const fileSchema = new mongoose.Schema({
   fileType: { type: String, required: true }, // Notes, PYQ, Assignment, Lab Manual
   tags: [{ type: String }],
   fileUrl: { type: String, required: true },
+  previewPdfUrl: { type: String, default: '' },
   aiSummary: { type: String, default: '' },
   lectureScript: { type: String, default: '' },
   contributor: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },

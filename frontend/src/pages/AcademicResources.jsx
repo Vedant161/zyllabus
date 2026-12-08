@@ -186,6 +186,7 @@ const AcademicResources = () => {
       >
         <DocumentPreview
           fileUrl={previewFile?.fileUrl}
+          previewPdfUrl={previewFile?.previewPdfUrl}
           title={previewFile?.title}
           height="60vh"
           fallbackText={previewFile?.aiSummary || previewFile?.description}
