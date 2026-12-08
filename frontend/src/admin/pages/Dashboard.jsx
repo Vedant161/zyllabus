@@ -112,7 +112,7 @@ const Dashboard = () => {
               <span className="value">42.8 GB / 100 GB</span>
             </div>
             <div className="info-item">
-              <span className="label">Llama 3 Runtime</span>
+              <span className="label">AI Runtime (gpt-oss-20b)</span>
               <span className="value" style={{ color: 'var(--admin-primary)' }}>99.8%</span>
             </div>
           </div>

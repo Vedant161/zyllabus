@@ -46,7 +46,7 @@ const AICore = () => {
             <div className="orchestrator-list" style={{ marginTop: '1rem' }}>
                <div className="info-item">
                  <span className="label">Primary Model</span>
-                 <span className="value" style={{ color: 'var(--admin-primary)' }}>Llama 3 70B</span>
+                 <span className="value" style={{ color: 'var(--admin-primary)' }}>openai/gpt-oss-20b</span>
                </div>
                <div className="info-item">
                  <span className="label">Voice Engine</span>

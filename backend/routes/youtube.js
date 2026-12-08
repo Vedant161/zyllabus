@@ -27,7 +27,7 @@ router.post('/search', async (req, res) => {
             content: summary,
           },
         ],
-        model: 'llama3-70b-8192',
+        model: 'openai/gpt-oss-20b',
         response_format: { type: 'json_object' }
       });
       

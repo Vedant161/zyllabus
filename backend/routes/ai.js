@@ -39,7 +39,7 @@ router.post('/chat/:fileId', protect, async (req, res) => {
         ...history.map(h => ({ role: h.role, content: h.content })),
         { role: 'user', content: message }
       ],
-      model: 'llama3-70b-8192',
+      model: 'openai/gpt-oss-20b',
     });
 
     res.json({ response: chatCompletion.choices[0].message.content });
@@ -78,7 +78,7 @@ router.post('/generate-quiz/:fileId', protect, async (req, res) => {
 
     const chatCompletion = await groq.chat.completions.create({
       messages: [{ role: 'system', content: systemPrompt }],
-      model: 'llama3-70b-8192',
+      model: 'openai/gpt-oss-20b',
       response_format: { type: 'json_object' }
     });
 
@@ -102,7 +102,7 @@ router.post('/voice-to-note', protect, async (req, res) => {
 
     const chatCompletion = await groq.chat.completions.create({
       messages: [{ role: 'system', content: systemPrompt }],
-      model: 'llama3-70b-8192',
+      model: 'openai/gpt-oss-20b',
     });
 
     res.json({ note: chatCompletion.choices[0].message.content });
@@ -164,7 +164,7 @@ router.post('/generate-lecture-script/:fileId', protect, async (req, res) => {
 
     const chatCompletion = await groq.chat.completions.create({
       messages: [{ role: 'system', content: systemPrompt }],
-      model: 'llama3-70b-8192',
+      model: 'openai/gpt-oss-20b',
       temperature: 0.7,
       max_tokens: 3000,
     });

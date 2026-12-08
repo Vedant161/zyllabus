@@ -149,7 +149,7 @@ Generate the specialized output now.
   try {
     const response = await groq.chat.completions.create({
       messages: [{ role: 'user', content: prompt }],
-      model: 'llama3-70b-8192',
+      model: 'openai/gpt-oss-20b',
       temperature: 0.3,
       max_tokens: 2500,
     });
