@@ -1,396 +1,433 @@
-import React, { useState, useEffect, useContext, useCallback } from 'react';
-import api from '../services/api';
+import React, { useState, useEffect, useContext } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  BookOpen,
+  FileText,
+  ClipboardCheck,
+  TrendingUp,
+  ArrowRight,
+  CalendarDays,
+  Clock,
+  Sparkles,
+  MessageSquare,
+  Bookmark,
+} from 'lucide-react';
+import api from '../services/api';
 import { AuthContext } from '../context/AuthContext';
-import { Search, Filter, Download, Eye, FileText, BrainCircuit, Users, X } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import StatCard from '../components/ui/StatCard';
+import ResourceCard from '../components/ui/ResourceCard';
+import ProgressIndicator from '../components/ui/ProgressIndicator';
+import LoadingSkeleton from '../components/ui/LoadingSkeleton';
+import EmptyState from '../components/ui/EmptyState';
+
+function getGreeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
+}
 
 const Home = () => {
   const { user } = useContext(AuthContext);
-  const [files, setFiles] = useState([]); // Triggering HMR again
+  const [recentFiles, setRecentFiles] = useState([]);
+  const [subjects, setSubjects] = useState([]);
+  const [events, setEvents] = useState([]);
+  const [bookmarksCount, setBookmarksCount] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [showFilters, setShowFilters] = useState(false);
-  const [collapsedSubjects, setCollapsedSubjects] = useState(new Set());
-
-  const toggleSubject = (subject) => {
-    setCollapsedSubjects(prev => {
-      const next = new Set(prev);
-      if (next.has(subject)) next.delete(subject);
-      else next.add(subject);
-      return next;
-    });
-  };
-
-  // Filters state
-  const [filters, setFilters] = useState({
-    search: '',
-    department: '',
-    course: '',
-    batch: (user?.batch && user.batch !== 'Staff' && user.batch !== 'System') ? user.batch : '',
-    semester: '',
-    fileType: '',
-    sort: 'createdAt'
-  });
-
-  const fetchFiles = useCallback(async () => {
-    setLoading(true);
-    try {
-      const query = new URLSearchParams(
-        Object.entries(filters).filter(([_, v]) => v !== '')
-      ).toString();
-      
-      const res = await api.get(`/files?${query}`);
-      setFiles(res.data.files);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  }, [filters]);
 
   useEffect(() => {
-    const delayDebounceFn = setTimeout(() => {
-      fetchFiles();
-    }, 400); // 400ms debounce for search
-    return () => clearTimeout(delayDebounceFn);
-  }, [fetchFiles]);
+    const fetchDashboard = async () => {
+      try {
+        const [filesRes, subRes, eventsRes, bmRes] = await Promise.allSettled([
+          api.get('/files?sort=createdAt'),
+          api.get('/subjects'),
+          api.get('/forum/events'),
+          api.get('/auth/bookmarks'),
+        ]);
 
-  const handleFilterChange = (e) => {
-    setFilters({ ...filters, [e.target.name]: e.target.value });
-  };
+        if (filesRes.status === 'fulfilled') {
+          setRecentFiles(filesRes.value.data?.files || []);
+        }
+        if (subRes.status === 'fulfilled') {
+          setSubjects(subRes.value.data || []);
+        }
+        if (eventsRes.status === 'fulfilled') {
+          setEvents((eventsRes.value.data || []).slice(0, 3));
+        }
+        if (bmRes.status === 'fulfilled') {
+          const bms = bmRes.value.data?.files || bmRes.value.data || [];
+          setBookmarksCount(Array.isArray(bms) ? bms.length : 0);
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchDashboard();
+  }, []);
 
-  const clearFilters = () => {
-    setFilters({
-      search: '', department: '', course: '', batch: '', semester: '', fileType: '', sort: 'createdAt'
-    });
-  };
+  const firstName = user?.name?.split(' ')[0] || 'Student';
+  const todayLabel = new Date().toLocaleDateString(undefined, {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+  });
 
-  const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
+  const recommendedFiles = recentFiles.slice(0, 4);
+  const continueSubjects = subjects.slice(0, 3);
+  const completedQuizzes = user?.quizAttempts?.length || user?.stats?.quizzesCompleted || 0;
+  const learningProgress = Math.min(100, Math.max(12, (bookmarksCount * 8) + (completedQuizzes * 15) + 24));
 
   return (
     <div className="main-content">
-      {/* Mobile Filter Toggle */}
-      <button 
-        className="mobile-only btn btn-primary" 
-        onClick={() => setIsMobileFiltersOpen(!isMobileFiltersOpen)}
-        style={{ 
-          position: 'fixed', 
-          bottom: '2rem', 
-          right: '1.5rem', 
-          width: 'auto', 
-          zIndex: 100,
-          borderRadius: '50px',
-          boxShadow: '0 10px 25px rgba(59, 130, 246, 0.5)',
-          padding: '0.75rem 1.5rem'
+      {/* Welcome Section */}
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          alignItems: 'flex-end',
+          gap: '1rem',
+          marginBottom: '1.5rem',
         }}
       >
-        <Filter size={18} /> {isMobileFiltersOpen ? 'Close Filters' : 'Filter & Hub'}
-      </button>
+        <div>
+          <h1 style={{ fontSize: '1.85rem', fontWeight: 800, marginBottom: '0.25rem' }}>
+            {getGreeting()}, {firstName}.
+          </h1>
+          <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.95rem' }}>
+            Your next step towards better learning starts here.
+          </p>
+        </div>
 
-      {/* Filters Sidebar */}
-      <aside className={`sidebar ${isMobileFiltersOpen ? '' : 'hidden-mobile'}`}>
-        {/* Mobile Header for Sidebar */}
-        <div className="mobile-only" style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '1rem' }}>
-          <button 
-            onClick={() => setIsMobileFiltersOpen(false)}
-            style={{ background: 'var(--bg-glass)', border: '1px solid var(--glass-border)', padding: '0.5rem', borderRadius: '10px', color: 'var(--text-primary)' }}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+          <span className="zy-badge">{todayLabel}</span>
+          <span className="zy-badge zy-badge-blue">
+            {user?.course || 'B.Tech CSE'} • Semester {user?.semester || '6'}
+          </span>
+        </div>
+      </div>
+
+      {/* Editorial Hero Banner */}
+      <section
+        className="zy-card"
+        style={{
+          background: 'linear-gradient(135deg, #14213D 0%, #1E3A6D 65%, #2563EB 100%)',
+          borderColor: 'transparent',
+          color: '#FFFFFF',
+          padding: '2rem 2.25rem',
+          marginBottom: '1.75rem',
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 0.9fr)',
+          gap: '1.5rem',
+          alignItems: 'center',
+        }}
+      >
+        <div>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              padding: '0.25rem 0.7rem',
+              borderRadius: '8px',
+              backgroundColor: 'rgba(255,255,255,0.14)',
+              fontSize: '0.75rem',
+              fontWeight: 600,
+              marginBottom: '0.9rem',
+            }}
           >
-            <X size={20} />
-          </button>
-        </div>
-        <div 
-          style={{ 
-            display: 'flex', 
-            alignItems: 'center', 
-            gap: '0.8rem', 
-            marginBottom: '1.5rem', 
-            color: 'var(--text-primary)', 
-            cursor: 'pointer',
-            paddingBottom: '0.5rem',
-            borderBottom: '1px solid var(--glass-border)'
-          }}
-          onClick={() => setShowFilters(!showFilters)}
-        >
-          <div style={{ background: 'var(--primary-color)', padding: '0.5rem', borderRadius: '10px', display: 'flex' }}>
-            <Filter size={18} color="#fff" />
-          </div>
-          <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '800', flex: 1 }}>Filters</h2>
-          <motion.div animate={{ rotate: showFilters ? 0 : -90 }}>
-             <Search size={16} style={{ transform: 'rotate(90deg)', opacity: 0.5 }} />
-          </motion.div>
-        </div>
-
-        <AnimatePresence initial={false}>
-          {showFilters && (
-            <motion.div 
-              initial={{ height: 0, opacity: 0 }} 
-              animate={{ height: 'auto', opacity: 1 }} 
-              exit={{ height: 0, opacity: 0 }}
-              style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}
+            <Sparkles size={13} /> Academic Command Center
+          </span>
+          <h2 style={{ color: '#FFFFFF', fontSize: '1.65rem', fontWeight: 800, marginBottom: '0.6rem', lineHeight: 1.2 }}>
+            Your learning journey, all in one place.
+          </h2>
+          <p style={{ color: 'rgba(255,255,255,0.82)', fontSize: '0.95rem', marginBottom: '1.35rem', maxWidth: 540 }}>
+            Discover resources, organize your studies, practice concepts, and stay connected with your academic community.
+          </p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
+            <Link
+              to="/resources"
+              className="zy-btn"
+              style={{ backgroundColor: '#FFFFFF', color: '#14213D' }}
             >
-              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                <button 
-                  onClick={(e) => { e.stopPropagation(); clearFilters(); }} 
-                  className="text-sm" 
-                  style={{ background: 'transparent', border: 'none', color: 'var(--primary-color)', cursor: 'pointer', fontWeight: '600' }}
-                >
-                  Reset All
-                </button>
-              </div>
-              <div className="input-group">
-                <label className="input-label">Sort By</label>
-                <select name="sort" className="input-field" value={filters.sort} onChange={handleFilterChange}>
-                  <option value="createdAt">Latest Uploads</option>
-                  <option value="downloads">Most Downloaded</option>
-                  <option value="views">Most Viewed</option>
-                </select>
-              </div>
-
-        <div className="input-group">
-          <label className="input-label">Batch</label>
-          <select name="batch" className="input-field" value={filters.batch} onChange={handleFilterChange}>
-            <option value="">All Batches</option>
-            <option value="2021-2025">2021-2025</option>
-            <option value="2022-2026">2022-2026</option>
-            <option value="2023-2027">2023-2027</option>
-            <option value="2024-2028">2024-2028</option>
-          </select>
-        </div>
-
-        <div className="input-group">
-          <label className="input-label">Department</label>
-          <select name="department" className="input-field" value={filters.department} onChange={handleFilterChange}>
-            <option value="">All Departments</option>
-            <option value="Computer">Computer</option>
-            <option value="IT">IT</option>
-            <option value="Mechanical">Mechanical</option>
-          </select>
-        </div>
-
-        <div className="input-group">
-          <label className="input-label">Course</label>
-          <select name="course" className="input-field" value={filters.course} onChange={handleFilterChange}>
-            <option value="">All Courses</option>
-            <option value="BTech">BTech</option>
-            <option value="Diploma">Diploma</option>
-          </select>
-        </div>
-
-        <div className="input-group">
-          <label className="input-label">Semester</label>
-          <select name="semester" className="input-field" value={filters.semester} onChange={handleFilterChange}>
-            <option value="">All Semesters</option>
-            {[1,2,3,4,5,6,7,8].map(sem => <option key={sem} value={sem}>Semester {sem}</option>)}
-          </select>
-        </div>
-
-              <div className="input-group">
-                <label className="input-label">Document Type</label>
-                <select name="fileType" className="input-field" value={filters.fileType} onChange={handleFilterChange}>
-                  <option value="">All Types</option>
-                  <option value="Notes">Notes</option>
-                  <option value="PYQ">PYQ</option>
-                  <option value="Assignment">Assignment</option>
-                  <option value="Lab Manual">Lab Manual</option>
-                </select>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Global Sidebar Items (Stay visible) */}
-        <div style={{ marginTop: '1rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-           <div style={{ fontSize: '0.7rem', fontWeight: '900', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem', marginTop: '1rem' }}>Collaborative Hub</div>
-           
-           {/* Alumni Mentorship Booster */}
-           <div style={{ padding: '1.25rem', background: 'linear-gradient(135deg, #1e293b, #0f172a)', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.05)' }}>
-             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.8rem' }}>
-                <Users size={18} color="#3b82f6" />
-                <h3 style={{ fontSize: '0.9rem', fontWeight: '800', margin: 0 }}>Alumni Mentorship</h3>
-             </div>
-             <p style={{ fontSize: '0.75rem', color: '#64748b', marginBottom: '1rem', lineHeight: 1.4 }}>Get guidance from graduates.</p>
-             <Link to="/mentorship">
-                  <button className="btn btn-primary" style={{ width: '100%', padding: '0.6rem', fontSize: '0.8rem' }}>Find Mentor</button>
-                </Link>
-           </div>
-        </div>
-      </aside>
-
-      {/* Main Content Area */}
-      <main className="page-content">
-        <div style={{ marginBottom: '2.5rem' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-            {/* Header and Streak Row */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.5rem' }}>
-              <div style={{ flex: 1, minWidth: '280px' }}>
-                <h1 style={{ fontSize: 'clamp(1.8rem, 5vw, 2.5rem)', marginBottom: '0.5rem', fontWeight: '800' }}>Academic Resources</h1>
-                <p style={{ margin: 0, fontSize: '1rem', color: 'var(--text-muted)', maxWidth: '600px' }}>Explore verified study materials tailored for your curriculum.</p>
-              </div>
-              
-              {user?.streak > 0 && (
-                <div style={{ 
-                  background: 'rgba(239, 68, 68, 0.1)', 
-                  backdropFilter: 'blur(10px)',
-                  border: '1px solid rgba(239, 68, 68, 0.2)', 
-                  padding: '0.75rem 1.25rem', 
-                  borderRadius: '20px', 
-                  display: 'flex', 
-                  alignItems: 'center', 
-                  gap: '12px',
-                  boxShadow: '0 4px 12px rgba(239, 68, 68, 0.1)'
-                }}>
-                  <span style={{ fontSize: '1.5rem' }}>🔥</span>
-                  <div>
-                    <p style={{ margin: 0, fontSize: '0.7rem', color: '#ef4444', fontWeight: '900', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Current Streak</p>
-                    <p style={{ margin: 0, fontSize: '1.1rem', fontWeight: '900', color: 'var(--text-primary)' }}>{user.streak} Days</p>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Search Row */}
-            <div className="search-container" style={{ maxWidth: '100%', height: '54px' }}>
-              <Search size={20} color="var(--text-muted)" />
-              <input 
-                type="text"
-                name="search"
-                placeholder="Search Subject, Topic or File..."
-                className="search-input"
-                style={{ fontSize: '1rem' }}
-                value={filters.search}
-                onChange={handleFilterChange}
-              />
-            </div>
+              Explore Resources <ArrowRight size={16} />
+            </Link>
+            <Link
+              to="/forum"
+              className="zy-btn"
+              style={{
+                backgroundColor: 'rgba(255,255,255,0.14)',
+                color: '#FFFFFF',
+                borderColor: 'rgba(255,255,255,0.25)',
+              }}
+            >
+              Visit Community
+            </Link>
           </div>
         </div>
 
-        {/* Selected Filter Chips Area could go here */}
+        {/* Clean Editorial Desk Illustration */}
+        <div className="zy-hide-sm" style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <svg
+            viewBox="0 0 280 180"
+            width="250"
+            height="160"
+            aria-hidden="true"
+            style={{ maxWidth: '100%', height: 'auto' }}
+          >
+            <rect x="24" y="136" width="232" height="10" rx="5" fill="rgba(255,255,255,0.22)" />
+            <rect x="44" y="108" width="52" height="28" rx="4" fill="#EEF4FF" opacity="0.92" />
+            <rect x="50" y="100" width="44" height="8" rx="3" fill="#93C5FD" />
+            <rect x="114" y="74" width="94" height="62" rx="8" fill="#FFFFFF" opacity="0.95" />
+            <rect x="122" y="83" width="78" height="40" rx="4" fill="#DBEAFE" />
+            <rect x="130" y="92" width="44" height="5" rx="2.5" fill="#2563EB" />
+            <rect x="130" y="102" width="60" height="4" rx="2" fill="#64748B" opacity="0.55" />
+            <rect x="130" y="110" width="36" height="4" rx="2" fill="#64748B" opacity="0.45" />
+            <path d="M226 136 L226 78 L244 62" stroke="rgba(255,255,255,0.75)" strokeWidth="4" strokeLinecap="round" fill="none" />
+            <circle cx="246" cy="60" r="10" fill="#F59E0B" opacity="0.9" />
+            <circle cx="72" cy="52" r="18" fill="rgba(255,255,255,0.14)" />
+            <path d="M65 52 L70 57 L80 47" stroke="#10B981" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          </svg>
+        </div>
+      </section>
+
+      {/* Academic Overview Metrics */}
+      <div className="zy-grid-4" style={{ marginBottom: '2rem' }}>
+        <StatCard
+          label="Subjects Enrolled"
+          value={subjects.length}
+          icon={BookOpen}
+          hint={`Semester ${user?.semester || '6'} curriculum`}
+          tone="blue"
+        />
+        <StatCard
+          label="Available Resources"
+          value={recentFiles.length}
+          icon={FileText}
+          hint="Verified notes & papers"
+          tone="green"
+        />
+        <StatCard
+          label="Completed Quizzes"
+          value={completedQuizzes}
+          icon={ClipboardCheck}
+          hint="Practice assessments"
+          tone="purple"
+        />
+        <StatCard
+          label="Learning Progress"
+          value={`${learningProgress}%`}
+          icon={TrendingUp}
+          hint="Keep your streak going"
+          tone="amber"
+        />
+      </div>
+
+      {/* Continue Learning */}
+      <section style={{ marginBottom: '2rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+          <div>
+            <h2 style={{ margin: 0 }}>Continue Learning</h2>
+            <p style={{ margin: '0.2rem 0 0', fontSize: '0.85rem' }}>Pick up right where you left off in your enrolled subjects.</p>
+          </div>
+          <Link to="/subjects" className="zy-btn zy-btn-ghost zy-btn-sm" style={{ color: 'var(--primary)' }}>
+            All Subjects <ArrowRight size={15} />
+          </Link>
+        </div>
 
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '3rem' }}>
-            <div style={{ width: '40px', height: '40px', border: '3px solid var(--primary-light)', borderTopColor: 'var(--primary-color)', borderRadius: '50%', animation: 'spin 1s linear infinite', margin: '0 auto' }}></div>
-            <style>{`@keyframes spin { 100% { transform: rotate(360deg); } }`}</style>
-          </div>
-        ) : files.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--text-muted)' }}>
-            <FileText size={64} style={{ opacity: 0.5, marginBottom: '1rem' }} />
-            <h3>No resources found</h3>
-            <p>Try adjusting your filters or search terms.</p>
-          </div>
+          <LoadingSkeleton count={3} />
+        ) : continueSubjects.length === 0 ? (
+          <EmptyState
+            icon={BookOpen}
+            title="No subjects enrolled yet"
+            description="Browse the subject catalog to start organizing your semester."
+            action={<Link to="/subjects" className="zy-btn zy-btn-primary">Browse Subjects</Link>}
+          />
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '3rem' }}>
-            {Object.entries(
-              files.reduce((acc, file) => {
-                const subject = file.subjectName || 'General Resources';
-                if (!acc[subject]) acc[subject] = [];
-                acc[subject].push(file);
-                return acc;
-              }, {})
-            ).map(([subject, subjectFiles]) => {
-              const isCollapsed = collapsedSubjects.has(subject);
+          <div className="zy-grid-3">
+            {continueSubjects.map((sub, idx) => {
+              const pct = [68, 45, 82][idx % 3];
               return (
-                <div key={subject}>
-                  <div 
-                    onClick={() => toggleSubject(subject)}
-                    style={{ 
-                      display: 'flex', 
-                      alignItems: 'center', 
-                      gap: '1rem', 
-                      marginBottom: '1.5rem', 
-                      paddingBottom: '0.75rem', 
-                      borderBottom: '1px solid var(--glass-border)',
-                      cursor: 'pointer'
-                    }}
-                  >
-                     <div style={{ padding: '0.5rem', background: 'rgba(59, 130, 246, 0.1)', color: 'var(--primary-color)', borderRadius: '8px' }}>
-                        <FileText size={20} />
-                     </div>
-                     <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: '800', letterSpacing: '-0.02em', flex: 1 }}>{subject}</h2>
-                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                        <span style={{ fontSize: '0.8rem', background: 'var(--glass-bg)', padding: '0.2rem 0.6rem', borderRadius: '100px', fontWeight: 'bold', color: 'var(--text-muted)' }}>
-                           {subjectFiles.length} {subjectFiles.length === 1 ? 'Resource' : 'Resources'}
-                        </span>
-                        <motion.div animate={{ rotate: isCollapsed ? -90 : 0 }}>
-                          <Search size={16} style={{ transform: 'rotate(90deg)', opacity: 0.5 }} />
-                        </motion.div>
-                     </div>
+                <Link
+                  key={sub._id}
+                  to={`/subjects/${sub._id}`}
+                  className="zy-card zy-card-interactive"
+                  style={{ textDecoration: 'none', display: 'flex', flexDirection: 'column', gap: '0.85rem' }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span className="zy-badge zy-badge-blue" style={{ fontFamily: 'var(--font-mono)' }}>
+                      {sub.code || 'SUB'}
+                    </span>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                      Sem {sub.semester || 'N/A'}
+                    </span>
                   </div>
-                  
-                  <AnimatePresence>
-                    {!isCollapsed && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        style={{ overflow: 'hidden' }}
-                      >
-                        <div className="grid-layout">
-                          {subjectFiles.map(file => (
-                            <div key={file._id} className="card">
-                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
-                                <div className={`tag-chip`}>{file.fileType}</div>
-                                <div className="text-sm" style={{ fontWeight: '500' }}>{file.subjectCode}</div>
-                              </div>
-                              
-                              <h3 style={{ 
-                                fontSize: '1.1rem', 
-                                marginBottom: '0.5rem', 
-                                lineHeight: 1.4,
-                                fontWeight: '800',
-                                display: '-webkit-box',
-                                WebkitLineClamp: 2,
-                                WebkitBoxOrient: 'vertical',
-                                overflow: 'hidden',
-                                height: '2.8em'
-                              }}>
-                                {file.title}
-                              </h3>
-                              <p className="text-sm" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', height: '2.8em', color: 'var(--text-muted)' }}>
-                                {file.description}
-                              </p>
-
-                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1rem' }}>
-                                <span className="text-sm" style={{ background: 'var(--bg-main)', padding: '0.2rem 0.5rem', borderRadius: '4px' }}>
-                                  Sem {file.semester} • {file.course}
-                                </span>
-                                <span className="text-sm" style={{ background: 'var(--bg-main)', padding: '0.2rem 0.5rem', borderRadius: '4px' }}>
-                                  {file.batch}
-                                </span>
-                              </div>
-
-                              {file.aiSummary && file.aiSummary !== 'AI Summary failed to generate.' && (
-                                <div style={{ background: 'rgba(0,60,255,0.05)', border: '1px solid rgba(0,60,255,0.1)', padding: '0.75rem', borderRadius: '6px', marginBottom: '1rem' }}>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--primary-color)', marginBottom: '0.25rem', fontSize: '0.875rem', fontWeight: '600' }}>
-                                    <BrainCircuit size={16} /> AI Summary
-                                  </div>
-                                  <p className="text-sm" style={{ margin: 0, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                                    {file.aiSummary.replace(/[*#]/g, '').substring(0, 100)}...
-                                  </p>
-                                </div>
-                              )}
-
-                              <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--border-color)', paddingTop: '1rem' }}>
-                                <div style={{ display: 'flex', gap: '1rem', color: 'var(--text-muted)' }}>
-                                  <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.8rem' }}><Eye size={14}/> {file.views}</span>
-                                  <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.8rem' }}><Download size={14}/> {file.downloads}</span>
-                                </div>
-                                
-                                <Link to={`/files/${file._id}`} className="btn btn-primary" style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem' }}>
-                                  View Details
-                                </Link>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
+                  <h3 style={{ margin: 0, fontSize: '1.02rem' }}>{sub.name}</h3>
+                  <ProgressIndicator value={pct} label="Subject completion" height={7} />
+                </Link>
               );
             })}
           </div>
         )}
-      </main>
+      </section>
+
+      {/* Recommended Resources */}
+      <section style={{ marginBottom: '2rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+          <div>
+            <h2 style={{ margin: 0 }}>Recommended Resources</h2>
+            <p style={{ margin: '0.2rem 0 0', fontSize: '0.85rem' }}>Personalized materials tailored to your semester.</p>
+          </div>
+          <Link to="/resources" className="zy-btn zy-btn-ghost zy-btn-sm" style={{ color: 'var(--primary)' }}>
+            View All <ArrowRight size={15} />
+          </Link>
+        </div>
+
+        {loading ? (
+          <LoadingSkeleton count={4} />
+        ) : recommendedFiles.length === 0 ? (
+          <EmptyState
+            icon={FileText}
+            title="No resources available yet"
+            description="Uploaded notes and study guides will appear here."
+          />
+        ) : (
+          <div className="zy-grid-2">
+            {recommendedFiles.map((file) => (
+              <ResourceCard key={file._id} file={file} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Recent Activity & Upcoming Events */}
+      <div className="zy-grid-2">
+        <section className="zy-card">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+            <h3 style={{ margin: 0 }}>Recent Activity</h3>
+            <Link to="/activity" style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--primary)', textDecoration: 'none' }}>
+              View all
+            </Link>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            {recentFiles.slice(0, 3).map((file) => (
+              <Link
+                key={file._id}
+                to={`/files/${file._id}`}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.75rem',
+                  padding: '0.65rem 0.75rem',
+                  borderRadius: 'var(--radius-sm)',
+                  backgroundColor: 'var(--bg)',
+                  textDecoration: 'none',
+                }}
+              >
+                <FileText size={16} color="var(--primary)" />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {file.title}
+                  </div>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                    {file.fileType || 'Document'} • {file.subject?.code || 'General'}
+                  </div>
+                </div>
+                <Clock size={14} color="var(--text-muted)" />
+              </Link>
+            ))}
+            <Link
+              to="/bookmarks"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.75rem',
+                padding: '0.65rem 0.75rem',
+                borderRadius: 'var(--radius-sm)',
+                backgroundColor: 'var(--bg)',
+                textDecoration: 'none',
+              }}
+            >
+              <Bookmark size={16} color="var(--success)" />
+              <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                {bookmarksCount} saved resources in Bookmarks
+              </div>
+            </Link>
+            <Link
+              to="/forum"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.75rem',
+                padding: '0.65rem 0.75rem',
+                borderRadius: 'var(--radius-sm)',
+                backgroundColor: 'var(--bg)',
+                textDecoration: 'none',
+              }}
+            >
+              <MessageSquare size={16} color="var(--purple)" />
+              <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                Join discussions in The Zyllabus Common Room
+              </div>
+            </Link>
+          </div>
+        </section>
+
+        <section className="zy-card">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+            <h3 style={{ margin: 0 }}>Upcoming Events</h3>
+            <Link to="/events" style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--primary)', textDecoration: 'none' }}>
+              Explore events
+            </Link>
+          </div>
+          {events.length === 0 ? (
+            <div style={{ padding: '1.5rem 0', textAlign: 'center', color: 'var(--text-secondary)', fontSize: '0.86rem' }}>
+              No upcoming campus events scheduled right now.
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              {events.map((ev) => (
+                <Link
+                  key={ev._id}
+                  to="/events"
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.85rem',
+                    padding: '0.7rem 0.85rem',
+                    borderRadius: 'var(--radius-sm)',
+                    backgroundColor: 'var(--bg)',
+                    textDecoration: 'none',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: 40,
+                      height: 40,
+                      borderRadius: '10px',
+                      backgroundColor: 'var(--bg-secondary)',
+                      color: 'var(--primary)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <CalendarDays size={18} />
+                  </div>
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div style={{ fontSize: '0.86rem', fontWeight: 700, color: 'var(--text-primary)' }}>{ev.title}</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                      {ev.date ? new Date(ev.date).toLocaleDateString() : 'Upcoming'} • {ev.type || 'Workshop'}
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 };

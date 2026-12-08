@@ -5,8 +5,33 @@ const Institution = require('../models/Institution');
 const jwt = require('jsonwebtoken');
 const { protect } = require('../middleware/authMiddleware');
 const { OAuth2Client } = require('google-auth-library');
+const { S3Client, DeleteObjectCommand } = require('@aws-sdk/client-s3');
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
+const deleteS3ObjectByUrl = async (fileUrl) => {
+  if (!fileUrl || !fileUrl.includes('amazonaws.com')) return;
+  try {
+    const urlObj = new URL(fileUrl);
+    const objectKey = decodeURIComponent(urlObj.pathname.substring(1));
+    const bucketName = 'zyllabus-media-files'; 
+    
+    const s3Client = new S3Client({
+      region: process.env.AWS_REGION || 'ap-south-1',
+      credentials: {
+        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
+      }
+    });
+
+    await s3Client.send(new DeleteObjectCommand({
+      Bucket: bucketName,
+      Key: objectKey
+    }));
+  } catch (err) {
+    console.error('Failed to clean up old S3 file:', err);
+  }
+};
 
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET || 'fallback_secret', {
@@ -163,14 +188,25 @@ router.get('/user/:id', async (req, res) => {
 // Update User Avatar URL (Handled via Cloud Storage link from frontend)
 router.put('/profile/avatar', protect, async (req, res) => {
   try {
-    const user = await User.findById(req.user._id);
+    const oldUser = await User.findById(req.user._id);
+    const oldAvatarUrl = oldUser?.avatar;
+
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      { avatar: req.body.avatarUrl || '' },
+      { new: true, runValidators: false }
+    );
+    
     if (!user) return res.status(404).json({ message: 'User not found' });
     
-    user.avatar = req.body.avatarUrl || '';
-    await user.save();
+    // Clean up old avatar from S3 if it changed
+    if (oldAvatarUrl && oldAvatarUrl !== user.avatar) {
+      await deleteS3ObjectByUrl(oldAvatarUrl);
+    }
     
     res.json({ avatar: user.avatar });
   } catch (err) {
+    console.error('Avatar Update Error:', err);
     res.status(500).json({ message: err.message });
   }
 });
@@ -178,11 +214,17 @@ router.put('/profile/avatar', protect, async (req, res) => {
 // Remove Avatar
 router.delete('/profile/avatar', protect, async (req, res) => {
   try {
-    const user = await User.findById(req.user._id);
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      { avatar: '' },
+      { new: false, runValidators: false }
+    );
+
     if (!user) return res.status(404).json({ message: 'User not found' });
 
-    user.avatar = '';
-    await user.save();
+    if (user.avatar) {
+      await deleteS3ObjectByUrl(user.avatar);
+    }
 
     res.json({ message: 'Avatar removed' });
   } catch (err) {
@@ -196,15 +238,23 @@ router.put('/profile', protect, async (req, res) => {
     const user = await User.findById(req.user._id);
 
     if (user) {
-      user.name = req.body.name || user.name;
-      user.batch = req.body.batch || user.batch;
-      user.department = req.body.department || user.department;
+      const updateData = {
+        name: req.body.name || user.name,
+        batch: req.body.batch || user.batch,
+        department: req.body.department || user.department,
+      };
       
       if (req.body.password) {
-        user.password = req.body.password;
+        const bcrypt = require('bcryptjs');
+        const salt = await bcrypt.genSalt(10);
+        updateData.password = await bcrypt.hash(req.body.password, salt);
       }
 
-      const updatedUser = await user.save();
+      const updatedUser = await User.findByIdAndUpdate(
+        req.user._id,
+        updateData,
+        { new: true, runValidators: false }
+      );
 
       res.json({
         _id: updatedUser._id,
@@ -285,6 +335,23 @@ router.post('/google', async (req, res) => {
   } catch (error) {
     console.error(error);
     res.status(401).json({ message: 'Google authentication failed' });
+  }
+});
+
+// Get User Bookmarks
+router.get('/bookmarks', protect, async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).populate({
+      path: 'bookmarks',
+      populate: { path: 'contributor', select: 'name email batch department' }
+    });
+    
+    if (!user) return res.status(404).json({ message: 'User not found' });
+    
+    // Return them in the { files: [...] } format to match GenericFileList expectations
+    res.json({ files: user.bookmarks });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
   }
 });
 

@@ -490,4 +490,39 @@ router.delete('/comments/:id', protect, async (req, res) => {
   }
 });
 
+// --- EVENTS ---
+
+// Get all events
+router.get('/events', async (req, res) => {
+  try {
+    const Event = require('../models/Event');
+    const events = await Event.find().sort({ createdAt: -1 });
+    res.json(events);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// Create event
+router.post('/events', protect, async (req, res) => {
+  try {
+    const { title, time, icon } = req.body;
+    
+    if (!['System Root', 'Admin', 'SuperAdmin', 'Moderator'].includes(req.user.role)) {
+      return res.status(403).json({ message: 'Not authorized to create events' });
+    }
+
+    const Event = require('../models/Event');
+    const event = await Event.create({
+      title,
+      time,
+      icon,
+      creator: req.user._id
+    });
+    res.status(201).json(event);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
 module.exports = router;

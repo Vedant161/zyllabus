@@ -1,183 +1,247 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { AlignLeft, Link as LinkIcon, Image as ImageIcon } from 'lucide-react';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import { ArrowLeft, Paperclip, Save, Send, Link as LinkIcon } from 'lucide-react';
 import api from '../../services/api';
+import { useToast } from '../../context/ToastContext';
+import PageHeader from '../../components/ui/PageHeader';
+import RichTextEditor from '../../components/ui/RichTextEditor';
+import { COMMUNITY_CATEGORIES } from './components/CommunityCategories';
+
+const DRAFT_KEY = 'zyllabus-post-draft';
+
 const PostCreate = () => {
-  const { communityName } = useParams();
+  const { communityName = 'general' } = useParams();
   const navigate = useNavigate();
+  const { toast } = useToast();
+
   const [community, setCommunity] = useState(null);
-  
-  const [postType, setPostType] = useState('text'); // text, link, media
+  const [communities, setCommunities] = useState([]);
+  const [postType, setPostType] = useState('text');
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
+  const [category, setCategory] = useState('Study Help');
+  const [tags, setTags] = useState('');
   const [linkUrl, setLinkUrl] = useState('');
   const [fileToUpload, setFileToUpload] = useState(null);
-  
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
 
   useEffect(() => {
-    // Fetch community to get its ID
-    const fetchCommunity = async () => {
+    const draft = localStorage.getItem(DRAFT_KEY);
+    if (draft) {
       try {
-        const res = await api.get(`/forum/communities/${communityName}`);
-        setCommunity(res.data);
-      } catch (err) {
-        setError('Community not found');
-      }
-    };
-    fetchCommunity();
+        const parsed = JSON.parse(draft);
+        if (parsed.title) setTitle(parsed.title);
+        if (parsed.body) setBody(parsed.body);
+        if (parsed.category) setCategory(parsed.category);
+        if (parsed.tags) setTags(parsed.tags);
+      } catch {}
+    }
+
+    api.get(`/forum/communities/${communityName}`)
+      .then((res) => setCommunity(res.data))
+      .catch(() => {});
+
+    api.get('/forum/communities')
+      .then((res) => {
+        const list = res.data || [];
+        setCommunities(list);
+        if (!community && list.length > 0) setCommunity(list[0]);
+      })
+      .catch(() => {});
   }, [communityName]);
 
-  const handleFileChange = (e) => {
-    setFileToUpload(e.target.files[0]);
+  const handleSaveDraft = () => {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({ title, body, category, tags }));
+    toast('Draft saved locally', 'info');
   };
 
   const uploadToS3 = async (file) => {
-    const res = await api.get(`/s3/presigned-url?fileName=${encodeURIComponent(file.name)}&fileType=${encodeURIComponent(file.type)}&folder=forum_media`);
+    const res = await api.get(
+      `/s3/presigned-url?fileName=${encodeURIComponent(file.name)}&fileType=${encodeURIComponent(file.type)}&folder=forum_media`
+    );
     const { presignedUrl, publicUrl } = res.data;
-
     const uploadRes = await fetch(presignedUrl, {
       method: 'PUT',
-      headers: {
-        'Content-Type': file.type,
-      },
-      body: file
+      headers: { 'Content-Type': file.type },
+      body: file,
     });
-
-    if (!uploadRes.ok) {
-      throw new Error('Failed to upload file to S3');
-    }
-
+    if (!uploadRes.ok) throw new Error('Failed to upload attachment');
     return publicUrl;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!community) return;
+    if (!title.trim()) {
+      toast('Please enter a discussion title', 'warning');
+      return;
+    }
 
     setLoading(true);
-    setError('');
-
     try {
       let uploadedMediaUrl = '';
-
-      if (postType === 'media') {
-        if (!fileToUpload) throw new Error('Please select an image/file');
+      if (fileToUpload) {
         uploadedMediaUrl = await uploadToS3(fileToUpload);
       }
 
+      const targetCommunityId = community?._id || communities[0]?._id;
       const payload = {
-        communityId: community._id,
-        title,
+        communityId: targetCommunityId,
+        title: title.trim(),
         body: postType !== 'link' ? body : '',
-        type: postType,
+        category,
+        tags: tags.split(',').map((t) => t.trim()).filter(Boolean),
+        type: uploadedMediaUrl ? 'media' : postType,
         linkUrl: postType === 'link' ? linkUrl : '',
-        mediaUrl: uploadedMediaUrl
+        mediaUrl: uploadedMediaUrl,
       };
 
       const res = await api.post('/forum/posts', payload);
-      navigate(`/forum/c/${community.name}/p/${res.data._id}`);
+      localStorage.removeItem(DRAFT_KEY);
+      toast('Discussion published!', 'success');
+      navigate(`/forum/c/${community?.name || communityName}/p/${res.data._id}`);
     } catch (err) {
-      setError(err.response?.data?.message || err.message || 'Failed to create post');
+      toast(err.response?.data?.message || err.message || 'Failed to publish discussion', 'error');
     } finally {
       setLoading(false);
     }
   };
 
-  if (!community && !error) return <div style={{ paddingTop: '8rem', textAlign: 'center', color: 'var(--text-muted)' }}>Loading...</div>;
-  if (error && !community) return <div style={{ paddingTop: '8rem', textAlign: 'center', color: '#ef4444' }}>{error}</div>;
-
   return (
-    <div style={{ paddingTop: '6rem', paddingBottom: '6rem', minHeight: '100vh', background: 'var(--bg-main)' }}>
-      <div className="container" style={{ maxWidth: '800px' }}>
-        <h1 style={{ fontSize: '1.8rem', fontWeight: '800', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          Create a post in <span style={{ color: 'var(--primary-color)' }}>c/{community.name}</span>
-        </h1>
+    <div className="main-content" style={{ maxWidth: 820 }}>
+      <div style={{ marginBottom: '1rem' }}>
+        <Link to="/forum" className="zy-btn zy-btn-ghost zy-btn-sm" style={{ paddingLeft: 0 }}>
+          <ArrowLeft size={16} /> Back to Common Room
+        </Link>
+      </div>
 
-        <div className="card" style={{ padding: '0', overflow: 'hidden' }}>
-          {/* Tabs */}
-          <div style={{ display: 'flex', borderBottom: '1px solid var(--glass-border)' }}>
-            <button 
-              type="button"
-              onClick={() => setPostType('text')}
-              style={{ flex: 1, padding: '1rem', background: postType === 'text' ? 'var(--bg-glass-strong)' : 'transparent', border: 'none', borderBottom: postType === 'text' ? '2px solid var(--primary-color)' : '2px solid transparent', color: postType === 'text' ? 'var(--primary-color)' : 'var(--text-muted)', fontWeight: 'bold', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', cursor: 'pointer' }}
-            >
-              <AlignLeft size={18} /> Post
-            </button>
-            <button 
-              type="button"
-              onClick={() => setPostType('media')}
-              style={{ flex: 1, padding: '1rem', background: postType === 'media' ? 'var(--bg-glass-strong)' : 'transparent', border: 'none', borderBottom: postType === 'media' ? '2px solid var(--primary-color)' : '2px solid transparent', color: postType === 'media' ? 'var(--primary-color)' : 'var(--text-muted)', fontWeight: 'bold', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', cursor: 'pointer' }}
-            >
-              <ImageIcon size={18} /> Image & Video
-            </button>
-            <button 
-              type="button"
-              onClick={() => setPostType('link')}
-              style={{ flex: 1, padding: '1rem', background: postType === 'link' ? 'var(--bg-glass-strong)' : 'transparent', border: 'none', borderBottom: postType === 'link' ? '2px solid var(--primary-color)' : '2px solid transparent', color: postType === 'link' ? 'var(--primary-color)' : 'var(--text-muted)', fontWeight: 'bold', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', cursor: 'pointer' }}
-            >
-              <LinkIcon size={18} /> Link
-            </button>
+      <PageHeader
+        title="Start a Discussion"
+        description="Ask a question, share insights, or start a study thread with your peers."
+      />
+
+      <form onSubmit={handleSubmit} className="zy-card" style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
+        <div className="zy-grid-2">
+          <div className="input-group" style={{ marginBottom: 0 }}>
+            <label className="input-label">Category</label>
+            <select className="zy-select" value={category} onChange={(e) => setCategory(e.target.value)}>
+              {COMMUNITY_CATEGORIES.filter((c) => c !== 'All Discussions').map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
           </div>
 
-          <form onSubmit={handleSubmit} style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            {error && <div style={{ color: '#ef4444', padding: '0.75rem', background: 'rgba(239, 68, 68, 0.1)', borderRadius: '8px' }}>{error}</div>}
-
-            <div>
-              <input 
-                type="text" 
-                required 
-                maxLength={300}
-                placeholder="Title" 
-                className="input-field" 
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                style={{ width: '100%', boxSizing: 'border-box', fontWeight: 'bold', fontSize: '1.1rem' }}
-              />
-            </div>
-
-            {(postType === 'text' || postType === 'media') && (
-              <div>
-                <textarea 
-                  placeholder="Text (optional)"
-                  className="input-field"
-                  value={body}
-                  onChange={(e) => setBody(e.target.value)}
-                  style={{ width: '100%', minHeight: '150px', resize: 'vertical', boxSizing: 'border-box' }}
-                />
-              </div>
-            )}
-
-            {postType === 'link' && (
-              <div>
-                <input 
-                  type="url" 
-                  required 
-                  placeholder="Url" 
-                  className="input-field" 
-                  value={linkUrl}
-                  onChange={(e) => setLinkUrl(e.target.value)}
-                  style={{ width: '100%', boxSizing: 'border-box' }}
-                />
-              </div>
-            )}
-
-            {postType === 'media' && (
-              <div style={{ border: '1px dashed var(--glass-border)', padding: '2rem', borderRadius: '12px', textAlign: 'center' }}>
-                <input type="file" required onChange={handleFileChange} accept="image/*,video/*" style={{ color: 'var(--text-primary)' }} />
-              </div>
-            )}
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1rem' }}>
-              <button type="button" onClick={() => navigate(-1)} className="btn btn-secondary">Cancel</button>
-              <button type="submit" disabled={loading || !title} className="btn btn-primary">
-                {loading ? 'Posting...' : 'Post'}
-              </button>
-            </div>
-          </form>
+          <div className="input-group" style={{ marginBottom: 0 }}>
+            <label className="input-label">Community</label>
+            <select
+              className="zy-select"
+              value={community?._id || ''}
+              onChange={(e) => setCommunity(communities.find((c) => c._id === e.target.value) || null)}
+            >
+              {communities.map((c) => (
+                <option key={c._id} value={c._id}>{c.displayName || c.name}</option>
+              ))}
+            </select>
+          </div>
         </div>
-      </div>
+
+        <div className="input-group" style={{ marginBottom: 0 }}>
+          <label className="input-label">Discussion Title</label>
+          <input
+            type="text"
+            className="zy-input"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="e.g., Best strategy for DBMS normalization & indexing questions?"
+            required
+          />
+        </div>
+
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <button
+            type="button"
+            className={`zy-btn zy-btn-sm ${postType === 'text' ? 'zy-btn-soft' : 'zy-btn-secondary'}`}
+            onClick={() => setPostType('text')}
+          >
+            Rich Text
+          </button>
+          <button
+            type="button"
+            className={`zy-btn zy-btn-sm ${postType === 'link' ? 'zy-btn-soft' : 'zy-btn-secondary'}`}
+            onClick={() => setPostType('link')}
+          >
+            <LinkIcon size={14} /> Link
+          </button>
+        </div>
+
+        {postType === 'link' ? (
+          <div className="input-group" style={{ marginBottom: 0 }}>
+            <label className="input-label">Reference URL</label>
+            <input
+              type="url"
+              className="zy-input"
+              value={linkUrl}
+              onChange={(e) => setLinkUrl(e.target.value)}
+              placeholder="https://..."
+              required
+            />
+          </div>
+        ) : (
+          <div className="input-group" style={{ marginBottom: 0 }}>
+            <label className="input-label">Content</label>
+            <RichTextEditor
+              value={body}
+              onChange={setBody}
+              placeholder="Explain your question or share your notes..."
+              minHeight={210}
+            />
+          </div>
+        )}
+
+        <div className="zy-grid-2">
+          <div className="input-group" style={{ marginBottom: 0 }}>
+            <label className="input-label">Tags (comma separated)</label>
+            <input
+              type="text"
+              className="zy-input"
+              value={tags}
+              onChange={(e) => setTags(e.target.value)}
+              placeholder="e.g., dbms, exams, sem6"
+            />
+          </div>
+
+          <div className="input-group" style={{ marginBottom: 0 }}>
+            <label className="input-label">Optional Attachment</label>
+            <label
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                padding: '0.55rem 0.85rem',
+                border: '1px dashed var(--border-strong)',
+                borderRadius: 'var(--radius-sm)',
+                cursor: 'pointer',
+                fontSize: '0.84rem',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              <Paperclip size={15} />
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {fileToUpload ? fileToUpload.name : 'Attach image or PDF'}
+              </span>
+              <input type="file" hidden onChange={(e) => setFileToUpload(e.target.files[0] || null)} />
+            </label>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', paddingTop: '0.5rem', borderTop: '1px solid var(--border)' }}>
+          <button type="button" className="zy-btn zy-btn-secondary" onClick={handleSaveDraft}>
+            <Save size={15} /> Save Draft
+          </button>
+          <button type="submit" className="zy-btn zy-btn-primary" disabled={loading}>
+            <Send size={15} /> {loading ? 'Publishing...' : 'Publish Discussion'}
+          </button>
+        </div>
+      </form>
     </div>
   );
 };

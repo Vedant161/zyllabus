@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Loader, ArrowUp, ArrowDown, MessageSquare, ExternalLink, Image as ImageIcon, CornerDownRight, MinusSquare, PlusSquare, Pin, Lock, Edit3 } from 'lucide-react';
+import { Loader, ChevronUp, ChevronDown, MessageSquare, ExternalLink, Image as ImageIcon, CornerDownRight, MinusSquare, PlusSquare, Pin, Lock, Edit3, Share, Bookmark, MoreHorizontal } from 'lucide-react';
 import api from '../../services/api';
 import ForumLayout from './ForumLayout';
 
@@ -66,29 +66,22 @@ const CommentItem = ({ comment, allComments, onReplySubmit }) => {
     }
   };
 
+  const authorAvatar = comment.author?.avatar || 'https://randomuser.me/api/portraits/lego/1.jpg';
+
   return (
-    <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem', paddingLeft: comment.parentComment ? '0.5rem' : '0' }}>
-      {/* Left threading line */}
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', cursor: 'pointer', opacity: isCollapsed ? 0.6 : 1 }} onClick={() => setIsCollapsed(!isCollapsed)}>
-        <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: 'var(--primary-light)', color: 'var(--primary-color)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 'bold' }}>
-          {comment.author?.name ? comment.author.name.charAt(0) : '?'}
-        </div>
-        {!isCollapsed && childComments.length > 0 && (
-          <div 
-            className="thread-line"
-            style={{ width: '2px', background: 'var(--glass-border-focus)', flex: 1, minHeight: '30px', marginTop: '0.5rem', transition: 'var(--transition)' }}
-            onMouseEnter={(e) => e.target.style.background = 'var(--primary-color)'}
-            onMouseLeave={(e) => e.target.style.background = 'var(--glass-border-focus)'}
-          ></div>
-        )}
+    <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.25rem', paddingLeft: comment.parentComment ? '2rem' : '0' }}>
+      
+      {/* Flattened comment threading style (no harsh vertical line) */}
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <img src={authorAvatar} alt="avatar" style={{ width: '28px', height: '28px', borderRadius: '50%', cursor: 'pointer', opacity: isCollapsed ? 0.6 : 1 }} onClick={() => setIsCollapsed(!isCollapsed)} />
       </div>
 
       <div style={{ flex: 1 }}>
-        <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <span style={{ color: 'var(--text-primary)', fontWeight: 'bold' }}>{comment.author?.name || '[deleted]'}</span>
+        <div style={{ fontSize: '0.85rem', color: '#64748B', marginBottom: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <span style={{ color: '#1E293B', fontWeight: '700' }}>{comment.author?.name || '[deleted]'}</span>
           <span>•</span>
           <span>{getRelativeTime(comment.createdAt)}</span>
-          <button onClick={() => setIsCollapsed(!isCollapsed)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center', padding: 0 }}>
+          <button onClick={() => setIsCollapsed(!isCollapsed)} style={{ background: 'none', border: 'none', color: '#94A3B8', cursor: 'pointer', display: 'flex', alignItems: 'center', padding: 0 }}>
             {isCollapsed ? <PlusSquare size={14} /> : <MinusSquare size={14} />}
           </button>
         </div>
@@ -99,58 +92,61 @@ const CommentItem = ({ comment, allComments, onReplySubmit }) => {
               <form onSubmit={submitEdit} style={{ marginBottom: '0.5rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                 <textarea 
                   value={editInput} onChange={(e) => setEditInput(e.target.value)}
-                  className="input-field" style={{ minHeight: '60px', resize: 'vertical', fontSize: '0.9rem', padding: '0.5rem' }} autoFocus
+                  style={{ minHeight: '60px', resize: 'vertical', fontSize: '0.9rem', padding: '0.75rem', borderRadius: '8px', border: '1px solid #E2E8F0', width: '100%' }} autoFocus
                 />
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <button type="submit" disabled={!editInput.trim()} className="btn btn-primary" style={{ padding: '0.2rem 0.6rem', fontSize: '0.75rem' }}>Save</button>
-                  <button type="button" onClick={() => setIsEditing(false)} className="btn btn-secondary" style={{ padding: '0.2rem 0.6rem', fontSize: '0.75rem' }}>Cancel</button>
+                  <button type="submit" disabled={!editInput.trim()} style={{ padding: '0.3rem 0.8rem', background: '#2563EB', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8rem', cursor: 'pointer' }}>Save</button>
+                  <button type="button" onClick={() => setIsEditing(false)} style={{ padding: '0.3rem 0.8rem', background: '#F1F5F9', color: '#475569', border: 'none', borderRadius: '6px', fontSize: '0.8rem', cursor: 'pointer' }}>Cancel</button>
                 </div>
               </form>
             ) : (
-              <p style={{ margin: '0 0 0.5rem 0', color: 'var(--text-primary)', fontSize: '0.95rem', lineHeight: '1.5', whiteSpace: 'pre-wrap' }}>
+              <p style={{ margin: '0 0 0.75rem 0', color: '#334155', fontSize: '0.95rem', lineHeight: '1.5', whiteSpace: 'pre-wrap' }}>
                 {localBody}
               </p>
             )}
             
+            {/* Horizontal Vote/Action bar for comments */}
             <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-              <button onClick={() => handleVote('upvote')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: hasUpvoted ? 'var(--primary-color)' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                <ArrowUp size={16} />
-              </button>
-              <span style={{ fontSize: '0.85rem', fontWeight: 'bold', color: hasUpvoted ? 'var(--primary-color)' : hasDownvoted ? '#ef4444' : 'var(--text-primary)' }}>
-                {localScore}
-              </span>
-              <button onClick={() => handleVote('downvote')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: hasDownvoted ? '#ef4444' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                <ArrowDown size={16} />
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
+                <button onClick={() => handleVote('upvote')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: hasUpvoted ? '#EF4444' : '#94A3B8', display: 'flex', alignItems: 'center', padding: '0.2rem' }}>
+                  <ChevronUp size={18} strokeWidth={hasUpvoted ? 3 : 2} />
+                </button>
+                <span style={{ fontSize: '0.85rem', fontWeight: '700', color: hasUpvoted ? '#EF4444' : hasDownvoted ? '#3B82F6' : '#64748B' }}>
+                  {localScore}
+                </span>
+                <button onClick={() => handleVote('downvote')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: hasDownvoted ? '#3B82F6' : '#94A3B8', display: 'flex', alignItems: 'center', padding: '0.2rem' }}>
+                  <ChevronDown size={18} strokeWidth={hasDownvoted ? 3 : 2} />
+                </button>
+              </div>
               
-              <button onClick={() => setIsReplying(!isReplying)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '0.25rem', marginLeft: '0.5rem' }}>
+              <button onClick={() => setIsReplying(!isReplying)} style={{ background: 'none', border: 'none', color: '#64748B', cursor: 'pointer', fontSize: '0.85rem', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
                 <MessageSquare size={14} /> Reply
               </button>
               
               {isAuthor && !isEditing && (
-                <button onClick={() => setIsEditing(true)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 'bold', display: 'flex', alignItems: 'center' }}>
-                  Edit
+                <button onClick={() => setIsEditing(true)} style={{ background: 'none', border: 'none', color: '#64748B', cursor: 'pointer', fontSize: '0.85rem', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                  <Edit3 size={14} /> Edit
                 </button>
               )}
             </div>
 
             {isReplying && (
-              <form onSubmit={submitReply} style={{ marginTop: '0.5rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <form onSubmit={submitReply} style={{ marginTop: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                 <textarea 
                   value={replyBody} onChange={(e) => setReplyBody(e.target.value)}
-                  placeholder="What are your thoughts?" className="input-field"
-                  style={{ minHeight: '80px', resize: 'vertical' }} autoFocus
+                  placeholder="What are your thoughts?"
+                  style={{ minHeight: '80px', resize: 'vertical', width: '100%', padding: '0.75rem', borderRadius: '8px', border: '1px solid #E2E8F0', fontSize: '0.9rem' }} autoFocus
                 />
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
-                  <button type="button" onClick={() => setIsReplying(false)} className="btn btn-secondary" style={{ padding: '0.25rem 0.75rem', fontSize: '0.8rem' }}>Cancel</button>
-                  <button type="submit" disabled={!replyBody.trim()} className="btn btn-primary" style={{ padding: '0.25rem 0.75rem', fontSize: '0.8rem' }}>Reply</button>
+                  <button type="button" onClick={() => setIsReplying(false)} style={{ padding: '0.4rem 1rem', background: '#F1F5F9', color: '#475569', border: 'none', borderRadius: '6px', fontSize: '0.85rem', fontWeight: '600', cursor: 'pointer' }}>Cancel</button>
+                  <button type="submit" disabled={!replyBody.trim()} style={{ padding: '0.4rem 1rem', background: '#2563EB', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.85rem', fontWeight: '600', cursor: 'pointer' }}>Reply</button>
                 </div>
               </form>
             )}
 
             {/* Render children recursively */}
             {childComments.length > 0 && (
-              <div style={{ marginTop: '0.5rem', paddingLeft: '1rem', borderLeft: '1px solid var(--glass-border-focus)' }}>
+              <div style={{ marginTop: '0.5rem', borderLeft: '1px solid #F1F5F9' }}>
                 {childComments.map(child => (
                   <CommentItem key={child._id} comment={child} allComments={allComments} onReplySubmit={onReplySubmit} />
                 ))}
@@ -244,139 +240,187 @@ const PostView = () => {
     submitComment(commentBody);
     setCommentBody('');
   };
+  
+  const getRelativeTime = (dateString) => {
+    const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+    const daysDifference = Math.round((new Date(dateString) - new Date()) / (1000 * 60 * 60 * 24));
+    if (daysDifference === 0) return 'today';
+    return rtf.format(-daysDifference, 'day');
+  };
 
-  if (loading) return <div style={{ paddingTop: '8rem', textAlign: 'center', color: 'var(--text-muted)' }}><Loader className="spin" /> Loading Post...</div>;
-  if (!post) return <div style={{ paddingTop: '8rem', textAlign: 'center', color: '#ef4444' }}>Post not found.</div>;
+  const getTagColor = (tag) => {
+    const lowerTag = (tag || '').toLowerCase();
+    if (lowerTag.includes('announcement') || lowerTag.includes('resource')) return '#10b981';
+    if (lowerTag.includes('question')) return '#3b82f6';
+    if (lowerTag.includes('discussion')) return '#8b5cf6';
+    return '#878A8C';
+  };
+
+  if (loading) return <div style={{ paddingTop: '8rem', textAlign: 'center', color: '#64748B' }}><Loader className="spin" /> Loading Post...</div>;
+  if (!post) return <div style={{ paddingTop: '8rem', textAlign: 'center', color: '#EF4444' }}>Post not found.</div>;
 
   const hasUpvoted = currentUserId && post.upvotes.includes(currentUserId);
   const hasDownvoted = currentUserId && post.downvotes.includes(currentUserId);
+  const authorAvatar = post.author?.avatar || 'https://randomuser.me/api/portraits/lego/1.jpg';
 
   // Top level comments only
   const rootComments = comments.filter(c => !c.parentComment);
 
   return (
     <ForumLayout>
-      <div className="card" style={{ display: 'flex', gap: '1rem', padding: '1.5rem', marginBottom: '2rem' }}>
-        {/* Voting Sidebar */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.25rem', width: '40px' }}>
-          <button onClick={() => handlePostVote('upvote')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: hasUpvoted ? 'var(--primary-color)' : 'var(--text-muted)' }}>
-            <ArrowUp size={24} />
-          </button>
-          <span style={{ fontWeight: 'bold', fontSize: '1rem', color: hasUpvoted ? 'var(--primary-color)' : hasDownvoted ? '#ef4444' : 'var(--text-primary)' }}>
-            {post.score}
-          </span>
-          <button onClick={() => handlePostVote('downvote')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: hasDownvoted ? '#ef4444' : 'var(--text-muted)' }}>
-            <ArrowDown size={24} />
+      <div style={{ backgroundColor: '#FFFFFF', borderRadius: '12px', padding: '1.5rem', marginBottom: '1.5rem', border: '1px solid #E2E8F0' }}>
+        
+        {/* Header Info - Flat Layout */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', fontSize: '0.85rem', color: '#64748B' }}>
+            {post.community && (
+              <>
+                <Link to={`/forum/c/${post.community.name}`} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontWeight: '700', color: '#1E293B', textDecoration: 'none' }}>
+                  c/{post.community.name}
+                </Link>
+                <span>•</span>
+              </>
+            )}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <img src={authorAvatar} alt="author" style={{ width: '24px', height: '24px', borderRadius: '50%' }} />
+              <span style={{ fontWeight: '600', color: '#334155' }}>{post.author?.name || 'Unknown'}</span>
+            </div>
+            <span>•</span>
+            <span>{getRelativeTime(post.createdAt)}</span>
+            
+            {post.isPinned && <Pin size={14} color="#10B981" style={{ marginLeft: '0.25rem' }} />}
+            {post.isLocked && <Lock size={14} color="#EF4444" style={{ marginLeft: '0.25rem' }} />}
+          </div>
+          <button style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94A3B8' }}>
+            <MoreHorizontal size={20} />
           </button>
         </div>
 
+        {/* Title */}
+        <h1 style={{ margin: '0 0 1rem 0', fontSize: '1.5rem', fontWeight: '800', color: '#0F172A', display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', lineHeight: '1.3' }}>
+          {post.title}
+          {post.tag && (
+            <span style={{ fontSize: '0.75rem', background: getTagColor(post.tag), color: 'white', padding: '0.2rem 0.6rem', borderRadius: '12px', fontWeight: '600', letterSpacing: '0.5px' }}>
+              {post.tag}
+            </span>
+          )}
+        </h1>
+
+        {/* Mod Tools */}
+        {post.community && currentUserId && (post.community.creator === currentUserId) && (
+          <div style={{ marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem', background: '#F8FAFC', padding: '0.75rem 1rem', borderRadius: '8px', border: '1px solid #F1F5F9' }}>
+            <span style={{ fontSize: '0.8rem', fontWeight: '700', color: '#64748B' }}>MOD TOOLS:</span>
+            
+            {editingTag ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <input 
+                  type="text" 
+                  value={tagInput} 
+                  onChange={(e) => setTagInput(e.target.value)} 
+                  placeholder="Tag Name" 
+                  style={{ padding: '0.3rem 0.6rem', margin: 0, fontSize: '0.8rem', width: '120px', borderRadius: '6px', border: '1px solid #E2E8F0' }} 
+                />
+                <button onClick={handleSetTag} style={{ padding: '0.3rem 0.8rem', background: '#2563EB', color: 'white', border: 'none', borderRadius: '6px', fontSize: '0.8rem', fontWeight: '600', cursor: 'pointer' }}>Save</button>
+                <button onClick={() => setEditingTag(false)} style={{ padding: '0.3rem 0.8rem', background: '#F1F5F9', color: '#475569', border: 'none', borderRadius: '6px', fontSize: '0.8rem', fontWeight: '600', cursor: 'pointer' }}>Cancel</button>
+              </div>
+            ) : (
+              <button onClick={() => { setTagInput(post.tag || ''); setEditingTag(true); }} style={{ padding: '0.4rem 0.8rem', background: '#FFFFFF', color: '#334155', border: '1px solid #E2E8F0', borderRadius: '6px', fontSize: '0.8rem', fontWeight: '600', cursor: 'pointer' }}>
+                {post.tag ? 'Edit Tag' : 'Add Tag'}
+              </button>
+            )}
+            
+            <button onClick={() => handleModAction('pin')} style={{ padding: '0.4rem 0.8rem', background: '#FFFFFF', color: '#334155', border: '1px solid #E2E8F0', borderRadius: '6px', fontSize: '0.8rem', fontWeight: '600', cursor: 'pointer' }}>
+              {post.isPinned ? 'Unpin Post' : 'Pin Post'}
+            </button>
+            <button onClick={() => handleModAction('lock')} style={{ padding: '0.4rem 0.8rem', background: '#FFFFFF', color: post.isLocked ? '#10B981' : '#EF4444', border: '1px solid #E2E8F0', borderRadius: '6px', fontSize: '0.8rem', fontWeight: '600', cursor: 'pointer' }}>
+              {post.isLocked ? 'Unlock Comments' : 'Lock Comments'}
+            </button>
+          </div>
+        )}
+
         {/* Content */}
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            {post.community && (
-              <Link to={`/forum/c/${post.community.name}`} style={{ fontWeight: 'bold', color: 'var(--text-primary)', textDecoration: 'none' }}>
-                c/{post.community.name}
-              </Link>
+        {(post.type === 'text' || post.type === 'media' || !post.type) && post.body && (
+          <div style={{ color: '#334155', fontSize: '1rem', lineHeight: '1.6', whiteSpace: 'pre-wrap', marginBottom: '1.25rem' }}>
+            {post.body}
+          </div>
+        )}
+
+        {/* External Link */}
+        {post.type === 'link' && post.linkUrl && (
+          <a href={post.linkUrl} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', marginBottom: '1.25rem', padding: '1rem', width: '100%', background: '#EFF6FF', color: '#2563EB', textDecoration: 'none', borderRadius: '8px', fontWeight: '600' }}>
+            <ExternalLink size={18} /> Open Link
+          </a>
+        )}
+
+        {/* Media */}
+        {post.type === 'media' && post.mediaUrl && (
+          <div style={{ marginBottom: '1.25rem', borderRadius: '8px', overflow: 'hidden', border: '1px solid #E2E8F0' }}>
+            {post.mediaUrl.match(/\.(jpeg|jpg|gif|png)$/) != null ? (
+              <img src={post.mediaUrl} alt="Post media" style={{ width: '100%', objectFit: 'contain', background: '#F8FAFC' }} />
+            ) : (
+              <a href={post.mediaUrl} target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '2rem', background: '#F8FAFC', color: '#1E293B', textDecoration: 'none', fontWeight: '600' }}>
+                <ImageIcon size={24} /> View Attached File
+              </a>
             )}
-            <span>•</span>
-            <span>Posted by {post.author?.name || 'Unknown'}</span>
+          </div>
+        )}
+
+        {/* Action Row - Horizontal bottom */}
+        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', borderTop: '1px solid #F1F5F9', paddingTop: '1.25rem' }}>
+          {/* Voting Box */}
+          <div style={{ display: 'flex', alignItems: 'center', background: '#F1F5F9', borderRadius: '99px', padding: '0.2rem 0.5rem' }}>
+            <button 
+              onClick={() => handlePostVote('upvote')}
+              style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: hasUpvoted ? '#EF4444' : '#64748B', display: 'flex', alignItems: 'center', padding: '0.25rem' }}
+            >
+              <ChevronUp size={20} strokeWidth={hasUpvoted ? 3 : 2} />
+            </button>
+            <span style={{ fontWeight: '700', fontSize: '0.9rem', color: hasUpvoted ? '#EF4444' : hasDownvoted ? '#3B82F6' : '#1E293B', padding: '0 0.5rem' }}>
+              {post.score}
+            </span>
+            <button 
+              onClick={() => handlePostVote('downvote')}
+              style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: hasDownvoted ? '#3B82F6' : '#64748B', display: 'flex', alignItems: 'center', padding: '0.25rem' }}
+            >
+              <ChevronDown size={20} strokeWidth={hasDownvoted ? 3 : 2} />
+            </button>
           </div>
 
-            <h1 style={{ margin: '0.5rem 0', fontSize: '1.5rem', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-              {post.title}
-              {post.tag && (
-                <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', background: 'var(--primary-color)', color: 'white', padding: '0.2rem 0.6rem', borderRadius: '12px', fontWeight: 'bold' }}>
-                  {post.tag}
-                </span>
-              )}
-              {post.isPinned && <Pin size={20} color="var(--status-warning)" />}
-              {post.isLocked && <Lock size={20} color="var(--status-error)" />}
-            </h1>
-            
-            {post.community && currentUserId && (post.community.creator === currentUserId) && (
-              <div style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-glass-strong)', padding: '0.5rem 1rem', borderRadius: '12px' }}>
-                <span style={{ fontSize: '0.8rem', fontWeight: 'bold', color: 'var(--text-muted)' }}>MOD TOOLS:</span>
-                
-                {editingTag ? (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                    <input 
-                      type="text" 
-                      value={tagInput} 
-                      onChange={(e) => setTagInput(e.target.value)} 
-                      placeholder="Tag Name" 
-                      className="input-field" 
-                      style={{ padding: '0.2rem 0.5rem', margin: 0, fontSize: '0.8rem', width: '120px' }} 
-                    />
-                    <button onClick={handleSetTag} className="btn btn-primary" style={{ padding: '0.2rem 0.5rem', fontSize: '0.8rem' }}>Save</button>
-                    <button onClick={() => setEditingTag(false)} className="btn btn-secondary" style={{ padding: '0.2rem 0.5rem', fontSize: '0.8rem' }}>Cancel</button>
-                  </div>
-                ) : (
-                  <button onClick={() => { setTagInput(post.tag || ''); setEditingTag(true); }} className="btn btn-secondary" style={{ padding: '0.3rem 0.6rem', fontSize: '0.8rem' }}>
-                    {post.tag ? 'Edit Tag' : 'Add Tag'}
-                  </button>
-                )}
-                
-                <button onClick={() => handleModAction('pin')} className="btn btn-secondary" style={{ padding: '0.3rem 0.6rem', fontSize: '0.8rem' }}>
-                  {post.isPinned ? 'Unpin Post' : 'Pin Post'}
-                </button>
-                <button onClick={() => handleModAction('lock')} className="btn btn-secondary" style={{ padding: '0.3rem 0.6rem', fontSize: '0.8rem', color: post.isLocked ? 'var(--status-success)' : 'var(--status-error)' }}>
-                  {post.isLocked ? 'Unlock Comments' : 'Lock Comments'}
-                </button>
-              </div>
-            )}
-            
-            {(post.type === 'text' || post.type === 'media') && post.body && (
-              <div style={{ color: 'var(--text-primary)', fontSize: '1rem', lineHeight: '1.6', whiteSpace: 'pre-wrap', marginBottom: '0.5rem' }}>
-                {post.body}
-              </div>
-            )}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#64748B', fontSize: '0.9rem', padding: '0.4rem 0.75rem', borderRadius: '99px', fontWeight: '600' }}>
+            <MessageSquare size={18} /> {comments.length} Comments
+          </div>
 
-          {post.type === 'link' && post.linkUrl && (
-            <a href={post.linkUrl} target="_blank" rel="noreferrer" className="btn btn-secondary" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', marginTop: '0.5rem', padding: '1rem', width: '100%' }}>
-              <ExternalLink size={18} /> Open Link
-            </a>
-          )}
-
-          {post.type === 'media' && post.mediaUrl && (
-            <div style={{ marginTop: '0.75rem', borderRadius: '12px', overflow: 'hidden', border: '1px solid var(--glass-border)' }}>
-              {post.mediaUrl.match(/\.(jpeg|jpg|gif|png)$/) != null ? (
-                <img src={post.mediaUrl} alt="Post media" style={{ width: '100%', objectFit: 'contain', background: 'var(--bg-glass-strong)' }} />
-              ) : (
-                <a href={post.mediaUrl} target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '2rem', background: 'var(--bg-glass-strong)', color: 'var(--text-primary)', textDecoration: 'none' }}>
-                  <ImageIcon size={24} /> View Attached File
-                </a>
-              )}
-            </div>
-          )}
+          <button style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#64748B', fontSize: '0.9rem', padding: '0.4rem 0.75rem', borderRadius: '99px', border: 'none', background: 'transparent', cursor: 'pointer', fontWeight: '600' }}>
+            <Bookmark size={18} /> Save
+          </button>
           
-          <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><MessageSquare size={16} /> {comments.length} Comments</div>
-          </div>
+          <button style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#64748B', fontSize: '0.9rem', padding: '0.4rem 0.75rem', borderRadius: '99px', border: 'none', background: 'transparent', cursor: 'pointer', fontWeight: '600' }}>
+            <Share size={18} /> Share
+          </button>
         </div>
       </div>
 
       {/* Comment Box */}
       <div style={{ marginBottom: '2rem' }}>
         {post.isLocked ? (
-          <div className="card" style={{ padding: '1.5rem', textAlign: 'center', color: 'var(--status-error)', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
+          <div style={{ padding: '1.5rem', textAlign: 'center', color: '#EF4444', background: '#FEF2F2', border: '1px solid #FCA5A5', borderRadius: '12px' }}>
             <Lock size={24} style={{ marginBottom: '0.5rem' }} />
-            <p style={{ margin: 0, fontWeight: 'bold' }}>Comments are locked for this post.</p>
+            <p style={{ margin: 0, fontWeight: '700' }}>Comments are locked for this post.</p>
           </div>
         ) : (
           <>
-            <p style={{ color: 'var(--text-primary)', marginBottom: '0.5rem', fontSize: '0.9rem' }}>
+            <p style={{ color: '#1E293B', marginBottom: '0.5rem', fontSize: '0.9rem', fontWeight: '600' }}>
               Comment as {JSON.parse(localStorage.getItem('user'))?.name || 'User'}
             </p>
-            <form onSubmit={handleMainCommentSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            <form onSubmit={handleMainCommentSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <textarea 
                 value={commentBody}
                 onChange={(e) => setCommentBody(e.target.value)}
                 placeholder="What are your thoughts?"
-                className="input-field"
-                style={{ minHeight: '120px', resize: 'vertical' }}
+                style={{ width: '100%', minHeight: '120px', resize: 'vertical', padding: '1rem', borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '0.95rem' }}
               />
               <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                <button type="submit" disabled={!commentBody.trim()} className="btn btn-primary">Comment</button>
+                <button type="submit" disabled={!commentBody.trim()} style={{ padding: '0.5rem 1.5rem', background: '#2563EB', color: 'white', border: 'none', borderRadius: '8px', fontSize: '0.9rem', fontWeight: '700', cursor: 'pointer', opacity: !commentBody.trim() ? 0.6 : 1 }}>Comment</button>
               </div>
             </form>
           </>
@@ -386,7 +430,7 @@ const PostView = () => {
       {/* Comment List */}
       <div style={{ paddingTop: '1rem' }}>
         {rootComments.length === 0 ? (
-          <div style={{ textAlign: 'center', color: 'var(--text-muted)' }}>No comments yet.</div>
+          <div style={{ textAlign: 'center', color: '#94A3B8', fontWeight: '600' }}>No comments yet.</div>
         ) : (
           rootComments.map(comment => (
             <CommentItem key={comment._id} comment={comment} allComments={comments} onReplySubmit={submitComment} />

@@ -1,20 +1,13 @@
 import React from 'react';
-import ForumSidebar from './ForumSidebar';
 
 const ForumLayout = ({ children, rightSidebar }) => {
   return (
-    <div style={{ paddingTop: 'calc(var(--header-height) + 1.5rem)', minHeight: '100vh', background: 'var(--bg-main)' }}>
-      <div className="container" style={{ maxWidth: '1440px', display: 'flex', gap: '2rem', margin: '0 auto', padding: '0 1rem' }}>
+    <div style={{ paddingTop: '1.5rem', paddingBottom: '3rem', minHeight: '100vh', background: '#F8FAFC' }}>
+      <div className="container" style={{ maxWidth: '1200px', display: 'flex', gap: '2rem', margin: '0 auto', padding: '0 1.5rem' }}>
         
-        {/* Left Nav (Sticky) */}
-        <div style={{ width: '250px', flexShrink: 0, display: 'none' }} className="d-lg-block">
-          <div style={{ position: 'sticky', top: 'calc(var(--header-height) + 1.5rem)', maxHeight: 'calc(100vh - var(--header-height) - 3rem)', overflowY: 'auto' }}>
-            <ForumSidebar />
-          </div>
-        </div>
 
         {/* Center Main Content */}
-        <div style={{ flex: 1, minWidth: 0, maxWidth: rightSidebar ? 'calc(100% - 250px - 320px - 4rem)' : '100%' }}>
+        <div style={{ flex: 1, minWidth: 0, maxWidth: '100%' }}>
           {children}
         </div>
 

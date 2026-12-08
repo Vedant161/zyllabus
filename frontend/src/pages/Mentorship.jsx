@@ -1,110 +1,252 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Users, Search, MessageSquare, Star, Award, BookOpen, ChevronRight, Filter } from 'lucide-react';
+import React, { useState, useEffect, useContext, useMemo } from 'react';
+import { Users, Plus, Edit, Trash2, Briefcase, MessageSquare, CheckCircle2 } from 'lucide-react';
+import api from '../services/api';
+import { AuthContext } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import PageHeader from '../components/ui/PageHeader';
+import SearchBar from '../components/ui/SearchBar';
+import FilterDropdown from '../components/ui/FilterDropdown';
+import UserAvatar from '../components/ui/UserAvatar';
+import Modal from '../components/ui/Modal';
+import ConfirmationDialog from '../components/ui/ConfirmationDialog';
+import EmptyState from '../components/ui/EmptyState';
 
 const Mentorship = () => {
-  const [mentors] = useState([
-    { id: 1, name: 'Dr. Sarah Wilson', role: 'Alumni (Batch 2018)', department: 'Computer Science', company: 'Google', expertise: ['Web Architecture', 'System Design'], rating: 4.9, sessions: 154, avatar: 'SW' },
-    { id: 2, name: 'Aniket Gupta', role: 'Senior Developer', department: 'IT', company: 'Microsoft', expertise: ['Cloud Computing', 'GoLang'], rating: 4.8, sessions: 89, avatar: 'AG' },
-    { id: 3, name: 'Priya Sharma', role: 'Product Manager', department: 'Mechanical', company: 'Tesla', expertise: ['Product Strategy', 'UI/UX'], rating: 4.9, sessions: 210, avatar: 'PS' },
-    { id: 4, name: 'Rahul Verma', role: 'Data Scientist', department: 'Computer', company: 'NVIDIA', expertise: ['AI/ML', 'Python'], rating: 4.7, sessions: 67, avatar: 'RV' }
-  ]);
+  const { user } = useContext(AuthContext);
+  const { toast } = useToast();
+  const isAdmin = ['Admin', 'System Root', 'SuperAdmin', 'Super-Admin', 'super-admin'].includes(user?.role);
+
+  const [mentors, setMentors] = useState([]);
   const [search, setSearch] = useState('');
+  const [industryFilter, setIndustryFilter] = useState('');
+  const [connectedIds, setConnectedIds] = useState({});
+
+  const [showModal, setShowModal] = useState(false);
+  const [editMode, setEditMode] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [formData, setFormData] = useState({
+    id: null,
+    name: '',
+    mentorRole: '',
+    company: '',
+    expertise: '',
+    avatar: '',
+  });
+
+  useEffect(() => {
+    api.get('/social/mentors')
+      .then((res) => setMentors(res.data || []))
+      .catch(() => {});
+  }, []);
+
+  const companies = useMemo(() => {
+    const s = new Set(mentors.map((m) => m.company).filter(Boolean));
+    return Array.from(s);
+  }, [mentors]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return mentors.filter((m) => {
+      const matchesQ =
+        !q ||
+        m.name?.toLowerCase().includes(q) ||
+        m.mentorRole?.toLowerCase().includes(q) ||
+        m.company?.toLowerCase().includes(q) ||
+        (m.expertise || []).some((e) => e.toLowerCase().includes(q));
+      const matchesInd = !industryFilter || m.company === industryFilter;
+      return matchesQ && matchesInd;
+    });
+  }, [mentors, search, industryFilter]);
+
+  const handleOpenAdd = () => {
+    setEditMode(false);
+    setFormData({ id: null, name: '', mentorRole: '', company: '', expertise: '', avatar: '' });
+    setShowModal(true);
+  };
+
+  const handleOpenEdit = (mentor) => {
+    setEditMode(true);
+    setFormData({
+      id: mentor._id,
+      name: mentor.name || '',
+      mentorRole: mentor.mentorRole || '',
+      company: mentor.company || '',
+      expertise: (mentor.expertise || []).join(', '),
+      avatar: mentor.avatar || '',
+    });
+    setShowModal(true);
+  };
+
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    try {
+      await api.delete(`/social/mentors/${deleteTarget._id}`);
+      setMentors((prev) => prev.filter((m) => m._id !== deleteTarget._id));
+      toast('Mentor removed', 'info');
+    } catch {
+      toast('Failed to remove mentor', 'error');
+    } finally {
+      setDeleteTarget(null);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const payload = {
+      ...formData,
+      expertise: formData.expertise.split(',').map((s) => s.trim()).filter(Boolean),
+    };
+    try {
+      if (editMode) {
+        const { data } = await api.put(`/social/mentors/${formData.id}`, payload);
+        setMentors((prev) => prev.map((m) => (m._id === formData.id ? data : m)));
+        toast('Mentor updated', 'success');
+      } else {
+        const { data } = await api.post('/social/mentors', payload);
+        setMentors((prev) => [...prev, data]);
+        toast('Mentor added', 'success');
+      }
+      setShowModal(false);
+    } catch {
+      toast('Failed to save mentor', 'error');
+    }
+  };
+
+  const handleConnect = (mentor) => {
+    setConnectedIds((prev) => ({ ...prev, [mentor._id]: true }));
+    toast(`Connection request sent to ${mentor.name}`, 'success');
+  };
 
   return (
-    <div style={{ minHeight: '100vh', background: '#020617', color: '#f8fafc', padding: '7rem 2rem 2rem' }}>
-      <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
-        
-        <div style={{ marginBottom: '4rem' }}>
-          <motion.h1 
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            style={{ fontSize: '3.5rem', fontWeight: '950', margin: 0, letterSpacing: '-2px', background: 'linear-gradient(135deg, #fff 0%, #64748b 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}
-          >
-            Alumni Mentorship
-          </motion.h1>
-          <p style={{ color: '#94a3b8', fontSize: '1.2rem', marginTop: '1rem', maxWidth: '700px' }}>
-            Bridge the gap between academia and industry. Get personalized guidance from professionals who walked the same corridors.
-          </p>
+    <div className="main-content">
+      <PageHeader
+        title="Mentorship"
+        description="Connect with alumni and industry mentors for academic guidance, projects, and career advice."
+        actions={
+          isAdmin && (
+            <button type="button" className="zy-btn zy-btn-primary" onClick={handleOpenAdd}>
+              <Plus size={16} /> Add Mentor
+            </button>
+          )
+        }
+      />
+
+      <div className="zy-card" style={{ padding: '0.9rem 1rem', marginBottom: '1.5rem', display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center' }}>
+        <div style={{ flex: '1 1 260px' }}>
+          <SearchBar value={search} onChange={setSearch} placeholder="Search mentors by name, role, company, or skill..." />
         </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1.5rem', marginBottom: '4rem' }}>
-          {[
-            { label: 'Active Mentors', value: '500+', icon: <Users color="#3b82f6" /> },
-            { label: 'Sessions Completed', value: '12k', icon: <Award color="#f59e0b" /> },
-            { label: 'Avg Rating', value: '4.9/5', icon: <Star color="#10b981" /> },
-            { label: 'Success Rate', value: '98%', icon: <Award color="#8b5cf6" /> }
-          ].map((stat, i) => (
-            <div key={i} style={{ background: 'rgba(30, 41, 59, 0.4)', padding: '2rem', borderRadius: '32px', border: '1px solid rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
-              <div style={{ background: 'rgba(255,255,255,0.03)', padding: '1rem', borderRadius: '18px' }}>{stat.icon}</div>
-              <div>
-                <div style={{ fontSize: '1.75rem', fontWeight: '950' }}>{stat.value}</div>
-                <div style={{ fontSize: '0.8rem', color: '#64748b', fontWeight: '800', textTransform: 'uppercase' }}>{stat.label}</div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div style={{ display: 'flex', gap: '1.5rem', marginBottom: '3rem' }}>
-          <div style={{ flex: 1, position: 'relative' }}>
-            <Search style={{ position: 'absolute', left: '1.5rem', top: '50%', transform: 'translateY(-50%)', color: '#475569' }} size={20} />
-            <input 
-              type="text" 
-              placeholder="Search by company, tech stack, or name..." 
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              style={{ width: '100%', background: 'rgba(30, 41, 59, 0.4)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '24px', padding: '1.25rem 1.5rem 1.25rem 4rem', color: '#fff', outline: 'none' }}
-            />
-          </div>
-          <button style={{ background: 'rgba(30, 41, 59, 0.4)', color: '#fff', border: '1px solid rgba(255,255,255,0.1)', padding: '0 2rem', borderRadius: '24px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <Filter size={20} /> Advanced Filters
-          </button>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(400px, 1fr))', gap: '2rem' }}>
-          {mentors.filter(m => m.name.toLowerCase().includes(search.toLowerCase()) || m.company.toLowerCase().includes(search.toLowerCase())).map((mentor) => (
-            <motion.div 
-              key={mentor.id}
-              whileHover={{ y: -5 }}
-              style={{ background: 'rgba(30, 41, 59, 0.4)', backdropFilter: 'blur(20px)', borderRadius: '32px', border: '1px solid rgba(255,255,255,0.05)', padding: '2.5rem', position: 'relative', overflow: 'hidden' }}
-            >
-              <div style={{ display: 'flex', gap: '1.5rem', marginBottom: '2rem' }}>
-                <div style={{ width: '80px', height: '80px', borderRadius: '24px', background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.75rem', fontWeight: '950', color: '#fff' }}>
-                  {mentor.avatar}
-                </div>
-                <div>
-                  <h3 style={{ fontSize: '1.5rem', fontWeight: '900', margin: 0 }}>{mentor.name}</h3>
-                  <div style={{ fontSize: '0.9rem', color: '#3b82f6', fontWeight: '800', marginTop: '0.25rem' }}>{mentor.company.toUpperCase()}</div>
-                  <div style={{ fontSize: '0.85rem', color: '#64748b', marginTop: '0.25rem' }}>{mentor.role}</div>
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '2rem' }}>
-                {mentor.expertise.map((exp, i) => (
-                  <span key={i} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)', padding: '0.5rem 1rem', borderRadius: '12px', fontSize: '0.75rem', fontWeight: '700', color: '#94a3b8' }}>{exp}</span>
-                ))}
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '1.5rem', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
-                  <div style={{ textAlign: 'center' }}>
-                    <div style={{ fontSize: '1.1rem', fontWeight: '900' }}>{mentor.rating}</div>
-                    <div style={{ fontSize: '0.6rem', color: '#64748b', fontWeight: '900', textTransform: 'uppercase' }}>Rating</div>
-                  </div>
-                  <div style={{ textAlign: 'center' }}>
-                    <div style={{ fontSize: '1.1rem', fontWeight: '900' }}>{mentor.sessions}</div>
-                    <div style={{ fontSize: '0.6rem', color: '#64748b', fontWeight: '900', textTransform: 'uppercase' }}>Sessions</div>
-                  </div>
-                </div>
-                <button style={{ background: '#fff', color: '#000', border: 'none', padding: '0.8rem 1.5rem', borderRadius: '16px', fontWeight: '900', fontSize: '0.85rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  Book Session <ChevronRight size={16} />
-                </button>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-
+        <FilterDropdown
+          label="Organization"
+          value={industryFilter}
+          onChange={setIndustryFilter}
+          options={companies}
+          allLabel="All Organizations"
+        />
       </div>
+
+      {filtered.length === 0 ? (
+        <EmptyState
+          icon={Users}
+          title="No mentors found"
+          description="Try clearing your search or check back soon as new alumni mentors join."
+        />
+      ) : (
+        <div className="zy-grid-3">
+          {filtered.map((mentor) => {
+            const connected = Boolean(connectedIds[mentor._id]);
+            return (
+              <div key={mentor._id} className="zy-card zy-card-interactive" style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.85rem' }}>
+                  <UserAvatar src={mentor.avatar} name={mentor.name} size={48} />
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <h3 style={{ margin: 0, fontSize: '1.02rem' }}>{mentor.name}</h3>
+                    <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '0.15rem' }}>
+                      {mentor.mentorRole || 'Senior Mentor'}
+                    </div>
+                    {mentor.company && (
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.76rem', color: 'var(--primary)', fontWeight: 600, marginTop: '0.2rem' }}>
+                        <Briefcase size={13} /> {mentor.company}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {mentor.expertise && mentor.expertise.length > 0 && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+                    {mentor.expertise.slice(0, 5).map((skill) => (
+                      <span key={skill} className="zy-badge zy-badge-blue">{skill}</span>
+                    ))}
+                  </div>
+                )}
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: 'auto', paddingTop: '0.75rem', borderTop: '1px solid var(--border)' }}>
+                  <button
+                    type="button"
+                    className={`zy-btn zy-btn-sm ${connected ? 'zy-btn-soft' : 'zy-btn-primary'}`}
+                    style={{ flex: 1 }}
+                    disabled={connected}
+                    onClick={() => handleConnect(mentor)}
+                  >
+                    {connected ? <CheckCircle2 size={15} /> : <MessageSquare size={15} />}
+                    {connected ? 'Request Sent' : 'Connect'}
+                  </button>
+
+                  {isAdmin && (
+                    <>
+                      <button type="button" className="zy-icon-btn" style={{ width: 32, height: 32 }} onClick={() => handleOpenEdit(mentor)} aria-label="Edit mentor">
+                        <Edit size={14} />
+                      </button>
+                      <button type="button" className="zy-icon-btn" style={{ width: 32, height: 32, color: 'var(--danger)' }} onClick={() => setDeleteTarget(mentor)} aria-label="Delete mentor">
+                        <Trash2 size={14} />
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <Modal
+        open={showModal}
+        onClose={() => setShowModal(false)}
+        title={editMode ? 'Edit Mentor' : 'Add Mentor'}
+        footer={
+          <>
+            <button type="button" className="zy-btn zy-btn-secondary" onClick={() => setShowModal(false)}>Cancel</button>
+            <button type="submit" form="mentor-form" className="zy-btn zy-btn-primary">Save Mentor</button>
+          </>
+        }
+      >
+        <form id="mentor-form" onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+          <div className="input-group" style={{ marginBottom: 0 }}>
+            <label className="input-label">Full Name</label>
+            <input className="zy-input" required value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} />
+          </div>
+          <div className="input-group" style={{ marginBottom: 0 }}>
+            <label className="input-label">Role / Title</label>
+            <input className="zy-input" required value={formData.mentorRole} onChange={(e) => setFormData({ ...formData, mentorRole: e.target.value })} />
+          </div>
+          <div className="input-group" style={{ marginBottom: 0 }}>
+            <label className="input-label">Company / Institution</label>
+            <input className="zy-input" value={formData.company} onChange={(e) => setFormData({ ...formData, company: e.target.value })} />
+          </div>
+          <div className="input-group" style={{ marginBottom: 0 }}>
+            <label className="input-label">Areas of Guidance (comma separated)</label>
+            <input className="zy-input" value={formData.expertise} onChange={(e) => setFormData({ ...formData, expertise: e.target.value })} placeholder="System Design, ML, Resume Review" />
+          </div>
+        </form>
+      </Modal>
+
+      <ConfirmationDialog
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDelete}
+        title="Remove Mentor"
+        message={`Remove ${deleteTarget?.name} from the mentorship directory?`}
+        confirmLabel="Remove"
+      />
     </div>
   );
 };

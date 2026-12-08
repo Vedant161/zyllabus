@@ -68,8 +68,7 @@ router.get('/:id', async (req, res) => {
     const file = await File.findById(req.params.id).populate('contributor', 'name email batch department');
     if (!file) return res.status(404).json({ message: 'File not found' });
     
-    file.views += 1;
-    await file.save();
+    await File.findByIdAndUpdate(req.params.id, { $inc: { views: 1 } }, { runValidators: false });
 
     res.json(file);
   } catch (error) {
@@ -150,7 +149,7 @@ Generate the specialized output now.
   try {
     const response = await groq.chat.completions.create({
       messages: [{ role: 'user', content: prompt }],
-      model: 'llama-3.3-70b-versatile',
+      model: 'llama3-70b-8192',
       temperature: 0.3,
       max_tokens: 2500,
     });
@@ -182,11 +181,7 @@ router.post('/', protect, contributor, async (req, res) => {
     });
 
     // Reward user with credits for uploading
-    const uploader = await User.findById(req.user._id);
-    if (uploader) {
-      uploader.credits += 5;
-      await uploader.save();
-    }
+    await User.findByIdAndUpdate(req.user._id, { $inc: { credits: 5 } }, { runValidators: false });
 
     res.status(201).json(newFile);
   } catch (error) {
@@ -201,8 +196,11 @@ router.put('/:id/status', protect, admin, async (req, res) => {
     const file = await File.findById(req.params.id);
     if (!file) return res.status(404).json({ message: 'File not found' });
 
-    file.status = status;
-    const updated = await file.save();
+    const updated = await File.findByIdAndUpdate(
+      req.params.id, 
+      { status }, 
+      { new: true, runValidators: false }
+    );
     res.json(updated);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -242,12 +240,10 @@ router.post('/:id/download', protect, async (req, res) => {
 
     // Deduct credit if user is not Pro
     if (!user.isPro) {
-      user.credits -= 1;
-      await user.save();
+      await User.findByIdAndUpdate(user._id, { $inc: { credits: -1 } }, { runValidators: false });
     }
 
-    file.downloads += 1;
-    await file.save();
+    await File.findByIdAndUpdate(req.params.id, { $inc: { downloads: 1 } }, { runValidators: false });
     res.json({ downloads: file.downloads, creditsRemaining: user.credits });
   } catch (error) {
     res.status(500).json({ message: error.message });

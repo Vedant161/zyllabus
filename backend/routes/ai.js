@@ -39,7 +39,7 @@ router.post('/chat/:fileId', protect, async (req, res) => {
         ...history.map(h => ({ role: h.role, content: h.content })),
         { role: 'user', content: message }
       ],
-      model: 'llama-3.3-70b-versatile',
+      model: 'llama3-70b-8192',
     });
 
     res.json({ response: chatCompletion.choices[0].message.content });
@@ -78,7 +78,7 @@ router.post('/generate-quiz/:fileId', protect, async (req, res) => {
 
     const chatCompletion = await groq.chat.completions.create({
       messages: [{ role: 'system', content: systemPrompt }],
-      model: 'llama-3.3-70b-versatile',
+      model: 'llama3-70b-8192',
       response_format: { type: 'json_object' }
     });
 
@@ -102,7 +102,7 @@ router.post('/voice-to-note', protect, async (req, res) => {
 
     const chatCompletion = await groq.chat.completions.create({
       messages: [{ role: 'system', content: systemPrompt }],
-      model: 'llama-3.3-70b-versatile',
+      model: 'llama3-70b-8192',
     });
 
     res.json({ note: chatCompletion.choices[0].message.content });
@@ -164,7 +164,7 @@ router.post('/generate-lecture-script/:fileId', protect, async (req, res) => {
 
     const chatCompletion = await groq.chat.completions.create({
       messages: [{ role: 'system', content: systemPrompt }],
-      model: 'llama-3.3-70b-versatile',
+      model: 'llama3-70b-8192',
       temperature: 0.7,
       max_tokens: 3000,
     });
@@ -172,8 +172,7 @@ router.post('/generate-lecture-script/:fileId', protect, async (req, res) => {
     const generatedScript = chatCompletion.choices[0].message.content;
     
     // Save to the file model to cache it
-    file.lectureScript = generatedScript;
-    await file.save();
+    await File.findByIdAndUpdate(req.params.fileId, { lectureScript: generatedScript }, { runValidators: false });
 
     res.json({ script: generatedScript });
   } catch (error) {

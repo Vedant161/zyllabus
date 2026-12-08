@@ -27,7 +27,7 @@ router.post('/search', async (req, res) => {
             content: summary,
           },
         ],
-        model: 'llama-3.3-70b-versatile',
+        model: 'llama3-70b-8192',
         response_format: { type: 'json_object' }
       });
       
@@ -50,7 +50,8 @@ router.post('/search', async (req, res) => {
     const videos = await getVideos(finalQuery);
     res.json({ videos, query: finalQuery, keywords: [] });
   } catch (error) {
-    res.status(500).json({ message: 'Failed to fetch YouTube videos' });
+    console.error('YouTube/Groq Route Error:', error);
+    res.status(500).json({ message: 'Failed to fetch YouTube videos', error: error.message });
   }
 });
 
