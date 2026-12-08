@@ -341,7 +341,7 @@ const FileDetails = () => {
         <CategoryTabs tabs={TABS} activeTab={activeTab} onChange={setActiveTab} />
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 320px', gap: '1.5rem', alignItems: 'start' }}>
+      <div className="zy-details-grid">
         {/* Main Column */}
         <div>
           {activeTab === 'overview' && (
@@ -567,7 +567,7 @@ const FileDetails = () => {
         </div>
 
         {/* Right Metadata & Related Column */}
-        <aside style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+        <aside style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', minWidth: 0 }}>
           <div className="zy-card">
             <h3 style={{ marginBottom: '0.85rem' }}>Resource Info</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
@@ -607,35 +607,166 @@ const FileDetails = () => {
           )}
 
           {ytVideos.length > 0 && (
-            <div className="zy-card">
-              <h3 style={{ marginBottom: '0.75rem' }}>Related Video Lectures</h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-                {ytVideos.map((v) => (
-                  <a
-                    key={v.id?.videoId || v.url}
-                    href={v.url || `https://youtube.com/watch?v=${v.id?.videoId}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ textDecoration: 'none', fontSize: '0.83rem', fontWeight: 600, color: 'var(--primary)' }}
-                  >
-                    {v.title || v.snippet?.title}
-                  </a>
-                ))}
+            <div className="zy-card" style={{ padding: '1.15rem' }}>
+              <h3 style={{ marginBottom: '0.85rem' }}>Related Video Lectures</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                {ytVideos.map((v) => {
+                  const videoId = typeof v.id === 'string' ? v.id : v.id?.videoId;
+                  const thumbUrl = v.thumb || v.thumbnail || (videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : '');
+                  const href = v.url || (videoId ? `https://youtube.com/watch?v=${videoId}` : '#');
+                  return (
+                    <a
+                      key={videoId || href}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        display: 'flex',
+                        gap: '0.75rem',
+                        alignItems: 'flex-start',
+                        padding: '0.5rem',
+                        borderRadius: 'var(--radius-sm)',
+                        border: '1px solid var(--border)',
+                        backgroundColor: 'var(--bg)',
+                        textDecoration: 'none',
+                        minWidth: 0,
+                        transition: 'var(--transition)',
+                      }}
+                    >
+                      <div
+                        style={{
+                          position: 'relative',
+                          width: 104,
+                          height: 60,
+                          borderRadius: '8px',
+                          overflow: 'hidden',
+                          backgroundColor: 'var(--bg-subtle)',
+                          flexShrink: 0,
+                        }}
+                      >
+                        {thumbUrl ? (
+                          <img
+                            src={thumbUrl}
+                            alt={v.title || 'Video thumbnail'}
+                            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                          />
+                        ) : (
+                          <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
+                            <Play size={18} />
+                          </div>
+                        )}
+                        {v.duration && (
+                          <span
+                            style={{
+                              position: 'absolute',
+                              bottom: 4,
+                              right: 4,
+                              backgroundColor: 'rgba(15, 23, 42, 0.85)',
+                              color: '#FFFFFF',
+                              fontSize: '0.65rem',
+                              fontWeight: 700,
+                              padding: '0.1rem 0.35rem',
+                              borderRadius: '4px',
+                              fontFamily: 'var(--font-mono)',
+                            }}
+                          >
+                            {v.duration}
+                          </span>
+                        )}
+                      </div>
+
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div
+                          style={{
+                            fontSize: '0.82rem',
+                            fontWeight: 700,
+                            color: 'var(--text-primary)',
+                            lineHeight: 1.35,
+                            display: '-webkit-box',
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: 'vertical',
+                            overflow: 'hidden',
+                            overflowWrap: 'anywhere',
+                          }}
+                        >
+                          {v.title || v.snippet?.title}
+                        </div>
+                        {v.channel && (
+                          <div
+                            style={{
+                              fontSize: '0.72rem',
+                              color: 'var(--text-secondary)',
+                              marginTop: '0.25rem',
+                              whiteSpace: 'nowrap',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                            }}
+                          >
+                            {v.channel}
+                          </div>
+                        )}
+                      </div>
+                    </a>
+                  );
+                })}
               </div>
             </div>
           )}
 
           {relatedFiles.length > 0 && (
-            <div className="zy-card">
-              <h3 style={{ marginBottom: '0.75rem' }}>Related Resources</h3>
+            <div className="zy-card" style={{ padding: '1.15rem' }}>
+              <h3 style={{ marginBottom: '0.85rem' }}>Related Resources</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
                 {relatedFiles.map((rf) => (
-                    <Link
-                      key={rf._id}
-                      to={getFilePath(rf)}
-                      style={{ textDecoration: 'none', fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-primary)' }}
+                  <Link
+                    key={rf._id}
+                    to={getFilePath(rf)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.65rem',
+                      padding: '0.6rem 0.7rem',
+                      borderRadius: 'var(--radius-sm)',
+                      border: '1px solid var(--border)',
+                      backgroundColor: 'var(--bg)',
+                      textDecoration: 'none',
+                      minWidth: 0,
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: 32,
+                        height: 32,
+                        borderRadius: '8px',
+                        backgroundColor: 'var(--bg-secondary)',
+                        color: 'var(--primary)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
                     >
-                    {rf.title}
+                      <FileText size={15} />
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div
+                        style={{
+                          fontSize: '0.83rem',
+                          fontWeight: 600,
+                          color: 'var(--text-primary)',
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden',
+                          overflowWrap: 'anywhere',
+                        }}
+                      >
+                        {rf.title}
+                      </div>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '0.15rem' }}>
+                        {rf.fileType || 'Resource'} {rf.subjectCode ? `• ${rf.subjectCode}` : ''}
+                      </div>
+                    </div>
                   </Link>
                 ))}
               </div>
