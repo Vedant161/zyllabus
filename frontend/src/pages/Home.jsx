@@ -12,6 +12,7 @@ import {
   MessageSquare,
   Bookmark,
 } from 'lucide-react';
+import { getFilePath } from '../utils/fileUrl';
 import api from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 import StatCard from '../components/ui/StatCard';
@@ -314,7 +315,7 @@ const Home = () => {
             {recentFiles.slice(0, 3).map((file) => (
               <Link
                 key={file._id}
-                to={`/files/${file._id}`}
+                to={getFilePath(file)}
                 style={{
                   display: 'flex',
                   alignItems: 'center',

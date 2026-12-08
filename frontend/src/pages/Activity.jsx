@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Activity as ActivityIcon, FileText, ClipboardCheck, Bookmark } from 'lucide-react';
+import { getFilePath } from '../utils/fileUrl';
 import api from '../services/api';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
@@ -35,7 +36,7 @@ const Activity = () => {
               {recentFiles.map((f) => (
                 <Link
                   key={f._id}
-                  to={`/files/${f._id}`}
+                  to={getFilePath(f)}
                   style={{
                     display: 'flex',
                     justifyContent: 'space-between',

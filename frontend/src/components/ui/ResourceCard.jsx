@@ -10,6 +10,7 @@ import {
   Calendar,
 } from 'lucide-react';
 import api from '../../services/api';
+import { getFilePath } from '../../utils/fileUrl';
 import { useToast } from '../../context/ToastContext';
 
 const ResourceCard = ({
@@ -87,7 +88,7 @@ const ResourceCard = ({
       </div>
 
       {/* Title & Description */}
-      <Link to={`/files/${file._id}`} style={{ textDecoration: 'none' }}>
+      <Link to={getFilePath(file)} style={{ textDecoration: 'none' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.65rem' }}>
           <div
             style={{
@@ -170,7 +171,7 @@ const ResourceCard = ({
           borderTop: '1px solid var(--border)',
         }}
       >
-        <Link to={`/files/${file._id}`} className="zy-btn zy-btn-soft zy-btn-sm" style={{ flex: 1 }}>
+        <Link to={getFilePath(file)} className="zy-btn zy-btn-soft zy-btn-sm" style={{ flex: 1 }}>
           View Details
         </Link>
         {onPreview && (

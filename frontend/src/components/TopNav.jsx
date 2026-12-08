@@ -4,6 +4,7 @@ import { Search, Sun, Moon, Bell, Menu, ChevronDown, FileText, BookOpen, Message
 import { AuthContext } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import api from '../services/api';
+import { getFilePath } from '../utils/fileUrl';
 import UserAvatar from './ui/UserAvatar';
 import NotificationPanel from './ui/NotificationPanel';
 import ProfileDropdown from './ui/ProfileDropdown';
@@ -237,7 +238,7 @@ const TopNav = ({ onOpenMobile }) => {
                           type="button"
                           onClick={() => {
                             setSearchOpen(false);
-                            navigate(`/files/${file._id}`);
+                            navigate(getFilePath(file));
                           }}
                           style={{
                             width: '100%',

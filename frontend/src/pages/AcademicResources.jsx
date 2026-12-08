@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { FolderKanban, Upload, ExternalLink } from 'lucide-react';
+import { getFilePath } from '../utils/fileUrl';
 import api from '../services/api';
 import PageHeader from '../components/ui/PageHeader';
 import SearchBar from '../components/ui/SearchBar';
@@ -170,7 +171,7 @@ const AcademicResources = () => {
         footer={
           previewFile && (
             <>
-              <Link to={`/files/${previewFile._id}`} className="zy-btn zy-btn-secondary" onClick={() => setPreviewFile(null)}>
+              <Link to={getFilePath(previewFile)} className="zy-btn zy-btn-secondary" onClick={() => setPreviewFile(null)}>
                 Open Full Workspace
               </Link>
               {previewFile.fileUrl && (

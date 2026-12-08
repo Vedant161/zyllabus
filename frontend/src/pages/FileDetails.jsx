@@ -27,6 +27,7 @@ import {
   Loader,
 } from 'lucide-react';
 import api from '../services/api';
+import { extractFileId, getFilePath } from '../utils/fileUrl';
 import { AuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import PageHeader from '../components/ui/PageHeader';
@@ -44,7 +45,8 @@ const TABS = [
 ];
 
 const FileDetails = () => {
-  const { id } = useParams();
+  const { id: rawId } = useParams();
+  const id = extractFileId(rawId);
   const navigate = useNavigate();
   const { user } = useContext(AuthContext);
   const { toast } = useToast();
@@ -629,11 +631,11 @@ const FileDetails = () => {
               <h3 style={{ marginBottom: '0.75rem' }}>Related Resources</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
                 {relatedFiles.map((rf) => (
-                  <Link
-                    key={rf._id}
-                    to={`/files/${rf._id}`}
-                    style={{ textDecoration: 'none', fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-primary)' }}
-                  >
+                    <Link
+                      key={rf._id}
+                      to={getFilePath(rf)}
+                      style={{ textDecoration: 'none', fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-primary)' }}
+                    >
                     {rf.title}
                   </Link>
                 ))}
