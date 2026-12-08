@@ -752,3 +752,9 @@ a { color: inherit; }
 .animate-spin {
   animation: zySpin 1s linear infinite;
 }
+
+@media print {
+  body {
+    display: none !important;
+  }
+}

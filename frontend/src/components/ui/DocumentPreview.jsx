@@ -1,5 +1,6 @@
-import React from 'react';
-import { ExternalLink, FileText } from 'lucide-react';
+import React, { useContext, useEffect, useState } from 'react';
+import { FileText, ShieldAlert } from 'lucide-react';
+import { AuthContext } from '../../context/AuthContext';
 
 const OFFICE_EXTS = ['doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx'];
 const IMAGE_EXTS = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'];
@@ -12,6 +13,40 @@ function getExtension(url = '', title = '') {
 }
 
 const DocumentPreview = ({ fileUrl, title = 'Document', height = '560px', fallbackText }) => {
+  const { user } = useContext(AuthContext);
+  const [obscured, setObscured] = useState(false);
+
+  useEffect(() => {
+    const handleBlur = () => setObscured(true);
+    const handleFocus = () => setObscured(false);
+    const handleVisibility = () => setObscured(document.hidden);
+
+    const handleKeyDown = (e) => {
+      const key = e.key?.toLowerCase();
+      if (
+        e.key === 'PrintScreen' ||
+        ((e.ctrlKey || e.metaKey) && (key === 'p' || key === 's')) ||
+        ((e.ctrlKey || e.metaKey) && e.shiftKey && (key === 's' || key === '3' || key === '4' || key === '5'))
+      ) {
+        e.preventDefault();
+        setObscured(true);
+        setTimeout(() => setObscured(false), 1800);
+      }
+    };
+
+    window.addEventListener('blur', handleBlur);
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('keydown', handleKeyDown, true);
+
+    return () => {
+      window.removeEventListener('blur', handleBlur);
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('keydown', handleKeyDown, true);
+    };
+  }, []);
+
   if (!fileUrl) {
     return (
       <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
@@ -24,51 +59,114 @@ const DocumentPreview = ({ fileUrl, title = 'Document', height = '560px', fallba
   const ext = getExtension(fileUrl, title);
   const isOffice = OFFICE_EXTS.includes(ext);
   const isImage = IMAGE_EXTS.includes(ext);
-
-  if (isImage) {
-    return (
-      <div
-        style={{
-          border: '1px solid var(--border)',
-          borderRadius: 'var(--radius-sm)',
-          backgroundColor: 'var(--bg)',
-          padding: '1rem',
-          display: 'flex',
-          justifyContent: 'center',
-        }}
-      >
-        <img
-          src={fileUrl}
-          alt={title}
-          style={{ maxWidth: '100%', maxHeight: height, objectFit: 'contain', borderRadius: '8px' }}
-        />
-      </div>
-    );
-  }
+  const isPdf = ext === 'pdf';
 
   const iframeSrc = isOffice
-    ? `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(fileUrl)}`
-    : fileUrl;
+    ? `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(fileUrl)}&wdPrint=0&wdEmbedCode=0`
+    : isPdf
+      ? `${fileUrl}#toolbar=0&navpanes=0`
+      : fileUrl;
+
+  const watermarkText = `${user?.name || 'Zyllabus'} • ${user?.email || 'Protected Preview'}`;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-      <iframe
-        src={iframeSrc}
-        title={title}
+    <div
+      onContextMenu={(e) => e.preventDefault()}
+      style={{
+        position: 'relative',
+        userSelect: 'none',
+        WebkitUserSelect: 'none',
+        borderRadius: 'var(--radius-sm)',
+        overflow: 'hidden',
+        border: '1px solid var(--border)',
+        backgroundColor: 'var(--bg)',
+      }}
+    >
+      {isImage ? (
+        <div style={{ padding: '1rem', display: 'flex', justifyContent: 'center' }}>
+          <img
+            src={fileUrl}
+            alt={title}
+            draggable={false}
+            style={{
+              maxWidth: '100%',
+              maxHeight: height,
+              objectFit: 'contain',
+              borderRadius: '8px',
+              filter: obscured ? 'blur(18px)' : 'none',
+              transition: 'filter 0.15s ease',
+            }}
+          />
+        </div>
+      ) : (
+        <iframe
+          src={iframeSrc}
+          title={title}
+          sandbox="allow-scripts allow-same-origin"
+          style={{
+            width: '100%',
+            height,
+            border: 'none',
+            display: 'block',
+            backgroundColor: '#FFFFFF',
+            filter: obscured ? 'blur(18px)' : 'none',
+            transition: 'filter 0.15s ease',
+          }}
+        />
+      )}
+
+      {/* Subtle diagonal user watermark to deter unauthorized screenshots */}
+      <div
+        aria-hidden="true"
         style={{
-          width: '100%',
-          height,
-          border: '1px solid var(--border)',
-          borderRadius: 'var(--radius-sm)',
-          backgroundColor: '#FFFFFF',
+          position: 'absolute',
+          inset: 0,
+          pointerEvents: 'none',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          overflow: 'hidden',
         }}
-      />
-      {isOffice && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-          <span>Rendered via Office Document Viewer ({ext.toUpperCase()})</span>
-          <a href={fileUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.25rem', textDecoration: 'none' }}>
-            Download original <ExternalLink size={12} />
-          </a>
+      >
+        <div
+          style={{
+            transform: 'rotate(-24deg)',
+            fontSize: '0.95rem',
+            fontWeight: 700,
+            letterSpacing: '0.08em',
+            color: 'rgba(20, 33, 61, 0.08)',
+            whiteSpace: 'nowrap',
+            userSelect: 'none',
+          }}
+        >
+          {watermarkText}
+        </div>
+      </div>
+
+      {/* Focus-loss privacy curtain */}
+      {obscured && (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            backgroundColor: 'rgba(15, 23, 42, 0.72)',
+            backdropFilter: 'blur(8px)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '0.5rem',
+            color: '#FFFFFF',
+            textAlign: 'center',
+            padding: '1.5rem',
+            zIndex: 5,
+          }}
+        >
+          <ShieldAlert size={28} color="#F59E0B" />
+          <div style={{ fontWeight: 700, fontSize: '1rem' }}>Preview Protected</div>
+          <div style={{ fontSize: '0.84rem', color: 'rgba(255,255,255,0.8)', maxWidth: 340 }}>
+            Document preview is hidden while the window is unfocused or capture shortcuts are pressed. Click back inside to resume.
+          </div>
         </div>
       )}
     </div>
