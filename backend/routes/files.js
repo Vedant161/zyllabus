@@ -128,8 +128,8 @@ async function generateAiSummary(title, desc, fileType, fileUrl) {
       outputSchema = "1. EXPERIMENTAL AIM & THEORY\n2. EXECUTION PROTOCOL (Step-by-step)\n3. VIVA VOCE QUESTIONS & ANSWERS\n4. SAFETY & OBSERVATION TIPS\n5. KEY FORMULAS/APPARATUS USED";
       break;
     case 'Assignment':
-      typeSpecificInstructions = "Provide comprehensive solutions and detailed logical explanations for each task mentioned in the assignment.";
-      outputSchema = "1. ASSIGNMENT OVERVIEW\n2. DETAILED TASK SOLUTIONS\n3. LOGICAL REASONING & EXPLANATIONS\n4. SUPPLEMENTARY RESEARCH INFO\n5. FINAL SUMMARY OF FINDINGS";
+      typeSpecificInstructions = "Identify EVERY question, problem, or task in the assignment and provide complete, accurate, step-by-step answers with full explanations, derivations, formulas, and code/examples where applicable. Include a Markdown summary table mapping each Question # to its topic and final answer, followed by thorough question-by-question solutions and key reference concepts.";
+      outputSchema = "1. ASSIGNMENT OVERVIEW\n2. QUICK ANSWER SUMMARY TABLE (| Question # | Topic | Final Answer / Key Formula |)\n3. COMPLETE QUESTION-BY-QUESTION SOLUTIONS (Step-by-step answers for every question)\n4. KEY CONCEPTS & FORMULAS USED\n5. COMMON MISTAKES & SUBMISSION TIPS";
       break;
     default:
       typeSpecificInstructions = "Provide a detailed academic summary and breakdown of the content.";
@@ -162,7 +162,7 @@ Generate the specialized output now.
       messages: [{ role: 'user', content: prompt }],
       model: 'openai/gpt-oss-20b',
       temperature: 0.3,
-      max_tokens: 2500,
+      max_tokens: 4000,
     });
     return response.choices[0]?.message?.content || 'Summary generated.';
   } catch (err) {
