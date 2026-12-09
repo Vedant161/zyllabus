@@ -25,6 +25,7 @@ const DocumentPreview = ({ fileUrl, previewPdfUrl, title = 'Document', height = 
   const ext = getExtension(activeUrl, title);
   const isOffice = !previewPdfUrl && OFFICE_EXTS.includes(ext);
   const isImage = !previewPdfUrl && IMAGE_EXTS.includes(ext);
+  const isPdf = Boolean(previewPdfUrl) || ext === 'pdf';
 
   if (isImage) {
     return (
@@ -49,7 +50,9 @@ const DocumentPreview = ({ fileUrl, previewPdfUrl, title = 'Document', height = 
 
   const iframeSrc = isOffice
     ? `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(activeUrl)}`
-    : activeUrl;
+    : isPdf
+      ? `${activeUrl.split('#')[0]}#toolbar=0&navpanes=0&scrollbar=0`
+      : activeUrl;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
