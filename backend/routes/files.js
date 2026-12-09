@@ -69,7 +69,16 @@ router.get('/:id', async (req, res) => {
     const file = await File.findById(req.params.id).populate('contributor', 'name email batch department');
     if (!file) return res.status(404).json({ message: 'File not found' });
     
-    await File.findByIdAndUpdate(req.params.id, { $inc: { views: 1 } }, { runValidators: false });
+    const updates = { $inc: { views: 1 } };
+    if (!file.previewPdfUrl) {
+      const converted = await convertOfficeUrlToPdf(file.fileUrl);
+      if (converted) {
+        file.previewPdfUrl = converted;
+        updates.$set = { previewPdfUrl: converted };
+      }
+    }
+
+    await File.findByIdAndUpdate(req.params.id, updates, { runValidators: false });
 
     res.json(file);
   } catch (error) {
