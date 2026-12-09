@@ -360,11 +360,24 @@ const FileDetails = () => {
               <div className="zy-card" style={{ padding: '1rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
                   <h3 style={{ margin: 0 }}>Document Preview</h3>
-                  {file.fileUrl && (
-                    <a href={file.fileUrl} target="_blank" rel="noopener noreferrer" className="zy-btn zy-btn-ghost zy-btn-sm">
+                  {(file.previewPdfUrl || /\.(pdf|png|jpe?g|gif|webp|svg)(\?|#|$)/i.test(file.fileUrl || '')) ? (
+                    <a
+                      href={file.previewPdfUrl || file.fileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="zy-btn zy-btn-ghost zy-btn-sm"
+                    >
                       Open in new tab <ExternalLink size={14} />
                     </a>
-                  )}
+                  ) : file.fileUrl ? (
+                    <button
+                      type="button"
+                      onClick={handleDownload}
+                      className="zy-btn zy-btn-ghost zy-btn-sm"
+                    >
+                      <Download size={14} /> Download
+                    </button>
+                  ) : null}
                 </div>
                 <DocumentPreview
                   fileUrl={file.fileUrl}

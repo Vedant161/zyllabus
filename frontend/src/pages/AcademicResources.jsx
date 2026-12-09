@@ -175,9 +175,14 @@ const AcademicResources = () => {
               <Link to={getFilePath(previewFile)} className="zy-btn zy-btn-secondary" onClick={() => setPreviewFile(null)}>
                 Open Full Workspace
               </Link>
-              {previewFile.fileUrl && (
-                <a href={previewFile.fileUrl} target="_blank" rel="noopener noreferrer" className="zy-btn zy-btn-primary">
-                  <ExternalLink size={15} /> Open File
+              {(previewFile.previewPdfUrl || /\.(pdf|png|jpe?g|gif|webp|svg)(\?|#|$)/i.test(previewFile.fileUrl || '')) && (
+                <a
+                  href={previewFile.previewPdfUrl || previewFile.fileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="zy-btn zy-btn-primary"
+                >
+                  <ExternalLink size={15} /> Open in new tab
                 </a>
               )}
             </>

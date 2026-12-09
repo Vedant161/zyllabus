@@ -1,5 +1,5 @@
 import React from 'react';
-import { ExternalLink, FileText } from 'lucide-react';
+import { FileText } from 'lucide-react';
 
 const OFFICE_EXTS = ['doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx'];
 const IMAGE_EXTS = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'];
@@ -68,16 +68,8 @@ const DocumentPreview = ({ fileUrl, previewPdfUrl, title = 'Document', height = 
         }}
       />
       {isOffice && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-          <span>Rendered via Office Document Viewer ({ext.toUpperCase()})</span>
-          <a
-            href={fileUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ color: 'var(--primary)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.25rem', textDecoration: 'none' }}
-          >
-            Open original <ExternalLink size={12} />
-          </a>
+        <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+          Rendered via Office Document Viewer ({ext.toUpperCase()})
         </div>
       )}
     </div>
