@@ -10,101 +10,80 @@ import {
   FileEdit,
   ClipboardCheck,
   Users,
-  CalendarDays,
   ShieldCheck,
   CheckCircle2,
   TrendingUp,
-  Layers,
-  Compass,
-  Rocket,
 } from 'lucide-react';
 
 const MODULES = [
   {
     icon: FolderKanban,
     title: 'Academic Resources',
-    badge: 'Verified Library',
-    desc: 'Browse curated Notes, PYQs, Lab Manuals, Assignments, and Presentations with instant PDF/Office document previews.',
+    subtitle: 'Notes, PYQs, Lab Manuals & Presentations',
+    desc: 'Access verified study materials organized by semester and subject code, with inline PDF and Office document previews.',
   },
   {
     icon: BookOpen,
     title: 'Subject Workspaces',
-    badge: 'Curriculum Aligned',
-    desc: 'Every subject gets a dedicated workspace organized by semester, code, and resource category with progress tracking.',
+    subtitle: 'Structured by Curriculum',
+    desc: 'Every enrolled subject has its own workspace with tabbed notes, assignments, previous year papers, and progress tracking.',
   },
   {
     icon: Sparkles,
-    title: 'AI Study Suite',
-    badge: 'gpt-oss-20b',
-    desc: 'Generate structured summaries with comparison tables, step-by-step assignment solutions, interactive quizzes, and audio lectures.',
+    title: 'AI Study Assistant',
+    subtitle: 'Powered by gpt-oss-20b',
+    desc: 'Read structured summaries with comparison tables, step-by-step assignment solutions, practice quizzes, and audio lectures.',
   },
   {
     icon: MessageSquare,
-    title: 'The Common Room',
-    badge: 'Peer Network',
-    desc: 'Ask questions, share project ideas, and discuss exams and internships in a calm, editorial academic community.',
+    title: 'The Zyllabus Common Room',
+    subtitle: 'Academic Discussions',
+    desc: 'Ask subject doubts, share project write-ups, and discuss exams or internships with peers across your campus.',
   },
   {
     icon: FileEdit,
-    title: 'Notes & Bookmarks',
-    badge: 'Personal Space',
-    desc: 'Write markdown notes with autosave and subject folders, pin key concepts, and organize saved resources.',
+    title: 'Personal Notes & Bookmarks',
+    subtitle: 'Two-Panel Workspace',
+    desc: 'Draft markdown notes with autosave, pin key revision sheets, and organize bookmarked files in one place.',
   },
   {
     icon: Users,
-    title: 'Mentorship & Events',
-    badge: 'Career Growth',
-    desc: 'Connect with alumni and industry mentors, and register for academic workshops, webinars, and technical sessions.',
+    title: 'Mentorship & Campus Events',
+    subtitle: 'Alumni & Workshops',
+    desc: 'Connect with alumni and industry mentors, and register for upcoming academic workshops, webinars, and tech talks.',
   },
 ];
 
 const WORKFLOW = [
   {
     step: '01',
-    title: 'Pick Your Subjects',
-    desc: 'Open your semester curriculum and jump straight into organized subject workspaces.',
+    title: 'Choose your subjects',
+    desc: 'Select your course and semester to open dedicated workspaces for each subject.',
   },
   {
     step: '02',
-    title: 'Learn with AI & Previews',
-    desc: 'Preview PDFs and Office docs inline, read structured AI summaries, or ask the AI Study Tutor.',
+    title: 'Study with previews & AI',
+    desc: 'Open PDFs and Word documents directly in your browser alongside structured AI summaries.',
   },
   {
     step: '03',
-    title: 'Practice & Organize',
-    desc: 'Test yourself with timed AI quizzes, review explanations, and save personal revision notes.',
+    title: 'Practice & take notes',
+    desc: 'Run timed multiple-choice quizzes with explanations and keep your own autosaved notes.',
   },
   {
     step: '04',
-    title: 'Collaborate & Grow',
-    desc: 'Join discussions in The Zyllabus Common Room, attend workshops, and track your weekly progress.',
+    title: 'Discuss in the Common Room',
+    desc: 'Collaborate with classmates, follow mentors, and track your weekly study consistency.',
   },
 ];
 
-const STARS = [
-  { top: '10%', left: '12%', size: 3, opacity: 0.7 },
-  { top: '18%', left: '28%', size: 2, opacity: 0.5 },
-  { top: '14%', left: '48%', size: 3, opacity: 0.8 },
-  { top: '22%', left: '72%', size: 2, opacity: 0.6 },
-  { top: '9%', left: '86%', size: 3, opacity: 0.75 },
-  { top: '34%', left: '18%', size: 2, opacity: 0.55 },
-  { top: '42%', left: '62%', size: 3, opacity: 0.65 },
-  { top: '28%', left: '91%', size: 2, opacity: 0.5 },
-  { top: '54%', left: '8%', size: 2, opacity: 0.6 },
-  { top: '48%', left: '82%', size: 3, opacity: 0.7 },
-  { top: '66%', left: '24%', size: 2, opacity: 0.5 },
-  { top: '72%', left: '54%', size: 3, opacity: 0.8 },
-  { top: '62%', left: '76%', size: 2, opacity: 0.6 },
-];
-
-const CloudSVG = ({ width = 220, opacity = 0.85 }) => (
-  <svg viewBox="0 0 240 90" width={width} height={Math.round((width * 90) / 240)} aria-hidden="true" style={{ opacity }}>
-    <path
-      d="M45 72 H195 C212 72 224 60 224 46 C224 33 213 22 199 22 C195 9 181 0 165 0 C149 0 135 9 130 22 C122 15 111 11 99 11 C77 11 59 27 57 47 C43 48 32 58 32 69 C32 71 38 72 45 72 Z"
-      fill="#FFFFFF"
-    />
-  </svg>
-);
+// Realistic atmospheric sky layers (daylight clouds -> twilight horizon -> starry night sky)
+const DAY_SKY_IMG =
+  'https://images.unsplash.com/photo-1517483000871-1dbf64a6e1c6?auto=format&fit=crop&w=2000&q=80';
+const CLOUD_LAYER_IMG =
+  'https://images.unsplash.com/photo-1534088568595-a066f410bcda?auto=format&fit=crop&w=2000&q=80';
+const NIGHT_SKY_IMG =
+  'https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=2000&q=80';
 
 const Landing = () => {
   const containerRef = useRef(null);
@@ -113,48 +92,50 @@ const Landing = () => {
     offset: ['start start', 'end end'],
   });
 
-  const smoothProgress = useSpring(scrollYProgress, { stiffness: 70, damping: 20 });
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 65, damping: 22 });
 
-  // Scroll-into-the-sky background & parallax transforms
-  const skyBg = useTransform(
+  // Realistic sky crossfades & subtle vertical parallax
+  const dayOpacity = useTransform(smoothProgress, [0, 0.35, 0.6], [0.22, 0.55, 0]);
+  const cloudOpacity = useTransform(smoothProgress, [0.2, 0.5, 0.8], [0, 0.65, 0.1]);
+  const nightOpacity = useTransform(smoothProgress, [0.5, 0.8, 1], [0, 0.78, 0.95]);
+
+  const dayY = useTransform(smoothProgress, [0, 1], ['0%', '-8%']);
+  const cloudY = useTransform(smoothProgress, [0, 1], ['6%', '-12%']);
+  const nightY = useTransform(smoothProgress, [0, 1], ['8%', '-6%']);
+
+  const skyTint = useTransform(
     smoothProgress,
-    [0, 0.28, 0.58, 0.85, 1],
-    ['#F7F9FC', '#DBEAFE', '#60A5FA', '#1E3A8A', '#0B1220']
+    [0, 0.35, 0.65, 1],
+    ['#F7F9FC', '#CFE2FA', '#274472', '#090F1C']
   );
-  const cloudsY = useTransform(smoothProgress, [0, 1], [120, -280]);
-  const cloudsLeftX = useTransform(smoothProgress, [0, 1], [-40, 120]);
-  const cloudsRightX = useTransform(smoothProgress, [0, 1], [40, -120]);
-  const cloudsOpacity = useTransform(smoothProgress, [0.05, 0.25, 0.65, 0.85], [0.15, 0.9, 0.55, 0.08]);
-  const starsOpacity = useTransform(smoothProgress, [0.55, 0.8, 1], [0, 0.65, 1]);
-  const starsY = useTransform(smoothProgress, [0.5, 1], [80, -40]);
-  const rocketY = useTransform(smoothProgress, [0, 1], [30, -30]);
-  const progressBarWidth = useTransform(smoothProgress, [0, 1], ['0%', '100%']);
+
+  const progressWidth = useTransform(smoothProgress, [0, 1], ['0%', '100%']);
 
   return (
     <motion.div
       ref={containerRef}
       style={{
         minHeight: '100vh',
-        backgroundColor: skyBg,
+        backgroundColor: skyTint,
         position: 'relative',
         overflowX: 'hidden',
-        color: 'var(--text-primary)',
+        color: '#172033',
       }}
     >
-      {/* Top Scroll-to-Sky Progress Line */}
+      {/* Top Scroll Progress */}
       <motion.div
         style={{
           position: 'fixed',
           top: 0,
           left: 0,
           height: 3,
-          width: progressBarWidth,
+          width: progressWidth,
           backgroundColor: '#2563EB',
           zIndex: 100,
         }}
       />
 
-      {/* Sticky Sky Parallax Layer */}
+      {/* Realistic Atmospheric Sky Background Layers */}
       <div
         aria-hidden="true"
         style={{
@@ -165,78 +146,47 @@ const Landing = () => {
           zIndex: 0,
         }}
       >
-        {/* Soft Sun / Horizon Glow */}
         <motion.div
           style={{
             position: 'absolute',
-            top: '12%',
-            right: '10%',
-            width: 340,
-            height: 340,
-            borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(37, 99, 235, 0.16) 0%, rgba(37, 99, 235, 0) 70%)',
-            y: rocketY,
+            inset: '-10% 0',
+            opacity: dayOpacity,
+            y: dayY,
+            backgroundImage: `url(${DAY_SKY_IMG})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
           }}
         />
-
-        {/* Drifting Parallax Clouds */}
         <motion.div
           style={{
             position: 'absolute',
-            top: '28%',
-            left: '4%',
-            y: cloudsY,
-            x: cloudsLeftX,
-            opacity: cloudsOpacity,
+            inset: '-10% 0',
+            opacity: cloudOpacity,
+            y: cloudY,
+            backgroundImage: `url(${CLOUD_LAYER_IMG})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
           }}
-        >
-          <CloudSVG width={240} opacity={0.85} />
-        </motion.div>
-
+        />
         <motion.div
           style={{
             position: 'absolute',
-            top: '44%',
-            right: '5%',
-            y: cloudsY,
-            x: cloudsRightX,
-            opacity: cloudsOpacity,
+            inset: '-10% 0',
+            opacity: nightOpacity,
+            y: nightY,
+            backgroundImage: `url(${NIGHT_SKY_IMG})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
           }}
-        >
-          <CloudSVG width={290} opacity={0.75} />
-        </motion.div>
-
-        <motion.div
+        />
+        {/* Soft atmospheric readability veil */}
+        <div
           style={{
             position: 'absolute',
-            top: '62%',
-            left: '26%',
-            y: cloudsY,
-            opacity: cloudsOpacity,
+            inset: 0,
+            background: 'linear-gradient(180deg, rgba(247,249,252,0.78) 0%, rgba(247,249,252,0.35) 35%, rgba(15,23,42,0.38) 100%)',
           }}
-        >
-          <CloudSVG width={190} opacity={0.65} />
-        </motion.div>
-
-        {/* Starlight Orbit Layer */}
-        <motion.div style={{ position: 'absolute', inset: 0, opacity: starsOpacity, y: starsY }}>
-          {STARS.map((s, idx) => (
-            <div
-              key={idx}
-              style={{
-                position: 'absolute',
-                top: s.top,
-                left: s.left,
-                width: s.size,
-                height: s.size,
-                borderRadius: '50%',
-                backgroundColor: '#FFFFFF',
-                opacity: s.opacity,
-                boxShadow: '0 0 8px rgba(255,255,255,0.8)',
-              }}
-            />
-          ))}
-        </motion.div>
+        />
       </div>
 
       {/* Navigation Bar */}
@@ -245,14 +195,14 @@ const Landing = () => {
           position: 'sticky',
           top: 0,
           zIndex: 50,
-          backgroundColor: 'rgba(255, 255, 255, 0.86)',
+          backgroundColor: 'rgba(255, 255, 255, 0.9)',
           backdropFilter: 'blur(12px)',
-          borderBottom: '1px solid var(--border)',
+          borderBottom: '1px solid #E5EAF2',
         }}
       >
         <div
           style={{
-            maxWidth: 1240,
+            maxWidth: 1200,
             margin: '0 auto',
             padding: '0.85rem 1.5rem',
             display: 'flex',
@@ -262,9 +212,9 @@ const Landing = () => {
           }}
         >
           <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', textDecoration: 'none' }}>
-            <img src="/zyllabus_logo_transparent.png" alt="Zyllabus" style={{ width: 34, height: 34, objectFit: 'contain' }} />
+            <img src="/zyllabus_logo_transparent.png" alt="Zyllabus" style={{ width: 32, height: 32, objectFit: 'contain' }} />
             <div>
-              <div style={{ fontFamily: 'var(--font-sans)', fontWeight: 800, fontSize: '1.15rem', color: '#14213D', lineHeight: 1.1 }}>
+              <div style={{ fontFamily: 'var(--font-sans)', fontWeight: 800, fontSize: '1.1rem', color: '#14213D', lineHeight: 1.1 }}>
                 Zyllabus
               </div>
               <div style={{ fontSize: '0.68rem', color: '#64748B', fontWeight: 600 }}>
@@ -274,14 +224,14 @@ const Landing = () => {
           </Link>
 
           <nav className="zy-hide-sm" style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', fontSize: '0.875rem', fontWeight: 600, color: '#475569' }}>
-            <a href="#features" style={{ textDecoration: 'none' }}>Features</a>
-            <a href="#workflow" style={{ textDecoration: 'none' }}>How It Works</a>
+            <a href="#features" style={{ textDecoration: 'none' }}>Platform</a>
+            <a href="#workflow" style={{ textDecoration: 'none' }}>Workflow</a>
             <a href="#institutions" style={{ textDecoration: 'none' }}>Institutions</a>
             <Link to="/pricing" style={{ textDecoration: 'none' }}>Pricing</Link>
             <Link to="/documentation" style={{ textDecoration: 'none' }}>Docs</Link>
           </nav>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
             <Link to="/login" className="zy-btn zy-btn-secondary zy-btn-sm">
               Log In
             </Link>
@@ -292,23 +242,31 @@ const Landing = () => {
         </div>
       </header>
 
-      {/* Main Content */}
       <main style={{ position: 'relative', zIndex: 10 }}>
-        {/* 1. Ground Horizon: Hero Section */}
-        <section style={{ maxWidth: 1200, margin: '0 auto', padding: '4.5rem 1.5rem 3.5rem' }}>
+        {/* 1. Hero Section */}
+        <section style={{ maxWidth: 1120, margin: '0 auto', padding: '5rem 1.5rem 4rem' }}>
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            style={{ textAlign: 'center', maxWidth: 820, margin: '0 auto' }}
+            transition={{ duration: 0.55 }}
+            style={{ maxWidth: 760, margin: '0 auto', textAlign: 'center' }}
           >
-            <span className="zy-badge zy-badge-blue" style={{ padding: '0.35rem 0.85rem', marginBottom: '1.25rem' }}>
-              <Compass size={14} /> Academic Learning &amp; Collaboration Ecosystem
-            </span>
+            <div
+              style={{
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                letterSpacing: '0.06em',
+                textTransform: 'uppercase',
+                color: '#2563EB',
+                marginBottom: '0.9rem',
+              }}
+            >
+              Academic Learning &amp; Collaboration Platform
+            </div>
 
             <h1
               style={{
-                fontSize: 'clamp(2.35rem, 5.5vw, 4.1rem)',
+                fontSize: 'clamp(2.3rem, 5.2vw, 3.85rem)',
                 fontWeight: 800,
                 color: '#14213D',
                 lineHeight: 1.08,
@@ -318,97 +276,68 @@ const Landing = () => {
               Learn Smarter. <span style={{ color: '#2563EB' }}>Go Further.</span>
             </h1>
 
-            <p style={{ fontSize: '1.08rem', color: '#475569', maxWidth: 680, margin: '0 auto 2rem', lineHeight: 1.65 }}>
-              Zyllabus brings verified study materials, subject workspaces, AI-powered summaries and practice quizzes, personal notes, and The Zyllabus Common Room into one calm, student-first platform.
+            <p style={{ fontSize: '1.08rem', color: '#334155', maxWidth: 660, margin: '0 auto 2rem', lineHeight: 1.65 }}>
+              Zyllabus helps college students access verified study materials, organize their subjects, practice concepts with AI-assisted tools, and collaborate in a dedicated academic community.
             </p>
 
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '0.85rem', flexWrap: 'wrap' }}>
-              <Link to="/register" className="zy-btn zy-btn-primary" style={{ padding: '0.8rem 1.65rem', fontSize: '0.95rem' }}>
-                Start Learning Free <ArrowRight size={17} />
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '0.8rem', flexWrap: 'wrap' }}>
+              <Link to="/register" className="zy-btn zy-btn-primary" style={{ padding: '0.8rem 1.6rem', fontSize: '0.95rem' }}>
+                Create Student Account <ArrowRight size={17} />
               </Link>
-              <Link to="/login" className="zy-btn zy-btn-secondary" style={{ padding: '0.8rem 1.65rem', fontSize: '0.95rem' }}>
-                Sign In to Workspace
+              <Link to="/login" className="zy-btn zy-btn-secondary" style={{ padding: '0.8rem 1.6rem', fontSize: '0.95rem' }}>
+                Sign In
               </Link>
             </div>
           </motion.div>
 
-          {/* Editorial Platform Snapshot */}
+          {/* Editorial Overview Strip */}
           <motion.div
-            initial={{ opacity: 0, y: 36 }}
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, delay: 0.15 }}
+            transition={{ duration: 0.65, delay: 0.12 }}
             className="zy-card"
             style={{
               marginTop: '3.25rem',
-              padding: '1.5rem',
+              padding: '1.35rem 1.5rem',
               backgroundColor: 'rgba(255, 255, 255, 0.94)',
-              boxShadow: '0 20px 50px rgba(20, 33, 61, 0.08)',
             }}
           >
-            <div className="zy-grid-4" style={{ gap: '1rem' }}>
+            <div className="zy-grid-4" style={{ gap: '1.25rem' }}>
               {[
-                { label: 'Study Formats', value: 'PDF, DOCX, PPTX', icon: FolderKanban, color: '#2563EB' },
-                { label: 'AI Study Tutor', value: 'Summaries & Tables', icon: Sparkles, color: '#8B5CF6' },
-                { label: 'Practice Center', value: 'Timed MCQ Quizzes', icon: ClipboardCheck, color: '#10B981' },
-                { label: 'Common Room', value: 'Peer Discussions', icon: MessageSquare, color: '#F59E0B' },
-              ].map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.label}
-                    style={{
-                      padding: '1rem',
-                      borderRadius: '12px',
-                      backgroundColor: '#F7F9FC',
-                      border: '1px solid #E5EAF2',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.85rem',
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: 40,
-                        height: 40,
-                        borderRadius: '10px',
-                        backgroundColor: '#FFFFFF',
-                        border: '1px solid #E5EAF2',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: item.color,
-                        flexShrink: 0,
-                      }}
-                    >
-                      <Icon size={19} />
-                    </div>
-                    <div>
-                      <div style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: 600 }}>{item.label}</div>
-                      <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#172033' }}>{item.value}</div>
-                    </div>
+                { label: 'Resources', value: 'Verified Notes, PYQs & Manuals' },
+                { label: 'Document Preview', value: 'PDF, Word & Slide Viewers' },
+                { label: 'AI Tools', value: 'Summaries, Tables & Quizzes' },
+                { label: 'Community', value: 'The Zyllabus Common Room' },
+              ].map((item) => (
+                <div key={item.label} style={{ borderLeft: '2px solid #2563EB', paddingLeft: '0.85rem' }}>
+                  <div style={{ fontSize: '0.74rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#64748B' }}>
+                    {item.label}
                   </div>
-                );
-              })}
+                  <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#14213D', marginTop: '0.2rem' }}>
+                    {item.value}
+                  </div>
+                </div>
+              ))}
             </div>
           </motion.div>
         </section>
 
-        {/* 2. Rising Through the Clouds: Complete Platform Features */}
-        <section id="features" style={{ maxWidth: 1200, margin: '0 auto', padding: '4rem 1.5rem' }}>
+        {/* 2. Platform Capabilities */}
+        <section id="features" style={{ maxWidth: 1120, margin: '0 auto', padding: '4rem 1.5rem' }}>
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.25 }}
-            style={{ textAlign: 'center', maxWidth: 680, margin: '0 auto 2.5rem' }}
+            style={{ maxWidth: 640, marginBottom: '2.25rem' }}
           >
-            <span className="zy-badge zy-badge-blue" style={{ marginBottom: '0.75rem' }}>
-              <Layers size={13} /> Everything You Need
-            </span>
-            <h2 style={{ fontSize: 'clamp(1.75rem, 3.5vw, 2.5rem)', fontWeight: 800, color: '#14213D', marginBottom: '0.6rem' }}>
-              One Unified Academic Ecosystem
+            <div style={{ fontSize: '0.76rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#2563EB', marginBottom: '0.45rem' }}>
+              Platform Modules
+            </div>
+            <h2 style={{ fontSize: 'clamp(1.7rem, 3.2vw, 2.35rem)', fontWeight: 800, color: '#14213D', marginBottom: '0.5rem' }}>
+              Built for everyday college study
             </h2>
             <p style={{ color: '#334155', margin: 0 }}>
-              Designed for college students who want structured study materials, faster revision, and meaningful peer collaboration.
+              Every module is organized around real coursework—from lecture notes and lab manuals to exam practice and peer mentorship.
             </p>
           </motion.div>
 
@@ -418,80 +347,80 @@ const Landing = () => {
               return (
                 <motion.div
                   key={mod.title}
-                  initial={{ opacity: 0, y: 24 }}
+                  initial={{ opacity: 0, y: 18 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
-                  transition={{ delay: idx * 0.05 }}
+                  transition={{ delay: idx * 0.04 }}
                   className="zy-card"
                   style={{
                     backgroundColor: 'rgba(255, 255, 255, 0.94)',
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: '0.75rem',
+                    gap: '0.65rem',
                   }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                     <div
                       style={{
-                        width: 42,
-                        height: 42,
-                        borderRadius: '12px',
+                        width: 38,
+                        height: 38,
+                        borderRadius: '10px',
                         backgroundColor: '#EEF4FF',
                         color: '#2563EB',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
+                        flexShrink: 0,
                       }}
                     >
-                      <Icon size={20} />
+                      <Icon size={18} />
                     </div>
-                    <span className="zy-badge zy-badge-blue">{mod.badge}</span>
+                    <div>
+                      <h3 style={{ margin: 0, fontSize: '1.02rem', color: '#172033' }}>{mod.title}</h3>
+                      <div style={{ fontSize: '0.74rem', color: '#64748B', fontWeight: 600 }}>{mod.subtitle}</div>
+                    </div>
                   </div>
-                  <h3 style={{ margin: 0, fontSize: '1.08rem', color: '#172033' }}>{mod.title}</h3>
-                  <p style={{ margin: 0, fontSize: '0.88rem', color: '#475569', lineHeight: 1.6 }}>{mod.desc}</p>
+                  <p style={{ margin: 0, fontSize: '0.875rem', color: '#475569', lineHeight: 1.6 }}>{mod.desc}</p>
                 </motion.div>
               );
             })}
           </div>
         </section>
 
-        {/* 3. Cloud Layer: How It Works */}
-        <section id="workflow" style={{ maxWidth: 1200, margin: '0 auto', padding: '4.5rem 1.5rem' }}>
+        {/* 3. Workflow (Ascending through the clouds) */}
+        <section id="workflow" style={{ maxWidth: 1120, margin: '0 auto', padding: '4.5rem 1.5rem' }}>
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.25 }}
-            style={{ textAlign: 'center', maxWidth: 640, margin: '0 auto 2.5rem' }}
+            style={{ maxWidth: 640, marginBottom: '2.25rem' }}
           >
-            <span className="zy-badge" style={{ backgroundColor: 'rgba(255,255,255,0.9)', color: '#14213D', marginBottom: '0.75rem' }}>
-              Altitude: Cloud Layer
-            </span>
-            <h2 style={{ fontSize: 'clamp(1.75rem, 3.5vw, 2.5rem)', fontWeight: 800, color: '#0F172A', marginBottom: '0.5rem' }}>
-              From Raw Syllabus to Exam Mastery
+            <div style={{ fontSize: '0.76rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#14213D', marginBottom: '0.45rem' }}>
+              How It Works
+            </div>
+            <h2 style={{ fontSize: 'clamp(1.7rem, 3.2vw, 2.35rem)', fontWeight: 800, color: '#0F172A', marginBottom: '0.5rem' }}>
+              A clear path from syllabus to mastery
             </h2>
-            <p style={{ color: '#1E293B', margin: 0 }}>
-              A four-step study workflow built around how college students actually prepare.
-            </p>
           </motion.div>
 
           <div className="zy-grid-4">
             {WORKFLOW.map((item, idx) => (
               <motion.div
                 key={item.step}
-                initial={{ opacity: 0, y: 24 }}
+                initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
-                transition={{ delay: idx * 0.08 }}
+                transition={{ delay: idx * 0.06 }}
                 className="zy-card"
                 style={{
                   backgroundColor: 'rgba(255, 255, 255, 0.94)',
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: '0.6rem',
+                  gap: '0.5rem',
                 }}
               >
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.82rem', fontWeight: 800, color: '#2563EB' }}>
-                  STEP {item.step}
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.8rem', fontWeight: 700, color: '#2563EB' }}>
+                  {item.step}
                 </span>
                 <h3 style={{ margin: 0, color: '#172033' }}>{item.title}</h3>
                 <p style={{ margin: 0, fontSize: '0.86rem', color: '#475569' }}>{item.desc}</p>
@@ -500,31 +429,31 @@ const Landing = () => {
           </div>
         </section>
 
-        {/* 4. Upper Atmosphere: Students & Institutions */}
-        <section id="institutions" style={{ maxWidth: 1200, margin: '0 auto', padding: '4.5rem 1.5rem' }}>
+        {/* 4. Students & Institutions */}
+        <section id="institutions" style={{ maxWidth: 1120, margin: '0 auto', padding: '4.5rem 1.5rem' }}>
           <div className="zy-grid-2">
             <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               className="zy-card"
               style={{ backgroundColor: 'rgba(255, 255, 255, 0.95)', padding: '2rem' }}
             >
-              <span className="zy-badge zy-badge-green" style={{ marginBottom: '0.75rem' }}>
-                <TrendingUp size={13} /> For Students
-              </span>
-              <h3 style={{ fontSize: '1.35rem', color: '#14213D', marginBottom: '0.75rem' }}>
-                Your Personal Academic Command Center
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.78rem', fontWeight: 700, color: '#10B981', marginBottom: '0.65rem' }}>
+                <TrendingUp size={14} /> FOR STUDENTS
+              </div>
+              <h3 style={{ fontSize: '1.3rem', color: '#14213D', marginBottom: '0.85rem' }}>
+                Organized study without the clutter
               </h3>
               <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.65rem', color: '#475569', fontSize: '0.9rem' }}>
                 {[
                   'Global Ctrl + K search across subjects, files, and discussions',
-                  'AI-generated assignment solutions, Markdown tables, and video lecture links',
-                  'Distraction-free timed quizzes with explanations and progress charts',
-                  'Two-panel personal Notes workspace with autosave and pinning',
+                  'AI-generated assignment solutions, comparison tables, and video lecture links',
+                  'Timed multiple-choice practice quizzes with detailed answer explanations',
+                  'Two-panel personal Notes editor with subject organization and autosave',
                 ].map((pt) => (
                   <li key={pt} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.55rem' }}>
-                    <CheckCircle2 size={17} color="#10B981" style={{ flexShrink: 0, marginTop: 2 }} />
+                    <CheckCircle2 size={16} color="#10B981" style={{ flexShrink: 0, marginTop: 3 }} />
                     <span>{pt}</span>
                   </li>
                 ))}
@@ -532,27 +461,27 @@ const Landing = () => {
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               className="zy-card"
               style={{ backgroundColor: 'rgba(255, 255, 255, 0.95)', padding: '2rem' }}
             >
-              <span className="zy-badge zy-badge-purple" style={{ marginBottom: '0.75rem' }}>
-                <ShieldCheck size={13} /> For Institutions &amp; Admins
-              </span>
-              <h3 style={{ fontSize: '1.35rem', color: '#14213D', marginBottom: '0.75rem' }}>
-                Multi-Tenant Governance &amp; Moderation
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.78rem', fontWeight: 700, color: '#2563EB', marginBottom: '0.65rem' }}>
+                <ShieldCheck size={14} /> FOR INSTITUTIONS &amp; ADMINS
+              </div>
+              <h3 style={{ fontSize: '1.3rem', color: '#14213D', marginBottom: '0.85rem' }}>
+                Dedicated moderation and governance
               </h3>
               <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.65rem', color: '#475569', fontSize: '0.9rem' }}>
                 {[
-                  'Dedicated Admin Console separated from student navigation',
-                  'Pending resource review queue with bulk approval and inline preview',
-                  'Common Room moderation (pin, lock, delete) and audit logs',
-                  'Institution white-labeling, subject registry, and role-based access',
+                  'Separate Admin Console with role-based access control',
+                  'Pending upload review queue with inline preview and bulk approval',
+                  'Common Room moderation (pin, lock, remove) and audit logging',
+                  'Multi-tenant institution branding, user matrix, and subject registry',
                 ].map((pt) => (
                   <li key={pt} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.55rem' }}>
-                    <CheckCircle2 size={17} color="#2563EB" style={{ flexShrink: 0, marginTop: 2 }} />
+                    <CheckCircle2 size={16} color="#2563EB" style={{ flexShrink: 0, marginTop: 3 }} />
                     <span>{pt}</span>
                   </li>
                 ))}
@@ -561,54 +490,39 @@ const Landing = () => {
           </div>
         </section>
 
-        {/* 5. Starlight Orbit: Launch CTA */}
-        <section style={{ maxWidth: 960, margin: '0 auto', padding: '5rem 1.5rem 6rem', textAlign: 'center' }}>
+        {/* 5. Night Sky Final CTA */}
+        <section style={{ maxWidth: 920, margin: '0 auto', padding: '5rem 1.5rem 6rem', textAlign: 'center' }}>
           <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            whileInView={{ opacity: 1, scale: 1 }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
             style={{
               padding: '3rem 2rem',
-              borderRadius: '20px',
-              background: 'rgba(255, 255, 255, 0.08)',
-              border: '1px solid rgba(255, 255, 255, 0.18)',
+              borderRadius: '16px',
+              background: 'rgba(15, 23, 42, 0.72)',
+              border: '1px solid rgba(255, 255, 255, 0.16)',
               backdropFilter: 'blur(10px)',
               color: '#FFFFFF',
             }}
           >
-            <div
-              style={{
-                width: 52,
-                height: 52,
-                borderRadius: '14px',
-                backgroundColor: 'rgba(37, 99, 235, 0.28)',
-                color: '#93C5FD',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginBottom: '1rem',
-              }}
-            >
-              <Rocket size={24} />
-            </div>
-            <h2 style={{ color: '#FFFFFF', fontSize: 'clamp(1.8rem, 4vw, 2.75rem)', fontWeight: 800, marginBottom: '0.75rem' }}>
-              Ready to Go Further?
+            <h2 style={{ color: '#FFFFFF', fontSize: 'clamp(1.8rem, 4vw, 2.6rem)', fontWeight: 800, marginBottom: '0.75rem' }}>
+              Ready to go further this semester?
             </h2>
-            <p style={{ color: 'rgba(255,255,255,0.82)', maxWidth: 560, margin: '0 auto 1.75rem', fontSize: '1rem' }}>
-              Join Zyllabus to access verified notes, practice quizzes, AI study tools, and your campus Common Room.
+            <p style={{ color: 'rgba(255,255,255,0.82)', maxWidth: 540, margin: '0 auto 1.75rem', fontSize: '0.98rem' }}>
+              Sign up for free to explore your subject workspaces, verified notes, practice quizzes, and The Zyllabus Common Room.
             </p>
             <div style={{ display: 'flex', justifyContent: 'center', gap: '0.85rem', flexWrap: 'wrap' }}>
-              <Link to="/register" className="zy-btn" style={{ backgroundColor: '#FFFFFF', color: '#14213D', padding: '0.8rem 1.75rem' }}>
+              <Link to="/register" className="zy-btn" style={{ backgroundColor: '#FFFFFF', color: '#14213D', padding: '0.8rem 1.7rem' }}>
                 Create Free Account <ArrowRight size={16} />
               </Link>
               <Link
                 to="/login"
                 className="zy-btn"
                 style={{
-                  backgroundColor: 'rgba(255,255,255,0.12)',
+                  backgroundColor: 'transparent',
                   color: '#FFFFFF',
-                  borderColor: 'rgba(255,255,255,0.28)',
-                  padding: '0.8rem 1.75rem',
+                  borderColor: 'rgba(255,255,255,0.3)',
+                  padding: '0.8rem 1.7rem',
                 }}
               >
                 Sign In
@@ -623,14 +537,14 @@ const Landing = () => {
         style={{
           position: 'relative',
           zIndex: 10,
-          borderTop: '1px solid rgba(255,255,255,0.12)',
+          borderTop: '1px solid rgba(255,255,255,0.14)',
           padding: '2rem 1.5rem',
-          color: 'rgba(255,255,255,0.75)',
+          color: 'rgba(255,255,255,0.78)',
         }}
       >
         <div
           style={{
-            maxWidth: 1200,
+            maxWidth: 1120,
             margin: '0 auto',
             display: 'flex',
             flexWrap: 'wrap',
