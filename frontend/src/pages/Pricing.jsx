@@ -1,150 +1,263 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Building, Zap, Star } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { CheckCircle2, ArrowRight, Building2, GraduationCap, Sparkles, ShieldCheck } from 'lucide-react';
+import CategoryTabs from '../components/ui/CategoryTabs';
+
+const INSTITUTION_PLANS = [
+  {
+    name: 'Department License',
+    price: '$499',
+    period: 'per year',
+    description: 'Ideal for a single academic department or small program.',
+    features: [
+      'Up to 500 active students',
+      'Subject workspaces & resource hub',
+      'AI summaries & practice quizzes (50k tokens/mo)',
+      'Department moderation & admin dashboard',
+      'Email support',
+    ],
+    cta: 'Start Trial',
+    to: '/support',
+    featured: false,
+  },
+  {
+    name: 'Campus License',
+    price: '$2,499',
+    period: 'per year',
+    description: 'Complete academic ecosystem for a single college or university campus.',
+    features: [
+      'Up to 5,000 active students',
+      'Unlimited AI summaries, tables & practice quizzes',
+      'Custom university branding & white-labeling',
+      'The Zyllabus Common Room & Mentorship',
+      'Advanced analytics & audit logs',
+    ],
+    cta: 'Deploy for Campus',
+    to: '/support',
+    featured: true,
+  },
+  {
+    name: 'Institution Group',
+    price: 'Custom',
+    period: 'B2B Licensing',
+    description: 'Tailored architecture for multi-campus university networks.',
+    features: [
+      'Unlimited active students & campuses',
+      'Custom SSO integration (SAML / Active Directory)',
+      'Dedicated cloud & Gotenberg PDF pipeline',
+      'Dedicated customer success manager',
+      'Full data sovereignty & SLA guarantees',
+    ],
+    cta: 'Contact Sales',
+    to: '/support',
+    featured: false,
+  },
+];
+
+const STUDENT_PLANS = [
+  {
+    name: 'Student Free',
+    price: '$0',
+    period: 'forever',
+    description: 'Everything you need to organize your semester and collaborate with peers.',
+    features: [
+      'Access to verified Notes, PYQs & Lab Manuals',
+      'Dedicated Subject Workspaces',
+      'Personal two-panel Notes editor with autosave',
+      'The Zyllabus Common Room & Events',
+      'Monthly download credits earned via contributions',
+    ],
+    cta: 'Get Started Free',
+    to: '/register',
+    featured: false,
+  },
+  {
+    name: 'Student Pro',
+    price: '$5',
+    period: 'per month',
+    description: 'Built for intensive exam prep with unlimited downloads and AI study tools.',
+    features: [
+      'Unlimited resource downloads without credit limits',
+      'Unlimited AI Study Tutor chat & practice quizzes',
+      'Step-by-step Assignment solutions & Audio Lectures',
+      'Priority mentorship matching',
+      'Ad-free, distraction-free study workspace',
+    ],
+    cta: 'Upgrade to Pro',
+    to: '/register',
+    featured: true,
+  },
+];
 
 const Pricing = () => {
-  const tiers = [
-    {
-      name: 'Department License',
-      price: '$499',
-      period: 'per year',
-      description: 'Perfect for a single academic department or small institution.',
-      icon: <Zap size={32} color="#94a3b8" />,
-      features: [
-        'Up to 500 active students',
-        'Standard Resource Hub',
-        'Basic AI Summaries (50k tokens/mo)',
-        'Department-level Admin Dashboard',
-        'Email Support'
-      ],
-      buttonText: 'Start Trial',
-      buttonVariant: 'btn-secondary',
-      popular: false
-    },
-    {
-      name: 'Campus License',
-      price: '$2,499',
-      period: 'per year',
-      description: 'The complete suite for a single college or university campus.',
-      icon: <Star size={32} color="#fbbf24" />,
-      features: [
-        'Up to 5,000 active students',
-        'Unlimited AI Summaries & Quizzes',
-        'Custom University Branding',
-        'Advanced Analytics & Tracking'
-      ],
-      buttonText: 'Deploy for Campus',
-      buttonVariant: 'btn-primary',
-      popular: true
-    },
-    {
-      name: 'Institution Group',
-      price: 'Custom',
-      period: 'B2B Licensing',
-      description: 'Tailored architecture for multi-campus university networks.',
-      icon: <Building size={32} color="#60a5fa" />,
-      features: [
-        'Unlimited active students',
-        'Custom SSO Integration (SAML/AD)',
-        'Dedicated Cloud Architecture',
-        'Dedicated Success Manager',
-        'Full Data Sovereignty Guarantees'
-      ],
-      buttonText: 'Contact Sales',
-      buttonVariant: 'btn-secondary',
-      popular: false
-    }
-  ];
+  const [audience, setAudience] = useState('institutions');
+  const plans = audience === 'institutions' ? INSTITUTION_PLANS : STUDENT_PLANS;
 
   return (
-    <div style={{ paddingTop: '6rem', paddingBottom: '6rem', minHeight: '100vh', background: 'var(--bg-main)' }}>
-      <div className="container" style={{ maxWidth: '1200px' }}>
-        <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
-          <motion.h1 
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            style={{ fontSize: 'clamp(2.5rem, 5vw, 4rem)', fontWeight: '900', marginBottom: '1rem', background: 'linear-gradient(135deg, #fff, #94a3b8)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}
-          >
-            Institutional Deployment Plans
-          </motion.h1>
-          <motion.p 
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.1 }}
-            style={{ fontSize: '1.2rem', color: 'var(--text-muted)', maxWidth: '700px', margin: '0 auto' }}
-          >
-            Empower your faculty and students with next-generation academic resource sharing. Scalable infrastructure built for institutions of all sizes.
-          </motion.p>
+    <div style={{ minHeight: '100vh', backgroundColor: 'var(--bg)', color: 'var(--text-primary)' }}>
+      {/* Top Header */}
+      <header
+        style={{
+          position: 'sticky',
+          top: 0,
+          zIndex: 40,
+          backgroundColor: 'var(--surface)',
+          borderBottom: '1px solid var(--border)',
+        }}
+      >
+        <div
+          style={{
+            maxWidth: 1200,
+            margin: '0 auto',
+            padding: '0.85rem 1.5rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '1rem',
+          }}
+        >
+          <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', textDecoration: 'none' }}>
+            <img src="/zyllabus_logo_transparent.png" alt="Zyllabus" style={{ width: 32, height: 32, objectFit: 'contain' }} />
+            <div>
+              <div style={{ fontFamily: 'var(--font-sans)', fontWeight: 800, fontSize: '1.1rem', color: 'var(--text-primary)', lineHeight: 1.1 }}>
+                Zyllabus
+              </div>
+              <div style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
+                Learn Smarter. Go Further.
+              </div>
+            </div>
+          </Link>
+
+          <nav className="zy-hide-sm" style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
+            <Link to="/" style={{ textDecoration: 'none' }}>Home</Link>
+            <Link to="/documentation" style={{ textDecoration: 'none' }}>Documentation</Link>
+            <Link to="/support" style={{ textDecoration: 'none' }}>Support</Link>
+          </nav>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+            <Link to="/login" className="zy-btn zy-btn-secondary zy-btn-sm">Log In</Link>
+            <Link to="/register" className="zy-btn zy-btn-primary zy-btn-sm">
+              Get Started <ArrowRight size={14} />
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <main style={{ maxWidth: 1140, margin: '0 auto', padding: '4rem 1.5rem 5rem' }}>
+        {/* Header */}
+        <div style={{ textAlign: 'center', maxWidth: 680, margin: '0 auto 2.25rem' }}>
+          <span className="zy-badge zy-badge-blue" style={{ marginBottom: '0.85rem' }}>
+            <Sparkles size={13} /> Transparent Pricing
+          </span>
+          <h1 style={{ fontSize: 'clamp(2rem, 4.5vw, 3rem)', fontWeight: 800, marginBottom: '0.75rem' }}>
+            Plans built for students and campuses
+          </h1>
+          <p style={{ fontSize: '1rem', color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>
+            Start free as an individual student or deploy Zyllabus across your entire college department or university.
+          </p>
+
+          <div style={{ display: 'inline-flex', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', padding: '0.35rem' }}>
+            <CategoryTabs
+              tabs={[
+                { id: 'institutions', label: 'For Institutions', icon: Building2 },
+                { id: 'students', label: 'For Students', icon: GraduationCap },
+              ]}
+              activeTab={audience}
+              onChange={setAudience}
+            />
+          </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem', alignItems: 'center' }}>
-          {tiers.map((tier, index) => (
-            <motion.div
-              key={tier.name}
-              initial={{ y: 50, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: index * 0.1 }}
+        {/* Pricing Cards */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: audience === 'students' ? 'repeat(auto-fit, minmax(300px, 420px))' : 'repeat(auto-fit, minmax(290px, 1fr))',
+            justifyContent: 'center',
+            gap: '1.5rem',
+            alignItems: 'stretch',
+          }}
+        >
+          {plans.map((plan) => (
+            <div
+              key={plan.name}
+              className="zy-card"
               style={{
-                background: tier.popular ? 'linear-gradient(180deg, rgba(59, 130, 246, 0.1), rgba(15, 23, 42, 0.8))' : 'var(--bg-glass)',
-                border: `1px solid ${tier.popular ? 'var(--primary-color)' : 'var(--glass-border)'}`,
-                borderRadius: '24px',
-                padding: '2.5rem 2rem',
-                position: 'relative',
+                padding: '2rem 1.75rem',
                 display: 'flex',
                 flexDirection: 'column',
-                height: tier.popular ? '105%' : '100%',
-                boxShadow: tier.popular ? '0 20px 40px rgba(59, 130, 246, 0.15)' : 'none',
-                zIndex: tier.popular ? 10 : 1
+                borderColor: plan.featured ? 'var(--primary)' : 'var(--border)',
+                boxShadow: plan.featured ? 'var(--shadow-md)' : 'var(--shadow-xs)',
+                position: 'relative',
               }}
             >
-              {tier.popular && (
-                <div style={{ position: 'absolute', top: 0, left: '50%', transform: 'translate(-50%, -50%)', background: 'var(--primary-color)', color: '#fff', padding: '0.25rem 1rem', borderRadius: '20px', fontSize: '0.75rem', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px' }}>
-                  Most Popular
-                </div>
-              )}
-
-              <div style={{ marginBottom: '2rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
-                  <div style={{ background: 'rgba(255,255,255,0.05)', padding: '0.75rem', borderRadius: '16px' }}>
-                    {tier.icon}
-                  </div>
-                  <h3 style={{ margin: 0, fontSize: '1.5rem', fontWeight: '800' }}>{tier.name}</h3>
-                </div>
-                <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', lineHeight: '1.5', margin: 0, minHeight: '3em' }}>{tier.description}</p>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+                <h2 style={{ margin: 0, fontSize: '1.25rem' }}>{plan.name}</h2>
+                {plan.featured && <span className="zy-badge zy-badge-blue">Most Popular</span>}
               </div>
 
-              <div style={{ marginBottom: '2rem', display: 'flex', alignItems: 'baseline', gap: '0.5rem' }}>
-                <span style={{ fontSize: '3rem', fontWeight: '900', lineHeight: 1 }}>{tier.price}</span>
-                <span style={{ color: 'var(--text-muted)', fontWeight: '600' }}>{tier.period}</span>
+              <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginBottom: '1.5rem', minHeight: '2.7em' }}>
+                {plan.description}
+              </p>
+
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.45rem', marginBottom: '1.5rem', paddingBottom: '1.25rem', borderBottom: '1px solid var(--border)' }}>
+                <span style={{ fontSize: '2.5rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1 }}>
+                  {plan.price}
+                </span>
+                <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+                  {plan.period}
+                </span>
               </div>
 
-              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '2.5rem' }}>
-                {tier.features.map((feature, i) => (
-                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    <CheckCircle2 size={18} color={tier.popular ? 'var(--primary-color)' : '#10b981'} />
-                    <span style={{ fontSize: '0.9rem', fontWeight: '500', color: '#e2e8f0' }}>{feature}</span>
-                  </div>
+              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '2rem', flex: 1 }}>
+                {plan.features.map((feat) => (
+                  <li key={feat} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.6rem', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+                    <CheckCircle2 size={17} color={plan.featured ? 'var(--primary)' : 'var(--success)'} style={{ flexShrink: 0, marginTop: 2 }} />
+                    <span>{feat}</span>
+                  </li>
                 ))}
-              </div>
+              </ul>
 
-              <Link to={tier.name === 'Institution Group' ? '/support' : '/support'} className={`btn ${tier.buttonVariant}`} style={{ width: '100%', padding: '1rem', fontSize: '1rem', borderRadius: '12px', textAlign: 'center' }}>
-                {tier.buttonText}
+              <Link
+                to={plan.to}
+                className={`zy-btn ${plan.featured ? 'zy-btn-primary' : 'zy-btn-secondary'}`}
+                style={{ width: '100%' }}
+              >
+                {plan.cta} <ArrowRight size={15} />
               </Link>
-            </motion.div>
+            </div>
           ))}
         </div>
 
-        <div style={{ marginTop: '5rem', textAlign: 'center', padding: '3rem', background: 'rgba(59, 130, 246, 0.05)', borderRadius: '24px', border: '1px dashed rgba(59, 130, 246, 0.2)' }}>
-          <h2 style={{ fontSize: '1.8rem', fontWeight: '800', marginBottom: '1rem' }}>Need a Technical Evaluation?</h2>
-          <p style={{ color: 'var(--text-muted)', maxWidth: '600px', margin: '0 auto 2rem', lineHeight: '1.6' }}>
-            Book a meeting with our engineering team to discuss custom deployments, LMS integrations (Canvas, Moodle, Blackboard), and security audits.
-          </p>
-          <Link to="/support" className="btn btn-primary" style={{ padding: '0.8rem 2rem', fontSize: '1rem' }}>
-            Schedule a Demo
+        {/* Technical Evaluation Banner */}
+        <div
+          className="zy-card"
+          style={{
+            marginTop: '3.5rem',
+            padding: '2.25rem',
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '1.5rem',
+            backgroundColor: 'var(--bg-secondary)',
+            borderColor: 'transparent',
+          }}
+        >
+          <div style={{ maxWidth: 640 }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.78rem', fontWeight: 700, color: 'var(--primary)', marginBottom: '0.4rem' }}>
+              <ShieldCheck size={15} /> CUSTOM DEPLOYMENTS
+            </div>
+            <h3 style={{ fontSize: '1.3rem', marginBottom: '0.35rem' }}>Need a technical evaluation or campus pilot?</h3>
+            <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+              Talk with our team about LMS integrations, custom institution branding, SAML SSO, and dedicated onboarding.
+            </p>
+          </div>
+          <Link to="/support" className="zy-btn zy-btn-primary">
+            Schedule a Demo <ArrowRight size={15} />
           </Link>
         </div>
-      </div>
+      </main>
     </div>
   );
 };
